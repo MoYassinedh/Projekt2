@@ -1,6 +1,9 @@
 package entity
 
-class AzulGame {
+class AzulGame(
+    val players: List<Player>,
+    var currentPlayerIndex: Int,
+) {
     //undoStack
     //redoStack
 }

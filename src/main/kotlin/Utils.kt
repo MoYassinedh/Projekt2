@@ -1,6 +1,5 @@
 import entity.AzulGame
 import entity.Player
-import service.RootService
 import java.util.Objects.checkIndex
 
 /**
@@ -27,9 +26,7 @@ fun getCurrentGame(rootService: RootService): AzulGame {
 fun getCurrentPlayer(rootService: RootService): Player {
     val game = getCurrentGame(rootService)
 
-    checkIndex(game.currentPlayerIndex > game.players.size){
-        "Player index ${game.currentPlayerIndex} is out of bounds"
-    }
+    checkIndex(game.currentPlayerIndex, game.players.size)
 
     return game.players[game.currentPlayerIndex]
 }
