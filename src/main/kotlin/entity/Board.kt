@@ -2,6 +2,10 @@ package entity
 
 import java.util.concurrent.ArrayBlockingQueue
 
+/**
+ * This class represents the game board in Azul.
+ * It contains the pattern lines, floor lines and wall.
+ */
 class Board {
     val patternLines = Array(5){ index ->
         ArrayBlockingQueue<Tile>(index + 1)
