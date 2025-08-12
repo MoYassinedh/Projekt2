@@ -1,5 +1,12 @@
 package entity
 
+/**
+ * This class represents the Azul game in its current state.
+ * It contains the current player index, the table, factories, game state,
+ * players, and the bag of tiles.
+ *
+ * @param nameList List of player names to initialize the game with.
+ */
 class AzulGameState (nameList: List<String>){
     val currentPlayerIndex: Int = 0
     val table: MutableList<Tile> = mutableListOf()
@@ -9,6 +16,13 @@ class AzulGameState (nameList: List<String>){
     val bag: MutableList<Tile> = initializeBag()
 
 
+    /**
+     * This function initializes the players for the game, based on the provided list of names.
+     * Each player is created with a name and added to the list of players.
+     *
+     * @param nameList List of player names.
+     * @return List of initialized Player objects.
+     */
     fun initializePlayers(nameList: List<String>) : List<Player>{
         val players: MutableList<Player> = mutableListOf()
         for (name in nameList){
@@ -17,6 +31,12 @@ class AzulGameState (nameList: List<String>){
         return players
     }
 
+    /**
+     * This function initializes the bag of tiles for the game.
+     * It creates a mutable list of tiles, adding 20 tiles of each type except STARTINGPLAYER.
+     *
+     * @return MutableList of Tile objects representing the bag.
+     */
     fun initializeBag() : MutableList<Tile> {
         val bag: MutableList<Tile> = mutableListOf()
         for (i in TileType.entries){
@@ -26,6 +46,7 @@ class AzulGameState (nameList: List<String>){
                 }
             }
         }
+        bag.shuffle()
         return bag
     }
 }
