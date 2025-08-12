@@ -9,6 +9,6 @@ package entity
  * @property drawnTiles Die [Tile]s, die der Spieler gezogen hat
  */
 data class Player (val name : String){
-    var score = 0
-    var drawnTiles: List<Tile> = emptyList()
+    val score = 0
+    var drawnTiles: MutableList<Tile> = mutableListOf()
 }

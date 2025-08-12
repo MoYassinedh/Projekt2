@@ -3,7 +3,13 @@ package entity
 import java.util.concurrent.ArrayBlockingQueue
 
 class Board {
-    var patternLines: Array<ArrayBlockingQueue<Tile>> = emptyArray()
-    val floorLine: Array<Tile> = emptyArray()
-    val wall: Array<Array<Tile>> = emptyArray()
+    val patternLines = Array(5){ index ->
+        ArrayBlockingQueue<Tile>(index + 1)
+    }
+    val floorLine: Array<Tile?> = arrayOfNulls<Tile?>(7)
+    val wall = Array(5){
+        arrayOfNulls<Tile?>(5)
+    }
+
+
 }
