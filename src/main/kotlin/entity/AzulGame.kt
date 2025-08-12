@@ -10,9 +10,10 @@ import tools.aqua.bgw.util.Stack
  * @property undoStack Stack to hold past game states
  * @property redoStack Stack to hold game states which have been undone, making available for redo.
  */
-class AzulGame{
+class AzulGame(nameList: List<String>){
     val undoStack : Stack<AzulGameState> = Stack()
     val redoStack : Stack<AzulGameState> = Stack()
+    var currentGameState: AzulGameState = AzulGameState(nameList)
 
 
 }

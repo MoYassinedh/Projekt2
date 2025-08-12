@@ -1,6 +1,5 @@
 package service
 
-import RootService
 import org.junit.jupiter.api.assertDoesNotThrow
 import kotlin.test.BeforeTest
 import kotlin.test.Test
