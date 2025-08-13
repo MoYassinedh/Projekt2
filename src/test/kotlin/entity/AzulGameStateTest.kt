@@ -27,10 +27,10 @@ class AzulGameStateTest {
      */
     @Test
     fun testInitializePlayers() {
-        val players = game.initializePlayers(listOf("Alice", "Bob"))
-        assert(players.size == 2)
-        assert(players[0].name == "Alice")
-        assert(players[1].name == "Bob")
+        assert(game.players.size == 3)
+        assert(game.players[0].name == "Alice")
+        assert(game.players[1].name == "Bob")
+        assert(game.players[2].name == "Chris")
     }
 
     /**
@@ -39,8 +39,7 @@ class AzulGameStateTest {
      */
     @Test
     fun testInitializeBag() {
-        val bag = game.initializeBag()
-        assert(bag.size == 100) // 20 tiles * 5 colors
-        assert(bag.all { it.TileType != TileType.STARTINGPLAYER })
+        assert(game.drawBag.size == 100) // 20 tiles * 5 colors
+        assert(game.drawBag.all { it.tileType != TileType.STARTINGPLAYER })
     }
 }

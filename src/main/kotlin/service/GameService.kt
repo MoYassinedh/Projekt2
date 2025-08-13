@@ -56,6 +56,21 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
     }
 
     /**
+     * This method changes the currentPlayerIndex and the gameState
+     */
+    fun endOfTurn() {
+        val game = getCurrentGame(rootService)
+
+        check(game.gameState == GameState.TILEPLACED)
+
+        game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
+
+        game.gameState = GameState.STARTNEWTURN
+
+        onAllRefreshables { refreshAfterEndOfTurn() }
+    }
+
+    /**
      * Checks the patternlines of the given player and fills their wall
      * according to the game rules
      * @param [Player] player, whose wall should be filled
@@ -71,13 +86,25 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
         board.patternLines.forEachIndexed { lineIndex, line ->
             if(line.remainingCapacity() == 0){
-                val tileIndex = wallTemplate[lineIndex].indexOf(line.peek().TileType)
+                val tileIndex = wallTemplate[lineIndex].indexOf(line.peek().tileType)
 
                 if(board.wall[lineIndex][tileIndex] == null){
                     board.wall[lineIndex][tileIndex] = line.poll()
                     line.drainTo(game.discardBag)
                 }
             }
+        }
+    }
+
+    /**
+     * Stores a template of the color pattern of the wall.
+     * Utility for the fillWall method
+     */
+    private val wallTemplate = Array(5){ index ->
+        listOf(
+            TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
+        ).also {
+            Collections.rotate(it, index)
         }
     }
 }
