@@ -32,12 +32,12 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         check(game.gameState == GameState.TILEPLACED && game.isEmpty())
         val board = player.board
 
-        board.patternLines.forEachIndexed { outerIndex, line ->
+        board.patternLines.forEachIndexed { lineIndex, line ->
             if(line.remainingCapacity() == 0){
-                val innerIndex = wallTemplate[outerIndex].indexOf(line.peek().TileType)
+                val tileIndex = wallTemplate[lineIndex].indexOf(line.peek().TileType)
 
-                if(board.wall[outerIndex][innerIndex] == null){
-                    board.wall[outerIndex][innerIndex] = line.poll()
+                if(board.wall[lineIndex][tileIndex] == null){
+                    board.wall[lineIndex][tileIndex] = line.poll()
                     line.drainTo(game.discardBag)
                 }
             }
