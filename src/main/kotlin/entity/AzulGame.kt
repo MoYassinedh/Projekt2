@@ -14,6 +14,4 @@ class AzulGame(nameList: List<String>){
     val undoStack : Stack<AzulGameState> = Stack()
     val redoStack : Stack<AzulGameState> = Stack()
     var currentGameState: AzulGameState = AzulGameState(nameList)
-
-
 }

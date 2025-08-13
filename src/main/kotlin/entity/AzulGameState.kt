@@ -10,7 +10,7 @@ package entity
 class AzulGameState (nameList: List<String>){
     var currentPlayerIndex: Int = 0
     val table: MutableList<Tile> = mutableListOf()
-    val factories: Array<List<Tile>> = emptyArray()
+    val factories: Array<MutableList<Tile>> = arrayOf()
     var gameState: GameState = GameState.STARTGAME
     val players: List<Player> = initializePlayers(nameList)
     val drawBag: MutableList<Tile> = initializeBag()
@@ -56,8 +56,9 @@ class AzulGameState (nameList: List<String>){
      * @return Boolean, determining if they are empty
      */
     fun isEmpty(): Boolean{
-        return table.isEmpty() && factories.fold(true) {
+        return table.isEmpty()
+                && factories.fold(true) {
                     acc, factory -> acc && factory.isEmpty()
-        }
+                }
     }
 }

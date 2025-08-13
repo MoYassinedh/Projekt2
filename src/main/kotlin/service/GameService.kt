@@ -1,5 +1,6 @@
 package service
 
+import entity.AzulGame
 import entity.GameState
 import entity.Player
 import entity.TileType
@@ -15,14 +16,6 @@ import kotlin.random.Random
  * @param rootService The [RootService] instance to access the other service methods and entity layer
  */
 class GameService(private val rootService: RootService): AbstractRefreshingService(){
-    private val wallTemplate = Array(5){ index ->
-        listOf(
-            TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
-        ).also {
-            Collections.rotate(it, index)
-        }
-    }
-
     /**
      * Starts a new game with the given player names and sets the first player.
      *
@@ -36,17 +29,17 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             check(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
         }
 
-
-        val game = AzulGameState(playerNames)
-        checkNotNull(rootService.currentGame).currentGameState= game
+        val game = AzulGame(playerNames)
+        rootService.currentGame= game
+        val state = getCurrentGame(rootService)
 
         if (firstPlayer.name.isEmpty()) {
-            game.currentPlayerIndex = Random.nextInt(0, game.players.size)
+            state.currentPlayerIndex = Random.nextInt(0, state.players.size)
         } else {
-            game.currentPlayerIndex = playerNames.indexOf(firstPlayer.name)
+            state.currentPlayerIndex = playerNames.indexOf(firstPlayer.name)
         }
 
-        game.gameState = GameState.STARTGAME
+        state.gameState = GameState.STARTGAME
 
         onAllRefreshables { refreshAfterGameStart() }
     }
@@ -74,7 +67,10 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
     fun fillWall(player: Player) {
         val game = getCurrentGame(rootService)
 
-        check(game.gameState == GameState.TILEPLACED && game.isEmpty())
+        check(game.gameState == GameState.TILEPLACED && game.isEmpty()){
+            "Wall can't  be filled if gameState is ${game.gameState} or if table or factories aren't empty."
+        }
+
         val board = player.board
 
         board.patternLines.forEachIndexed { lineIndex, line ->
@@ -86,6 +82,18 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
                     line.drainTo(game.discardBag)
                 }
             }
+        }
+    }
+
+    /**
+     * Stores a template of the color pattern of the wall.
+     * Utility for the fillWall method
+     */
+    private val wallTemplate = Array(5){ index ->
+        listOf(
+            TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
+        ).also {
+            Collections.rotate(it, index)
         }
     }
 }
