@@ -3,8 +3,10 @@ package service
 import entity.GameState
 import entity.Player
 import entity.TileType
+import entity.AzulGameState
 import getCurrentGame
 import java.util.Collections
+import kotlin.random.Random
 
 /**
  * Service layer class that provides the logic for actions not directly
@@ -19,6 +21,34 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         ).also {
             Collections.rotate(it, index)
         }
+    }
+
+    /**
+     * Starts a new game with the given player names and sets the first player.
+     *
+     * @param playerNames List of player names to initialize the game with.
+     * @param firstPlayer The player who will start the game.
+     *                    If their name is empty, a random player will be chosen.
+     */
+    fun startNewGame (playerNames: List<String>, firstPlayer: Player) {
+        for (playerName in playerNames) {
+            check(playerName.isNotBlank()) { "Player names cannot be blank" }
+            check(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
+        }
+
+
+        val game = AzulGameState(playerNames)
+        checkNotNull(rootService.currentGame).currentGameState= game
+
+        if (firstPlayer.name.isEmpty()) {
+            game.currentPlayerIndex = Random.nextInt(0, game.players.size)
+        } else {
+            game.currentPlayerIndex = playerNames.indexOf(firstPlayer.name)
+        }
+
+        game.gameState = GameState.STARTGAME
+
+        onAllRefreshables { refreshAfterGameStart() }
     }
 
     /**

@@ -8,7 +8,7 @@ package entity
  * @param nameList List of player names to initialize the game with.
  */
 class AzulGameState (nameList: List<String>){
-    val currentPlayerIndex: Int = 0
+    var currentPlayerIndex: Int = 0
     val table: MutableList<Tile> = mutableListOf()
     val factories: Array<List<Tile>> = emptyArray()
     var gameState: GameState = GameState.STARTGAME
