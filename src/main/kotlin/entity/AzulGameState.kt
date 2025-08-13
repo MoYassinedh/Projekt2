@@ -57,8 +57,9 @@ class AzulGameState (nameList: List<String>){
      * @return Boolean, determining if they are empty
      */
     fun isEmpty(): Boolean{
-        return table.isEmpty() && factories.fold(true) {
+        return table.isEmpty()
+                && factories.fold(true) {
                     acc, factory -> acc && factory.isEmpty()
-        }
+                }
     }
 }
