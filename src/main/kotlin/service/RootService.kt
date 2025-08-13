@@ -2,6 +2,10 @@ package service
 
 import entity.AzulGame
 
+/**
+ * This class serves as the root service for the game, managing
+ * the game service and player action service.
+ */
 class RootService{
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
