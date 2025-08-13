@@ -1,5 +1,6 @@
 package service
 
+import entity.AzulGame
 import entity.GameState
 import entity.Player
 import entity.TileType
@@ -28,17 +29,17 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             check(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
         }
 
-
-        val game = AzulGameState(playerNames)
-        checkNotNull(rootService.currentGame).currentGameState= game
+        val game = AzulGame(playerNames)
+        rootService.currentGame= game
+        val state = getCurrentGame(rootService)
 
         if (firstPlayer.name.isEmpty()) {
-            game.currentPlayerIndex = Random.nextInt(0, game.players.size)
+            state.currentPlayerIndex = Random.nextInt(0, state.players.size)
         } else {
-            game.currentPlayerIndex = playerNames.indexOf(firstPlayer.name)
+            state.currentPlayerIndex = playerNames.indexOf(firstPlayer.name)
         }
 
-        game.gameState = GameState.STARTGAME
+        state.gameState = GameState.STARTGAME
 
         onAllRefreshables { refreshAfterGameStart() }
     }
