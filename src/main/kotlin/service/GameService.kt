@@ -36,7 +36,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             if(line.remainingCapacity() == 0){
                 val innerIndex = wallTemplate[outerIndex].indexOf(line.peek().TileType)
 
-                if(board.wall[outerIndex][innerIndex] != null){
+                if(board.wall[outerIndex][innerIndex] == null){
                     board.wall[outerIndex][innerIndex] = line.poll()
                     line.drainTo(game.discardBag)
                 }
