@@ -40,6 +40,6 @@ class AzulGameStateTest {
     @Test
     fun testInitializeBag() {
         assert(game.drawBag.size == 100) // 20 tiles * 5 colors
-        assert(game.drawBag.all { it.TileType != TileType.STARTINGPLAYER })
+        assert(game.drawBag.all { it.tileType != TileType.STARTINGPLAYER })
     }
 }

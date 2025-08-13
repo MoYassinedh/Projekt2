@@ -31,7 +31,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
 
         for (tile in drawPile) {
-            if (tile.TileType == drawnTile.TileType){
+            if (tile.tileType == drawnTile.tileType){
                 getCurrentPlayer(rootService).drawnTiles.add(drawPile.removeAt(drawPile.indexOf(tile)))
             }
         }
