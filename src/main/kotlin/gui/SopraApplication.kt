@@ -1,7 +1,7 @@
 package gui
 
-import tools.aqua.bgw.core.BoardGameApplication
 import service.RootService
+import tools.aqua.bgw.core.BoardGameApplication
 
 /**
  * Represents the main application for the SoPra board game.

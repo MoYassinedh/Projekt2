@@ -11,8 +11,8 @@ class AzulGameState (nameList: List<String>){
     var currentPlayerIndex: Int = 0
     val table: MutableList<Tile> = mutableListOf()
     val factories: Array<List<Tile>> = emptyArray()
-    var gameState = GameState.STARTGAME
-    val player: List<Player> = initializePlayers(nameList)
+    var gameState: GameState = GameState.STARTGAME
+    val players: List<Player> = initializePlayers(nameList)
     val bag: MutableList<Tile> = initializeBag()
 
 
