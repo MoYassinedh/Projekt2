@@ -4,6 +4,7 @@ import entity.AzulGame
 import entity.GameState
 import entity.Player
 import entity.TileType
+import entity.Tile
 import getCurrentGame
 import java.util.Collections
 import kotlin.random.Random
@@ -96,4 +97,26 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
     }
 
+
+    /**
+     * Method to refill the factories after every round
+     */
+    fun fillFactory(){
+        val game = getCurrentGame(rootService)
+        val factories = game.factories
+        var tile: Tile
+        check((game.gameState == GameState.WALLFILLED) or (game.gameState == GameState.STARTGAME) ){
+            "Round not over yet"
+        }
+        for (factory in factories){
+            repeat(4){
+                tile = when {
+                    game.drawBag.isNotEmpty() -> game.drawBag.removeLast()
+                    game.discardBag.isNotEmpty() -> game.discardBag.removeLast()
+                    else -> return // exit function
+                }
+                factory.add(tile)
+            }
+        }
+    }
 }

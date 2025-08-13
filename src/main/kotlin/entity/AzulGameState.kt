@@ -10,7 +10,7 @@ package entity
 class AzulGameState (nameList: List<String>){
     var currentPlayerIndex: Int = 0
     val table: MutableList<Tile> = mutableListOf()
-    val factories: Array<MutableList<Tile>> = emptyArray()
+    val factories: Array<MutableList<Tile>> = initializeFactory()
     var gameState: GameState = GameState.STARTGAME
     val players: List<Player> = initializePlayers(nameList)
     val drawBag: MutableList<Tile> = initializeBag()
@@ -62,4 +62,16 @@ class AzulGameState (nameList: List<String>){
                     acc, factory -> acc && factory.isEmpty()
                 }
     }
+
+    /**
+     * Method to initialize [factories].
+     * Creates an array of 2* (number of players) + 2 empty arrays
+     *
+     * @return Array<Array<Tile>> representing the factories
+     */
+    private fun initializeFactory(): Array<MutableList<Tile>>{
+        val numfactories = (2*this.players.size) + 1
+        return Array(numfactories) { i -> mutableListOf()}
+    }
+
 }
