@@ -10,11 +10,12 @@ package entity
 class AzulGameState (nameList: List<String>){
     var currentPlayerIndex: Int = 0
     val table: MutableList<Tile> = mutableListOf()
-    val factories: Array<List<Tile>> = emptyArray()
+    val factories: Array<MutableList<Tile>> = emptyArray()
     var gameState: GameState = GameState.STARTGAME
     val players: List<Player> = initializePlayers(nameList)
     val drawBag: MutableList<Tile> = initializeBag()
     val discardBag: MutableList<Tile> = mutableListOf()
+    val startingPlayerTile: Tile = Tile(TileType.STARTINGPLAYER)
 
     /**
      * This function initializes the players for the game, based on the provided list of names.
