@@ -23,7 +23,7 @@ class AzulGameState (nameList: List<String>){
      * @param nameList List of player names.
      * @return List of initialized Player objects.
      */
-    fun initializePlayers(nameList: List<String>) : List<Player>{
+    private fun initializePlayers(nameList: List<String>) : List<Player>{
         val players: MutableList<Player> = mutableListOf()
         for (name in nameList){
             players.add(Player(name))
@@ -37,7 +37,7 @@ class AzulGameState (nameList: List<String>){
      *
      * @return MutableList of Tile objects representing the bag.
      */
-    fun initializeBag() : MutableList<Tile> {
+    private fun initializeBag() : MutableList<Tile> {
         val bag: MutableList<Tile> = mutableListOf()
         for (i in TileType.entries){
             if(i != TileType.STARTINGPLAYER){
