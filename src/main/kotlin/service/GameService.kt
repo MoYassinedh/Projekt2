@@ -5,7 +5,7 @@ import entity.GameState
 import entity.Player
 import kotlin.random.Random
 
-class GameService {
+class GameService (private val rootService: RootService): AbstractRefreshingService() {
     fun startNewGame (playerNames: List<String>, firstPlayer: Player) {
         for (playerName in playerNames) {
             check(playerName.isNotBlank()) { "Player names cannot be blank" }
@@ -18,7 +18,7 @@ class GameService {
 
         val firstPlayerIndex = playerNames.indexOf(firstPlayer.name)
 
-        //TODO rootService.currentGame = game
+        rootService.currentGame = game
 
         game.gameState = GameState.STARTGAME
         if (firstPlayerIndex < game.player.size) {
@@ -27,6 +27,6 @@ class GameService {
             game.currentPlayerIndex = Random.nextInt(0, game.player.size)
         }
 
-        //TODO onAllRefreshables { refreshAfterGameStart() }
+        onAllRefreshables { refreshAfterGameStart() }
     }
 }

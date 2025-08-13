@@ -10,4 +10,54 @@ package service
  *
  * @see AbstractRefreshingService
  */
-interface Refreshable
+interface Refreshable {
+    /**
+     * This Refresh is called when the game starts.
+     */
+    fun refreshAfterGameStart() {}
+
+    /**
+     * This Refresh is called when the previous game state is restored.
+     */
+    fun refreshAfterUndo() {}
+
+    /**
+     * This Refresh is called when the next game state is restored.
+     */
+    fun refreshAfterRedo () {}
+
+    /**
+     * This Refresh is called when a horizontal line in the Wall is complete.
+     */
+    fun refreshAfterEvaluateScore () {}
+
+    /**
+     * This Refresh is called when a player selects a line in the pattern line.
+     */
+    fun refreshAfterSelectPatternLine (selectedLine : Int) {}
+
+    /**
+     * This Refresh is called when a player draws a tile from the factory.
+     */
+    fun refreshAfterDrawFromFactory () {}
+
+    /**
+     * This Refresh is called when a player draws a tile from the table.
+     */
+    fun refreshAfterDrawFromTable () {}
+
+    /**
+     * This Refresh is called when a Round is finished.
+     */
+    fun refreshAfterFactoryRefill () {}
+
+    /**
+     * This Refresh is called when a player has finished their turn.
+     */
+    fun refreshAfterEndOfTurn () {}
+
+    /**
+     * This Refresh is called when the first column is placed in the wall.
+     */
+    fun refreshAfterFillWall () {}
+}
