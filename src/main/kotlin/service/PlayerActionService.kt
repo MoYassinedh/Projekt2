@@ -47,6 +47,11 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         game.gameState = GameState.TILEDRAWN
     }
 
+    /**
+     * Pushes the given tile to the floor line of the current player
+     *
+     * @param tile The [Tile] to be pushed to the floor line
+     */
     fun pushToFloorLine(tile: Tile) {
         TODO()
     }
