@@ -13,8 +13,8 @@ class AzulGameState (nameList: List<String>){
     val factories: Array<List<Tile>> = emptyArray()
     var gameState: GameState = GameState.STARTGAME
     val players: List<Player> = initializePlayers(nameList)
-    val bag: MutableList<Tile> = initializeBag()
-
+    val drawBag: MutableList<Tile> = initializeBag()
+    val discardBag: MutableList<Tile> = mutableListOf()
 
     /**
      * This function initializes the players for the game, based on the provided list of names.
@@ -48,5 +48,16 @@ class AzulGameState (nameList: List<String>){
         }
         bag.shuffle()
         return bag
+    }
+
+    /**
+     * Checks if the table and all factories are empty
+     *
+     * @return Boolean, determining if they are empty
+     */
+    fun isEmpty(): Boolean{
+        return table.isEmpty() && factories.fold(true) {
+                    acc, factory -> acc && factory.isEmpty()
+        }
     }
 }

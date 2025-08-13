@@ -14,6 +14,4 @@ class Board {
     val wall = Array(5){
         arrayOfNulls<Tile?>(5)
     }
-
-
 }
