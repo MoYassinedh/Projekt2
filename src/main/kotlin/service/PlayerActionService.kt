@@ -13,6 +13,50 @@ import getCurrentPlayer
 class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService(){
 
     /**
+     * This method selects a pattern line for the current player and places all drawn tiles
+     *
+     * @param selectedLine The index of the pattern line to select.
+     */
+    fun selectPatternLine(selectedLine: Int) {
+        val game = getCurrentGame(rootService)
+        check(game.gameState == GameState.TILEDRAWN) {
+            "To select a pattern line, the game state must be TILEDRAWN, but was ${game.gameState}"
+        }
+
+        check(selectedLine in 0..4) {
+            "Selected pattern line must be between 0 and 4, but was $selectedLine"
+        }
+
+        val currentPlayer = getCurrentPlayer(rootService)
+        val patternLine = currentPlayer.board.patternLines[selectedLine]
+        val drawnTiles = currentPlayer.drawnTiles
+
+        check(!currentPlayer.drawnTiles.isEmpty()){
+            "No tiles selected"
+        }
+
+        if (!patternLine.isEmpty()){
+            if (patternLine.first().tileType != drawnTiles[0].tileType){
+                //TODO: push all drawnTiles to the floorLine
+            }
+        }
+
+        //TODO: if corresponding line of the wall already holds a tile of that color: push all drawnTiles to the floorLine
+
+        for (tile in drawnTiles) {
+            if (patternLine.remainingCapacity() > 0){
+                patternLine.add(drawnTiles.removeAt(drawnTiles.indexOf(tile)))
+            }
+        }
+
+        //TODO: push all remaining drawnTiles to the floorLine
+
+        game.gameState = GameState.TILEPLACED
+
+        onAllRefreshables { refreshAfterSelectPatternLine(selectedLine) }
+    }
+
+    /*
      * Draws the wanted tile and the other tiles of the same color in that place
      *
      * @param drawnTile The [Tile] that wants to be drawn
