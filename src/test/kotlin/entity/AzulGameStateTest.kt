@@ -41,6 +41,6 @@ class AzulGameStateTest {
     fun testInitializeBag() {
         val bag = game.initializeBag()
         assert(bag.size == 100) // 20 tiles * 5 colors
-        assert(bag.all { it.TileType != TileType.STARTINGPLAYER })
+        assert(bag.all { it.tileType != TileType.STARTINGPLAYER })
     }
 }
