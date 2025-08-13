@@ -1,5 +1,6 @@
-import entity.AzulGame
+import entity.AzulGameState
 import entity.Player
+import service.RootService
 import java.util.Objects.checkIndex
 
 /**
@@ -7,10 +8,10 @@ import java.util.Objects.checkIndex
  * @throws IllegalStateException if there is no valid current game
  * @return the current game
  */
-fun getCurrentGame(rootService: RootService): AzulGame {
-    val game = rootService.currentGame
+fun getCurrentGame(rootService: RootService): AzulGameState {
+    val game = rootService.currentGame?.currentGameState
 
-    check(game is AzulGame){
+    check(game is AzulGameState){
         "There's no valid current game"
     }
 

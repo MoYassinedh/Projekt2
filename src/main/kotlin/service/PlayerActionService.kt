@@ -1,7 +1,5 @@
 package service
 
-import RootService
-
 /**
  * Service layer class that provides the logic for all possible actions a player can take
  *

@@ -1,7 +1,6 @@
+package service
+
 import entity.AzulGame
-import service.GameService
-import service.PlayerActionService
-import service.Refreshable
 
 class RootService{
     val gameService = GameService(this)

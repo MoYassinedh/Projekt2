@@ -1,6 +1,6 @@
 package gui
 
-import RootService
+import service.RootService
 import tools.aqua.bgw.core.BoardGameApplication
 
 /**
