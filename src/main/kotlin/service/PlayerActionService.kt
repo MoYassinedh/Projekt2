@@ -37,7 +37,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         if (!patternLine.isEmpty()){
             if (patternLine.first().tileType != drawnTiles[0].tileType){
-                //TODO: push all drawnTiles to the floorLine
+                for (tile in drawnTiles){
+                    pushToFloorLine(drawnTiles.removeAt(drawnTiles.indexOf(tile)))
+                }
             }
         }
 
@@ -46,17 +48,17 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         for (tile in drawnTiles) {
             if (patternLine.remainingCapacity() > 0){
                 patternLine.add(drawnTiles.removeAt(drawnTiles.indexOf(tile)))
+            } else {
+                pushToFloorLine(drawnTiles.removeAt(drawnTiles.indexOf(tile)))
             }
         }
-
-        //TODO: push all remaining drawnTiles to the floorLine
 
         game.gameState = GameState.TILEPLACED
 
         onAllRefreshables { refreshAfterSelectPatternLine(selectedLine) }
     }
 
-    /*
+    /**
      * Draws the wanted tile and the other tiles of the same color in that place
      *
      * @param drawnTile The [Tile] that wants to be drawn
