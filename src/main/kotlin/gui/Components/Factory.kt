@@ -1,4 +1,4 @@
-package gui
+package gui.Components
 
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
 import tools.aqua.bgw.components.layoutviews.GridPane
@@ -12,4 +12,18 @@ class Factory(posX:Int, posY:Int): GridPane<TokenView>(
     spacing = 10,
     visual = ImageVisual("Fabrik.png")){
 
+    /**
+     * Refills the factory with new tiles
+     * @param bag
+     */
+    fun refill(bag : MutableList<TokenView>) {
+
+    }
+
+    /**
+     * Puts all tiles left on the factory onto the table
+     */
+    fun pushOntoTable(){
+
+    }
 }
