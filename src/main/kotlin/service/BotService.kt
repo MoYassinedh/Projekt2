@@ -9,6 +9,9 @@ import service.AbstractRefreshingService
 import service.RootService
 import java.util.concurrent.ArrayBlockingQueue
 
+/**
+ * This class provides the logic for the bot's actions in the game.
+ */
 class BotService(private val rootService: RootService): AbstractRefreshingService(){
     private val canDraw = listOf(GameState.STARTNEWTURN, GameState.FACTORYFILLED)
     private val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
