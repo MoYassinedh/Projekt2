@@ -1,6 +1,6 @@
 package service
 
-import entity.AzulGame
+import entity.AzulHistory
 import entity.GameState
 import entity.Player
 import entity.TileType
@@ -41,7 +41,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             check(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
         }
 
-        val game = AzulGame(playerNames)
+        val game = AzulHistory(playerNames)
         rootService.currentGame= game
         val state = getCurrentGame(rootService)
 

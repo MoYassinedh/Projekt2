@@ -9,7 +9,7 @@ import kotlin.test.BeforeTest
  * initializePlayers and initializeBag.
  */
 class AzulGameStateTest {
-    private lateinit var game: AzulGameState
+    private lateinit var game: AzulGame
 
     /**
      * This function sets up the test environment for the AzulGameState class.
@@ -18,7 +18,7 @@ class AzulGameStateTest {
     @BeforeTest
     fun setup() {
         val playerNames = listOf("Alice", "Bob", "Chris")
-        game = AzulGameState(playerNames)
+        game = AzulGame(playerNames)
     }
 
     /**
