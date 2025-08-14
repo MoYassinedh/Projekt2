@@ -5,10 +5,11 @@ import entity.PlayerType
 import entity.Tile
 import getCurrentGame
 import getCurrentPlayer
+import service.AbstractRefreshingService
 import service.RootService
 import java.util.concurrent.ArrayBlockingQueue
 
-class BotService(private val rootService: RootService){
+class BotService(private val rootService: RootService): AbstractRefreshingService(){
     private val canDraw = listOf(GameState.STARTNEWTURN, GameState.FACTORYFILLED)
     private val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
 
