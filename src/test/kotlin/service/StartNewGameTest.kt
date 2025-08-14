@@ -30,7 +30,7 @@ class StartNewGameTest {
     fun testStartNewGame() {
         val playerListTwoPlayers = listOf("player1", "player2")
         rootService.gameService.startNewGame(playerListTwoPlayers)
-        assertNotNull(rootService.currentGame)
+        assertNotNull(rootService.gameHistory)
     }
 
     /**
@@ -68,7 +68,7 @@ class StartNewGameTest {
         val playerListTwoPlayers = listOf("player1", "player2")
 
         rootService.gameService.startNewGame(playerListTwoPlayers)
-        val gameState = rootService.currentGame?.currentGameState?.gameState
+        val gameState = rootService.gameHistory?.currentGameState?.gameState
 
         assertEquals(true, gameState?.equals(GameState.STARTGAME))
     }
@@ -93,7 +93,7 @@ class StartNewGameTest {
     fun createTwoPlayers(){
         val playerListTwoPlayers = listOf("player1", "player2")
         rootService.gameService.startNewGame(playerListTwoPlayers)
-        val playerSize = rootService.currentGame?.currentGameState?.players?.size
+        val playerSize = rootService.gameHistory?.currentGameState?.players?.size
 
         assertEquals(2, playerSize)
     }
@@ -105,7 +105,7 @@ class StartNewGameTest {
     fun createThreePlayers(){
         val playerListThreePlayers = listOf("player1", "player2", "player3")
         rootService.gameService.startNewGame(playerListThreePlayers)
-        val playerSize = rootService.currentGame?.currentGameState?.players?.size
+        val playerSize = rootService.gameHistory?.currentGameState?.players?.size
 
         assertEquals(3, playerSize)
     }
@@ -117,7 +117,7 @@ class StartNewGameTest {
     fun createFourPlayers(){
         val playerListFourPlayers = listOf("player1", "player2", "player3", "player4")
         rootService.gameService.startNewGame(playerListFourPlayers,)
-        val playerSize = rootService.currentGame?.currentGameState?.players?.size
+        val playerSize = rootService.gameHistory?.currentGameState?.players?.size
 
         assertEquals(4, playerSize)
     }

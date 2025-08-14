@@ -16,6 +16,7 @@ class AzulGame (nameList: List<String>){
     val drawBag: MutableList<Tile> = initializeBag()
     val discardBag: MutableList<Tile> = mutableListOf()
     val startingPlayerTile: Tile = Tile(TileType.STARTINGPLAYER)
+    val botSpeed: Int = 0 // TODO
 
     /**
      * This function initializes the players for the game, based on the provided list of names.

@@ -9,7 +9,7 @@ import java.util.Objects.checkIndex
  * @return the current game
  */
 fun getCurrentGame(rootService: RootService): AzulGame {
-    val game = checkNotNull(rootService.currentGame).currentGameState
+    val game = checkNotNull(rootService.gameHistory).currentGameState
 
     check(game is AzulGame){
         "There's no valid current game"
