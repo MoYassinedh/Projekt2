@@ -42,7 +42,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
 
         val game = AzulHistory(playerNames)
-        rootService.currentGame= game
+        rootService.gameHistory= game
         val state = getCurrentGame(rootService)
 
         require(playerNames.size in 2..4){

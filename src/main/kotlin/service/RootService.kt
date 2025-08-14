@@ -14,7 +14,7 @@ class RootService{
      * The currently active game. Can be `null`, if no game has started yet.
      * Gets initiated in gameService
      */
-    var currentGame : AzulHistory? = null
+    var gameHistory : AzulHistory? = null
 
     /**
      * Adds the provided [newRefreshable] to all services connected

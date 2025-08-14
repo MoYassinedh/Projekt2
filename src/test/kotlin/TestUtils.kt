@@ -12,7 +12,7 @@ fun getNewGame(rootService: RootService): AzulGame {
         listOf("Antigone", "Ismene", "Polyneikes", "Eteokles"),
     )
 
-    val game = rootService.currentGame?.currentGameState
+    val game = rootService.gameHistory?.currentGameState
     checkNotNull(game)
 
     return game
