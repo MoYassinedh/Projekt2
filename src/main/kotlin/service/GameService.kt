@@ -35,7 +35,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @param firstPlayer The player who will start the game.
      *                    If their name is empty, a random player will be chosen.
      */
-    fun startNewGame (playerNames: List<String>, firstPlayer: Player) {
+    fun startNewGame (playerNames: List<String>, randomOrder: Boolean = false) {
         for (playerName in playerNames) {
             check(playerName.isNotBlank()) { "Player names cannot be blank" }
             check(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
@@ -45,10 +45,12 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         rootService.currentGame= game
         val state = getCurrentGame(rootService)
 
-        if (firstPlayer.name.isEmpty()) {
-            state.currentPlayerIndex = Random.nextInt(0, state.players.size)
-        } else {
-            state.currentPlayerIndex = playerNames.indexOf(firstPlayer.name)
+        require(playerNames.size in 2..4){
+            "Player size must be between 2 and 4! Found ${playerNames.size}"
+        }
+
+        if (randomOrder) {
+            playerNames.shuffled()
         }
 
         state.gameState = GameState.STARTGAME
