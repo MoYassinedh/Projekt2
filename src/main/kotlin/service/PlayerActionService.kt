@@ -68,7 +68,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         if (drawPile == game.table && game.table.contains(game.startingPlayerTile)){
             game.table.remove(game.startingPlayerTile)
-            rootService.gameService.pushToFloorLine(game.startingPlayerTile)
+            pushToFloorLine(game.startingPlayerTile)
         }
 
         for (tile in drawPile) {
@@ -91,11 +91,16 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     /**
      * Pushes the given list of tiles to the floor line of the current player
      *
-     * @param list The list of [Tile]s to be pushed to the floor line
+     * @param tileList The list of [Tile]s to be pushed to the floor line
      */
-    fun pushAllToFloorLine(list: MutableList<Tile>) {
-        for (tile in list) {
-            rootService.gameService.pushToFloorLine(list.removeAt(list.indexOf(tile)))
+    fun pushAllToFloorLine(tileList: MutableList<Tile>) {
+        for (tile in tileList) {
+            pushToFloorLine(tileList.removeAt(tileList.indexOf(tile)))
         }
+    }
+
+
+    private fun pushToFloorLine(tile: Tile) {
+        //TODO push incoming tile to floorLine. If floorLine full, push to discardBag
     }
 }

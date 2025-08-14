@@ -121,7 +121,4 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
     }
 
-    fun pushToFloorLine(tile: Tile) {
-        //TODO push incoming tile to floorLine. If floorLine full, push to discardBag
-    }
 }
