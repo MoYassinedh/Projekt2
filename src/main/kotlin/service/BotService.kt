@@ -1,8 +1,10 @@
 package bot
 
 import entity.GameState
+import entity.Tile
 import getCurrentGame
 import service.RootService
+import java.util.concurrent.ArrayBlockingQueue
 
 class BotService(private val rootService: RootService){
     private val canDraw =listOf(GameState.STARTNEWTURN, GameState.FACTORYFILLED)
@@ -13,12 +15,12 @@ class BotService(private val rootService: RootService){
     fun botMove(){
         val currentGame = getCurrentGame(rootService)
         if(currentGame.gameState in canDraw){
-                botDraw()
-                botPlaceTile()
+            botDraw()
+            //TODO wait(getCurrentGame(rootService).botSpeed)
+            botPlaceTile()
         }
         else{
             throw IllegalStateException("Bot not allowed to make move")
-
         }
     }
 
@@ -33,6 +35,7 @@ class BotService(private val rootService: RootService){
     }
 
     private fun botPlaceTile(){
+        val possibleMoves: MutableList<ArrayBlockingQueue<Tile>> = mutableListOf()
         TODO()
     }
 
