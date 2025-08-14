@@ -26,7 +26,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
 
     private val factories = Factory(posX = 350, posY = 250, numberPlayers = 3)
 
-    private val table = GridPane<TokenView>(posX = 800, posY = 200, columns = 7, rows = 4, spacing = 10)
+    private val table = GridPane<TokenView>(posX = 800, posY = 200, columns = 7, rows = 4, spacing = 10,
+                                            visual = ColorVisual(45, 90, 80))
 
     //Buttons
     private val pause = Button(
@@ -76,7 +77,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * fills table with transparent Token, so the table is shown.
      */
     private fun initializeTable() {
-        table.visual = ColorVisual(255, 255, 255)
         for (i in 0..table.rows-1) {
             for (j in 0..table.columns-1) {
                 table[j, i] = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
