@@ -1,4 +1,4 @@
-package gui.Components
+package gui.components
 
 import tools.aqua.bgw.components.ComponentView
 import tools.aqua.bgw.components.container.LinearLayout

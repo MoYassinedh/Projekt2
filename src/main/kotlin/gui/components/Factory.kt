@@ -1,4 +1,4 @@
-package gui.Components
+package gui.components
 
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
 import tools.aqua.bgw.components.layoutviews.GridPane
