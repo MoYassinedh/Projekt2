@@ -22,14 +22,18 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     private val board : List<Board> = listOf()
     private val table = GridPane<TokenView>(posX = 0, posY = 0, columns = 4, rows = 7, spacing = 10)
 
-    private val board1 = Board(posX = 200, posY = 500, width = 750, height = 500)
+    private val bigBoard = Board(posX = 80, posY = 500, size = 1.2)
+    private val smallBoard3 = Board(posX = 1450, posY = 40, size = 0.6)
+    private val smallBoard2 = Board(posX = 1450, posY = 390, size = 0.6)
+    private val smallBoard1 = Board(posX = 1450, posY = 740, size = 0.6)
+
 
     //Buttons
     private val pause = Button(
         posX = 20,
         posY = 20,
-        width = 80,
-        height = 80,
+        width = 70,
+        height = 70,
         text = "||",
         font = Font(40.0, Color(0x0f141f)),
         visual = ColorVisual(255, 255, 255)
@@ -38,8 +42,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     private val undo = Button(
         posX = 20,
         posY = 20+80+20,
-        width = 80,
-        height = 80,
+        width = 70,
+        height = 70,
         text = "<<",
         font = Font(40.0, Color(0x0f141f)),
         visual = ColorVisual(255, 255, 255)
@@ -47,8 +51,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
 
     private val redo = Button(posX = 20,
         posY = 20+80+20+80+20,
-        width = 80,
-        height = 80,
+        width = 70,
+        height = 70,
         text = ">>",
         font = Font(40.0, Color(0x0f141f)),
         visual = ColorVisual(255, 255, 255)
@@ -58,7 +62,13 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         background = ColorVisual(42, 83, 75)
         addComponents(
             table,
-            board1
+            bigBoard,
+            smallBoard1,
+            smallBoard2,
+            smallBoard3,
+            pause,
+            undo,
+            redo
         )
     }
 
