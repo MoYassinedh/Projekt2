@@ -1,11 +1,10 @@
-package gui
+package gui.Components
 
 import tools.aqua.bgw.components.ComponentView
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
 import tools.aqua.bgw.components.layoutviews.GridPane
 import tools.aqua.bgw.components.layoutviews.Pane
-import tools.aqua.bgw.util.GridIteratorElement
 import tools.aqua.bgw.visual.ImageVisual
 
 private const val BOARD = "Board.png"
@@ -37,4 +36,17 @@ class Board(posX:Int, posY:Int, width:Int, height:Int): Pane<ComponentView>(
         add(wall)
     }
 
+    /**
+     * Adds a tile of all full patternLines to the wall and updates the player's score
+     */
+    fun fillWall(){
+
+    }
+
+    /**
+     * Adds all tiles from the list to patternLine
+     */
+    fun addToPatternLine(index:Int, list :MutableList<TokenView>){
+
+    }
 }
