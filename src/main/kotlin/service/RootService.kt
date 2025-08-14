@@ -1,5 +1,6 @@
 package service
 
+import bot.BotService
 import entity.AzulHistory
 
 /**
@@ -9,6 +10,8 @@ import entity.AzulHistory
 class RootService{
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
+    val botService = BotService(this)
+    val timeMaschineService = TimeMachineService(this)
 
     /**
      * The currently active game. Can be `null`, if no game has started yet.
