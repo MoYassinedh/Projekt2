@@ -112,6 +112,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             repeat(4){
                 tile = when {
                     game.drawBag.isNotEmpty() -> game.drawBag.removeLast()
+                    //TODO: if drawBag.isEmpty(){ put discardBag in drawBag and shuffle }
                     game.discardBag.isNotEmpty() -> game.discardBag.removeLast()
                     else -> return // exit function
                 }
