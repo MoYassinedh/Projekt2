@@ -1,6 +1,6 @@
 package service
 
-import entity.AzulGameState
+import entity.AzulGame
 import entity.GameState
 import entity.Player
 import entity.Tile
@@ -18,7 +18,7 @@ import kotlin.test.assertNull
 class FillWallTest {
     private val rootService = RootService()
     private val gameService = GameService(rootService)
-    private lateinit var game: AzulGameState
+    private lateinit var game: AzulGame
     private lateinit var player: Player
 
     /**

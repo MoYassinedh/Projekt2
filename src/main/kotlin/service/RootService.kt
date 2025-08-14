@@ -1,6 +1,6 @@
 package service
 
-import entity.AzulGame
+import entity.AzulHistory
 
 /**
  * This class serves as the root service for the game, managing
@@ -14,7 +14,7 @@ class RootService{
      * The currently active game. Can be `null`, if no game has started yet.
      * Gets initiated in gameService
      */
-    var currentGame : AzulGame? = null
+    var currentGame : AzulHistory? = null
 
     /**
      * Adds the provided [newRefreshable] to all services connected

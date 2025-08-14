@@ -1,13 +1,13 @@
 import service.RootService
-import entity.AzulGameState
+import entity.AzulGame
 import entity.Player
 
 /**
  * Creates a new AzulGame and provides it's currentGameState
  * @param RootService [rootService] service to create the game in
- * @return [AzulGameState] a new AzulGameState
+ * @return [AzulGame] a new AzulGameState
  */
-fun getNewGame(rootService: RootService): AzulGameState {
+fun getNewGame(rootService: RootService): AzulGame {
     rootService.gameService.startNewGame(
         listOf("Antigone", "Ismene", "Polyneikes", "Eteokles"),
         Player("Antigone")
