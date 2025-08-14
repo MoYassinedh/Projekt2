@@ -37,6 +37,12 @@ class BotService(private val rootService: RootService){
         TODO()
     }
 
+    /**
+     * Function to decide what move the bot executes when placing tiles.
+     * If bot is a random bot, a random action from list of possible actions will be executed.
+     * If bot is greedy, value functions will be calculated for each possible move and the best move will
+     * be selected and executed.
+     */
     private fun botPlaceTile(){
         val possibleMoves: MutableList<ArrayBlockingQueue<Tile>> = mutableListOf()
         val currentPlayer = getCurrentPlayer(rootService)
