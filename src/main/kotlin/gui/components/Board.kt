@@ -7,26 +7,32 @@ import tools.aqua.bgw.components.layoutviews.GridPane
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.util.Font
+import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
 private const val BOARD = "Board.png"
 
-class Board(posX:Int, posY:Int, size: Double = 1.0): Pane<ComponentView>(
+class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
     posX = posX,
     posY = posY,
     width = 750*size,
     height = 500*size,
     visual = ImageVisual(BOARD)) {
 
-    val patternLine1 = LinearLayout<TokenView>(posX = 20+340,   posY = 20+0,    width = 80,     height = 80,spacing = 5)
-    val patternLine2 = LinearLayout<TokenView>(posX = 20+255,   posY = 20+85,   width = 165,    height = 80,spacing = 5)
-    val patternLine3 = LinearLayout<TokenView>(posX = 20+170,   posY = 20+170,  width = 250,    height = 80,spacing = 5)
-    val patternLine4 = LinearLayout<TokenView>(posX = 20+85,    posY = 20+255,  width = 335,    height = 80,spacing = 5)
-    val patternLine5 = LinearLayout<TokenView>(posX = 20+0,     posY = 20+340,  width = 420,    height = 80,spacing = 5)
+    val patternLine1 = LinearLayout<TokenView>(posX = (24+260)*size,    posY = (16)*size,
+                                                width = 65*size,    height = 65*size)
+    val patternLine2 = LinearLayout<TokenView>(posX = (24+195)*size,    posY = (20+65)*size,
+                                                width = 130*size,   height = 65*size)
+    val patternLine3 = LinearLayout<TokenView>(posX = (24+130)*size,    posY = (20+130+4)*size,
+                                                width = 195*size,   height = 65*size)
+    val patternLine4 = LinearLayout<TokenView>(posX = (24+65)*size,     posY = (20+195+6)*size,
+                                                width = 260*size,   height = 65*size)
+    val patternLine5 = LinearLayout<TokenView>(posX = (24+0)*size,      posY = (20+260+8)*size,
+                                                width = 325*size,   height = 65*size)
 
     val floorLine = LinearLayout<TokenView>(posX = 25+0,posY = 60+340,width = 400,height = 80,spacing = 5)
 
-    val wall = GridPane<TokenView>(posX = 20+340+30,posY = 340+20,columns = 5,rows = 5,spacing = 5)
+    val wall = GridPane<TokenView>(posX = 563*size,posY = 185*size,columns = 5,rows = 5,spacing = 5*size)
 
     val playerLabel = Label(
         posX = 20*size,
@@ -55,6 +61,37 @@ class Board(posX:Int, posY:Int, size: Double = 1.0): Pane<ComponentView>(
         add(patternLine5)
         add(floorLine)
         add(wall)
+        initializeWall()
+    }
+
+    //this is how Tokens has to be put in pattern line:
+    //patternLine1.add(TokenView(width = 65*size, height = 65*size)
+
+    /**
+     * fills table with transparent Token, so the table is shown.
+     */
+    private fun initializeWall() {
+        var j: Int
+        for (i in 0..wall.rows-1) {
+            j=i
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(0,60,110,0.5))
+        }
+        for (i in 0..wall.rows-1) {
+            j=(i+1)%5
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(235,171,4,0.5))
+        }
+        for (i in 0..wall.rows-1) {
+            j=(i+2)%5
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(37,164,191,0.5))
+        }
+        for (i in 0..wall.rows-1) {
+            j=(i+3)%5
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(225,58,25, 0.5))
+        }
+        for (i in 0..wall.rows-1) {
+            j=(i+4)%5
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(11,21,12, 0.5))
+        }
     }
 
     /**
