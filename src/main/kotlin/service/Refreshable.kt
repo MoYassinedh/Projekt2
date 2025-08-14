@@ -60,4 +60,19 @@ interface Refreshable {
      * This Refresh is called when the first column is placed in the wall.
      */
     fun refreshAfterFillWall () {}
+
+    /**
+     * This Refresh is called when a Bot has made a move.
+     */
+    fun refreshAfterBotMove() {}
+
+    /**
+     * This Refresh is called when a player has pushed all tiles to the floor line.
+     */
+    fun refreshAfterPushAllToFloorLine() {}
+
+    /**
+     * This Refresh is called when the game is saved to a JSON file.
+     */
+    fun refreshAfterGameToJSON() {}
 }
