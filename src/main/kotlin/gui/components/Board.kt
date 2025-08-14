@@ -4,6 +4,7 @@ import tools.aqua.bgw.components.ComponentView
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
 import tools.aqua.bgw.components.layoutviews.GridPane
+import tools.aqua.bgw.components.layoutviews.LayoutView
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.util.Font
@@ -30,7 +31,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
     val patternLine5 = LinearLayout<TokenView>(posX = (24+0)*size,      posY = (20+260+8)*size,
                                                 width = 325*size,   height = 65*size)
 
-    val floorLine = LinearLayout<TokenView>(posX = 25+0,posY = 60+340,width = 400,height = 80,spacing = 5)
+    val floorLine = LinearLayout<TokenView>(posX = (25+0)*size,posY = (60+340)*size,width = 595*size,height = 75*size,spacing = 20, visual = ColorVisual(255,255,255,0.5))
 
     val wall = GridPane<TokenView>(posX = 563*size,posY = 185*size,columns = 5,rows = 5,spacing = 5*size)
 
@@ -64,11 +65,10 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
         initializeWall()
     }
 
-    //this is how Tokens has to be put in pattern line:
-    //patternLine1.add(TokenView(width = 65*size, height = 65*size)
+
 
     /**
-     * fills table with transparent Token, so the table is shown.
+     * Fills table with Token, so the player can see where which Token will be placed.
      */
     private fun initializeWall() {
         var j: Int
@@ -95,16 +95,52 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
     }
 
     /**
-     * Adds a tile of all full patternLines to the wall and updates the player's score
+     * Adds a tile of all full patternLines to the wall and updates the player's score.
      */
     fun fillWall(){
 
     }
 
     /**
-     * Adds all tiles from the list to patternLine
+     * Adds all tiles from the list to patternLine.
+     * @param index
+     * @param list
      */
     fun addToPatternLine(index:Int, list :MutableList<TokenView>){
+        when(index){
+            1 -> {patternLine1.add(TokenView(width = 65*size, height = 65*size, visual = list[0].visual))}
+            2 -> repeat(2) {addNotEmpty(list, patternLine2)}
+            3 -> repeat(3) {addNotEmpty(list, patternLine2)}
+            4 -> repeat(4) {addNotEmpty(list, patternLine2)}
+            5 -> repeat(5) {addNotEmpty(list, patternLine2)}
+            else -> return
+        }
+        if(list.isNotEmpty()){
+            addToFloorLine(list)
+        }
+    }
 
+    /**
+     * Checks whether there are Token left in list. If so, it adds one Token to the pattern line and removes a
+     * Token from the list.
+     * @param list
+     * @param patternLine
+     */
+    private fun addNotEmpty(list: MutableList<TokenView>, patternLine: LinearLayout<TokenView>){
+        if (list.isNotEmpty()) {
+            patternLine.add(TokenView(width = 65 * size, height = 65 * size, visual = list[0].visual))
+            list.removeAt(0)
+        }
+        else{
+            return
+        }
+    }
+
+    /**
+     * Adds all tiles from the list to patternLine.
+     * @param list
+     */
+    fun addToFloorLine(list :MutableList<TokenView>){
+        floorLine.add(TokenView(width = 75*size, height = 75*size, visual = list[0].visual))
     }
 }
