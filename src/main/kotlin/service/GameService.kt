@@ -122,4 +122,5 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             }
         }
     }
+
 }

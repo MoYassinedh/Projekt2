@@ -36,20 +36,15 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
 
         if (!patternLine.isEmpty()){
-            if (patternLine.first().tileType != drawnTiles[0].tileType){
-                for (tile in drawnTiles){
-                    pushToFloorLine(drawnTiles.removeAt(drawnTiles.indexOf(tile)))
-                }
-            }
+            check(patternLine.first().tileType == drawnTiles[0].tileType)
         }
-
-        //TODO: if corresponding line of the wall already holds a tile of that color: push all drawnTiles to the floorLine
 
         for (tile in drawnTiles) {
             if (patternLine.remainingCapacity() > 0){
                 patternLine.add(drawnTiles.removeAt(drawnTiles.indexOf(tile)))
             } else {
-                pushToFloorLine(drawnTiles.removeAt(drawnTiles.indexOf(tile)))
+                pushAllToFloorLine(drawnTiles)
+                break
             }
         }
 
@@ -94,11 +89,18 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     }
 
     /**
-     * Pushes the given tile to the floor line of the current player
+     * Pushes the given list of tiles to the floor line of the current player
      *
-     * @param tile The [Tile] to be pushed to the floor line
+     * @param tileList The list of [Tile]s to be pushed to the floor line
      */
-    fun pushToFloorLine(tile: Tile) {
-        TODO()
+    fun pushAllToFloorLine(tileList: MutableList<Tile>) {
+        for (tile in tileList) {
+            pushToFloorLine(tileList.removeAt(tileList.indexOf(tile)))
+        }
+    }
+
+
+    private fun pushToFloorLine(tile: Tile) {
+        //TODO push incoming tile to floorLine. If floorLine full, push to discardBag
     }
 }
