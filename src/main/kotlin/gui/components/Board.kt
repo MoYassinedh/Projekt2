@@ -1,5 +1,7 @@
 package gui.components
 
+import getCurrentGame
+import service.RootService
 import tools.aqua.bgw.components.ComponentView
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
@@ -12,7 +14,7 @@ import tools.aqua.bgw.visual.ImageVisual
 
 private const val BOARD = "Board.png"
 
-class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
+class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootService): Pane<ComponentView>(
     posX = posX,
     posY = posY,
     width = 750*size,
@@ -63,9 +65,8 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
         add(floorLine)
         add(wall)
         initializeWall()
+        addMouseHandler()
     }
-
-
 
     /**
      * Fills table with Token, so the player can see where which Token will be placed.
@@ -95,6 +96,24 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
     }
 
     /**
+     * Applies onMouseClicked-Event to all patternLines and floorLine.
+     */
+    private fun addMouseHandler(){
+        patternLine1.apply{onMouseClicked = {
+            getCurrentGame(rootService).let { rootService.playerActionService.selectPatternLine(0) }}}
+        patternLine2.apply{onMouseClicked = {
+            getCurrentGame(rootService).let { rootService.playerActionService.selectPatternLine(1) }}}
+        patternLine3.apply{onMouseClicked = {
+            getCurrentGame(rootService).let { rootService.playerActionService.selectPatternLine(2) }}}
+        patternLine4.apply{onMouseClicked = {
+            getCurrentGame(rootService).let { rootService.playerActionService.selectPatternLine(3) }}}
+        patternLine5.apply{onMouseClicked = {
+            getCurrentGame(rootService).let { rootService.playerActionService.selectPatternLine(4) }}}
+        floorLine.apply{onMouseClicked = {
+            getCurrentGame(rootService).let { rootService.playerActionService.pushAllToFloorLine() }}}
+    }
+
+    /**
      * Adds a tile of all full patternLines to the wall and updates the player's score.
      */
     fun fillWall(){
@@ -103,8 +122,8 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
 
     /**
      * Adds all tiles from the list to patternLine.
-     * @param index
-     * @param list
+     * @param index of the pattern line
+     * @param list of TokenViews that will be added
      */
     fun addToPatternLine(index:Int, list :MutableList<TokenView>){
         when(index){
@@ -123,7 +142,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
     /**
      * Checks whether there are Token left in list. If so, it adds one Token to the pattern line and removes a
      * Token from the list.
-     * @param list
+     * @param list of TokenViews
      * @param patternLine
      */
     private fun addNotEmpty(list: MutableList<TokenView>, patternLine: LinearLayout<TokenView>){
@@ -137,10 +156,13 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
     }
 
     /**
-     * Adds all tiles from the list to patternLine.
+     * Adds all tiles from the list to floorLine.
      * @param list
      */
     fun addToFloorLine(list :MutableList<TokenView>){
-        floorLine.add(TokenView(width = 75*size, height = 75*size, visual = list[0].visual))
+        while(list.isNotEmpty()) {
+            floorLine.add(TokenView(width = 75*size, height = 75*size, visual = list[0].visual))
+            list.removeAt(0)
+        }
     }
 }
