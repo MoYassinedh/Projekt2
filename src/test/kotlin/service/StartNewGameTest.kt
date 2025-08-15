@@ -40,7 +40,7 @@ class StartNewGameTest {
     fun createBlankPlayer() {
         val playerListTwoPlayers = listOf("", "player2")
 
-        assertFailsWith<IllegalStateException> {
+        assertFailsWith<IllegalArgumentException> {
             rootService.gameService.startNewGame(playerListTwoPlayers)
         }
 
@@ -53,7 +53,7 @@ class StartNewGameTest {
     fun createSamePlayerNames() {
         val playerListTwoPlayers = listOf("player1", "player1")
 
-        assertFailsWith<IllegalStateException> {
+        assertFailsWith<IllegalArgumentException> {
             rootService.gameService.startNewGame(playerListTwoPlayers)
         }
 
@@ -81,11 +81,11 @@ class StartNewGameTest {
         val playerListFivePlayers = listOf("player1", "player2", "player3", "player4", "ERROR_Player")
         val playerListOnePlayer = listOf("player1")
 
-        assertFailsWith<IllegalArgumentException> {
+        assertFailsWith<IllegalStateException> {
             rootService.gameService.startNewGame(playerListFivePlayers)
         }
 
-        assertFailsWith<IllegalArgumentException> {
+        assertFailsWith<IllegalStateException> {
             rootService.gameService.startNewGame(playerListOnePlayer)
         }
     }
