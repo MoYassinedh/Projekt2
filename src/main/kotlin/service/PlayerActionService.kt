@@ -98,13 +98,27 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @param tileList The list of [Tile]s to be pushed to the floor line
      */
     fun pushAllToFloorLine(tileList: MutableList<Tile>) {
-        for (tile in tileList) {
-            pushToFloorLine(tileList.removeAt(tileList.indexOf(tile)))
+        val game = getCurrentGame(rootService)
+        check(game.gameState == GameState.TILEDRAWN) {
+            "To push tiles to floor line, the game state must be TILEDRAWN, but was ${game.gameState}"
         }
+        while (tileList.isNotEmpty()) {
+            pushToFloorLine(tileList.removeAt(0))
+        }
+        onAllRefreshables { refreshAfterPushAllToFloorLine() }
     }
 
-
+    /**
+     * Pushes the given tile to the floor line of the current player
+     *
+     * @param tile The tile to be pushed to the floor line
+     */
     private fun pushToFloorLine(tile: Tile) {
-        //TODO push incoming tile to floorLine. If floorLine full, push to discardBag
+        val game = getCurrentGame(rootService)
+        val currentFloorLine = game.players[game.currentPlayerIndex].board.floorLine
+        if (!currentFloorLine.offer(tile)) {
+            // if all positions in floor line are occupied
+            game.discardBag.add(tile)
+        }
     }
 }
