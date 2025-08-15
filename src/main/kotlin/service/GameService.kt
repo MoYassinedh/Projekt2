@@ -50,7 +50,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      *
      * @throws IllegalArgumentException if the player names are blank
      * @throws IllegalArgumentException if the player names are not unique
-     * @throws IllegalArgumentException if the player size is not between 2 and 4
+     * @throws IllegalStateException if the player size is not between 2 and 4
      * @throws IllegalStateException if the game history is not initialized
      */
     fun startNewGame (playerNames: List<String>, randomOrder: Boolean = false) {
