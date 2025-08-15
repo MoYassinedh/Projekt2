@@ -55,8 +55,8 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      */
     fun startNewGame (playerNames: List<String>, randomOrder: Boolean = false) {
         for (playerName in playerNames) {
-            check(playerName.isNotBlank()) { "Player names cannot be blank" }
-            check(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
+            require(playerName.isNotBlank()) { "Player names cannot be blank" }
+            require(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
         }
 
 
@@ -65,7 +65,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         checkNotNull(rootService.gameHistory).currentGameState = game
         val state = getCurrentGame(rootService)
 
-        require(playerNames.size in 2..4){
+        check(playerNames.size in 2..4){
             "Player size must be between 2 and 4! Found ${playerNames.size}"
         }
 
