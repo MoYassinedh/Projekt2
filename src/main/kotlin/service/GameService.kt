@@ -1,9 +1,10 @@
 package service
 
+import entity.AzulHistory
 import entity.GameState
 import entity.Player
 import entity.TileType
-import entity.AzulGameState
+import entity.Tile
 import getCurrentGame
 import java.util.Collections
 import kotlin.random.Random
@@ -15,6 +16,10 @@ import kotlin.random.Random
  * @param rootService The [RootService] instance to access the other service methods and entity layer
  */
 class GameService(private val rootService: RootService): AbstractRefreshingService(){
+    /**
+     * Stores a template of the color pattern of the wall.
+     * Utility for the fillWall method
+     */
     private val wallTemplate = Array(5){ index ->
         listOf(
             TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
@@ -30,25 +35,42 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @param firstPlayer The player who will start the game.
      *                    If their name is empty, a random player will be chosen.
      */
-    fun startNewGame (playerNames: List<String>, firstPlayer: Player) {
+    fun startNewGame (playerNames: List<String>, randomOrder: Boolean = false) {
         for (playerName in playerNames) {
             check(playerName.isNotBlank()) { "Player names cannot be blank" }
             check(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
         }
 
+        val game = AzulHistory(playerNames)
+        rootService.gameHistory= game
+        val state = getCurrentGame(rootService)
 
-        val game = AzulGameState(playerNames)
-        checkNotNull(rootService.currentGame).currentGameState= game
-
-        if (firstPlayer.name.isEmpty()) {
-            game.currentPlayerIndex = Random.nextInt(0, game.players.size)
-        } else {
-            game.currentPlayerIndex = playerNames.indexOf(firstPlayer.name)
+        require(playerNames.size in 2..4){
+            "Player size must be between 2 and 4! Found ${playerNames.size}"
         }
 
-        game.gameState = GameState.STARTGAME
+        if (randomOrder) {
+            playerNames.shuffled()
+        }
+
+        state.gameState = GameState.STARTGAME
 
         onAllRefreshables { refreshAfterGameStart() }
+    }
+
+    /**
+     * This method changes the currentPlayerIndex and the gameState
+     */
+    fun endOfTurn() {
+        val game = getCurrentGame(rootService)
+
+        check(game.gameState == GameState.TILEPLACED)
+
+        game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
+
+        game.gameState = GameState.STARTNEWTURN
+
+        onAllRefreshables { refreshAfterEndOfTurn() }
     }
 
     /**
@@ -59,12 +81,15 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
     fun fillWall(player: Player) {
         val game = getCurrentGame(rootService)
 
-        check(game.gameState == GameState.TILEPLACED && game.isEmpty())
+        check(game.gameState == GameState.TILEPLACED && game.isEmpty()){
+            "Wall can't  be filled if gameState is ${game.gameState} or if table or factories aren't empty."
+        }
+
         val board = player.board
 
         board.patternLines.forEachIndexed { lineIndex, line ->
             if(line.remainingCapacity() == 0){
-                val tileIndex = wallTemplate[lineIndex].indexOf(line.peek().TileType)
+                val tileIndex = wallTemplate[lineIndex].indexOf(line.peek().tileType)
 
                 if(board.wall[lineIndex][tileIndex] == null){
                     board.wall[lineIndex][tileIndex] = line.poll()
@@ -73,4 +98,29 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             }
         }
     }
+
+
+    /**
+     * Method to refill the factories after every round
+     */
+    fun fillFactory(){
+        val game = getCurrentGame(rootService)
+        val factories = game.factories
+        var tile: Tile
+        check((game.gameState == GameState.WALLFILLED) or (game.gameState == GameState.STARTGAME) ){
+            "Round not over yet"
+        }
+        for (factory in factories){
+            repeat(4){
+                tile = when {
+                    game.drawBag.isNotEmpty() -> game.drawBag.removeLast()
+                    //TODO: if drawBag.isEmpty(){ put discardBag in drawBag and shuffle }
+                    game.discardBag.isNotEmpty() -> game.discardBag.removeLast()
+                    else -> return // exit function
+                }
+                factory.add(tile)
+            }
+        }
+    }
+
 }

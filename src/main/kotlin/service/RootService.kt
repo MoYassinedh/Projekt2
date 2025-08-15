@@ -1,6 +1,7 @@
 package service
 
-import entity.AzulGame
+import bot.BotService
+import entity.AzulHistory
 
 /**
  * This class serves as the root service for the game, managing
@@ -9,12 +10,14 @@ import entity.AzulGame
 class RootService{
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
+    val botService = BotService(this)
+    val timeMaschineService = TimeMachineService(this)
 
     /**
      * The currently active game. Can be `null`, if no game has started yet.
      * Gets initiated in gameService
      */
-    var currentGame : AzulGame? = null
+    var gameHistory : AzulHistory? = null
 
     /**
      * Adds the provided [newRefreshable] to all services connected

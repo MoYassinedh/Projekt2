@@ -10,7 +10,7 @@ class Board {
     val patternLines = Array(5){ index ->
         ArrayBlockingQueue<Tile>(index + 1)
     }
-    val floorLine: Array<Tile?> = arrayOfNulls<Tile?>(7)
+    val floorLine: ArrayBlockingQueue<Tile> = ArrayBlockingQueue<Tile>(7)
     val wall = Array(5){
         arrayOfNulls<Tile?>(5)
     }
