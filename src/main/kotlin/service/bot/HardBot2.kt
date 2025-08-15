@@ -38,19 +38,19 @@ class HardBot2(rootService: RootService) : BotService(rootService) {
         //TODO: if HARDBOT
     }
 
-    /**
-     * Returns all possible patternLines, which the current player can select with their drawn tiles.
-     * The int -1 is the floorLine.
-     */
-    private fun possiblePatternLineMoves(tiles: MutableList<Tile>): List<Int> {
-        val currentPlayer = getCurrentPlayer(rootService)
-        val possibleLines: MutableList<Int> = mutableListOf()
-        currentPlayer.board.patternLines.forEach { line ->
-            if (line.isEmpty() || (line.first().tileType == tiles.first().tileType && line.remainingCapacity() > 0)) {
-                possibleLines.add(line.size - 1)
-            }
-        }
-        possibleLines.add(-1)
-        return possibleLines
-    }
+//    /**
+//     * Returns all possible patternLines, which the current player can select with their drawn tiles.
+//     * The int -1 is the floorLine.
+//     */
+//    private fun possiblePatternLineMoves(tiles: MutableList<Tile>): List<Int> {
+//        val currentPlayer = getCurrentPlayer(rootService)
+//        val possibleLines: MutableList<Int> = mutableListOf()
+//        currentPlayer.board.patternLines.forEach { line ->
+//            if (line.isEmpty() || (line.first().tileType == tiles.first().tileType && line.remainingCapacity() > 0)) {
+//                possibleLines.add(line.size - 1)
+//            }
+//        }
+//        possibleLines.add(-1)
+//        return possibleLines
+//    }
 }
