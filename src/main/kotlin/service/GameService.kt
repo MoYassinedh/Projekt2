@@ -1,6 +1,6 @@
 package service
 
-import entity.AzulHistory
+import entity.AzulGame
 import entity.GameState
 import entity.Player
 import entity.TileType
@@ -34,6 +34,23 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @param playerNames List of player names to initialize the game with.
      * @param randomOrder The player who will start the game.
      *                    If their name is empty, a random player will be chosen.
+     *
+     * Preconditions:
+     * - Player names cannot be blank.
+     * - Player names must be unique.
+     * - Player size must be between 2 and 4.
+     *
+     * Postconditions:
+     * - The game is initialized with the given player names.
+     * - The game history is updated with the new game state.
+     * - The first player is set to the first player in the list
+     *   or a random player if `randomOrder` is true.
+     * - The game state is set to STARTGAME.
+     *
+     * @throws IllegalArgumentException if the player names are blank
+     * @throws IllegalArgumentException if the player names are not unique
+     * @throws IllegalArgumentException if the player size is not between 2 and 4
+     * @throws IllegalStateException if the game history is not initialized
      */
     fun startNewGame (playerNames: List<String>, randomOrder: Boolean = false) {
         for (playerName in playerNames) {
@@ -41,8 +58,8 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             check(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
         }
 
-        val game = AzulHistory(playerNames)
-        rootService.gameHistory= game
+        val game = AzulGame(playerNames)
+        checkNotNull(rootService.gameHistory).currentGameState = game
         val state = getCurrentGame(rootService)
 
         require(playerNames.size in 2..4){
@@ -61,7 +78,16 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
     }
 
     /**
-     * This method changes the currentPlayerIndex and the gameState*
+     * This method changes the currentPlayerIndex and the gameState
+     *
+     * Preconditions:
+     * - The game state must be TILEPLACED.
+     *
+     * Postconditions:
+     * - The currentPlayerIndex is updated to the next player in the list.
+     * - The game state is set to STARTNEWTURN.
+     *
+     * @throws IllegalStateException if the game state is not TILEPLACED
      */
     fun endOfTurn() {
         val game = getCurrentGame(rootService)
@@ -79,6 +105,19 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * Checks the patternlines of the given player and fills their wall
      * according to the game rules
      * @param [Player] player, whose wall should be filled
+     *
+     * Preconditions:
+     * - The game state must be TILEPLACED.
+     * - The game must be empty (table and factories).
+     *
+     * Postconditions:
+     * - The wall of the player is filled according to the pattern lines.
+     * - The remaining tiles in the pattern lines are moved to the discard bag.
+     * - if the wall has a full horizontal line, the winner gets calculated.
+     *   Otherwise, the Factories are filled with tiles.
+     * - The game state is set to WALLFILLED.
+     *
+     * @throws IllegalStateException if the game state is not TILEPLACED or if the game is not empty
      */
     fun fillWall(player: Player) {
         val game = getCurrentGame(rootService)
@@ -104,6 +143,17 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
     /**
      * Method to refill the factories after every round
+     *
+     * Preconditions:
+     * - The game state must be WALLFILLED or STARTGAME.
+     * - The drawBag must not be empty.
+     *
+     * Postconditions:
+     * - Each factory is filled with 4 tiles from the drawBag or discardBag.
+     * - If the drawBag is empty, tiles are taken from the discardBag.
+     * - If both bags are empty, the function exits without doing anything.
+     *
+     * @throws IllegalStateException if the game state is not WALLFILLED or STARTGAME
      */
     fun fillFactory(){
         val game = getCurrentGame(rootService)
