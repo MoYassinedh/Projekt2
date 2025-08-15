@@ -27,11 +27,6 @@ interface Refreshable {
     fun refreshAfterRedo () {}
 
     /**
-     * This Refresh is called when a horizontal line in the Wall is complete.
-     */
-    fun refreshAfterEvaluateScore () {}
-
-    /**
      * This Refresh is called when a player selects a line in the pattern line.
      */
     fun refreshAfterSelectPatternLine (selectedLine : Int) {}
@@ -75,4 +70,9 @@ interface Refreshable {
      * This Refresh is called when the game is saved to a JSON file.
      */
     fun refreshAfterGameToJSON() {}
+
+    /**
+     * This Refresh is called after a full horizontal.
+     */
+    fun refreshAfterEndOfGame() {}
 }
