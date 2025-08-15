@@ -16,6 +16,21 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * This method selects a pattern line for the current player and places all drawn tiles
      *
      * @param selectedLine The index of the pattern line to select.
+     *
+     * Preconditions:
+     * - The Game has to be in the state right state. (TILEDRAWN)
+     * - The Player has to draw a tile first
+     *
+     * Postconditions:
+     * - The game history is updated with the new game state. (TILEPLACED)
+     * - Drawn Tiles are put correctly into the selected pattern line
+     * - Tiles that did not fit into the pattern Line are pushed to the floor Line
+     *
+     * @throws IllegalStateException if the Game State is not TILEDRAWN
+     * @throws IllegalStateException if the selectedLine value is out of bounds. (0-4)
+     * @throws IllegalStateException if the Player has not drawn any tile yet.
+     * @throws IllegalStateException if the drawn tile does not match a tile of the same type as
+     *                               the (already filled) selected pattern line
      */
     fun selectPatternLine(selectedLine: Int) {
         val game = getCurrentGame(rootService)
@@ -59,6 +74,20 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      *
      * @param drawnTile The [Tile] that wants to be drawn
      * @param drawPile The table, or the factory where the drawnTile is from
+     *
+     * Precondition:
+     * - The Game has to be in the state right state. (FACTORYFILLED or STARTNEWTURN)
+     * - It has to be the current players turn.
+     * - The selected drawPile must contain tiles that can be drawn
+     *
+     * Postcondition:
+     * - The game history is updated with the new game state. (TILEDRAWN)
+     * - The tiles are drawn (from the factory or table) to the players "Hand".
+     * - The drawPile (factory) pushes the tiles that were not drawn to the table
+     *
+     * @throws IllegalStateException if the Game State is not TILEDRAWN or STARTNEWTURN
+     * @throws IllegalStateException if the draw Pile does not contain the wished tile
+     *
      */
     fun draw(drawnTile: Tile, drawPile: MutableList<Tile>) {
         val game = getCurrentGame(rootService)
@@ -96,6 +125,15 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * Pushes the given list of tiles to the floor line of the current player
      *
      * @param tileList The list of [Tile]s to be pushed to the floor line
+     *
+     * Precondition:
+     *  - The Game has to be in the state right state.
+     *  - The pattern Line is already full.
+     *  - The floor Line is not filled completely
+     *
+     *  Postcondtion:
+     *  - The game history is updated with the new game state.
+     *  - Tiles that did not fit in the pattern Lines are put to the floor Line
      */
     fun pushAllToFloorLine(tileList: MutableList<Tile>) {
         for (tile in tileList) {
@@ -103,7 +141,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
     }
 
-
+    /**
+     * Helping method to push tiles into the floor line or if the floorline is full into the discard Bag
+     */
     private fun pushToFloorLine(tile: Tile) {
         //TODO push incoming tile to floorLine. If floorLine full, push to discardBag
     }
