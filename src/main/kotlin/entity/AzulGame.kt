@@ -71,8 +71,8 @@ class AzulGame (nameList: List<String>){
      * @return Array<Array<Tile>> representing the factories
      */
     private fun initializeFactory(): Array<MutableList<Tile>>{
-        val numfactories = (2*this.players.size) + 1
-        return Array(numfactories) { i -> mutableListOf()}
+        val numFactories = (2*this.players.size) + 1
+        return Array(numFactories) { i -> mutableListOf()}
     }
 
 }
