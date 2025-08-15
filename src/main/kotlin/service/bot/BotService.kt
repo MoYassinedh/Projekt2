@@ -54,6 +54,9 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
         }
     }
 
+    /**
+     * This function is called to place the tiles drawn by the bot.
+     */
     private fun botPlaceTile(){
         val possibleMoves: MutableList<ArrayBlockingQueue<Tile>> = mutableListOf()
 //        TODO()

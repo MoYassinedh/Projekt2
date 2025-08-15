@@ -16,7 +16,9 @@ import tools.aqua.bgw.util.BidirectionalMap
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 
-
+/**
+ * This class represents the game scene of Azul.
+ */
 class GameScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
     private val tokenMap: BidirectionalMap<Tile, TokenView> = BidirectionalMap()
 
