@@ -42,7 +42,7 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
     /**
      * Function gives a list of all possibilities, the bot can take in this turn
      *
-     * @return list of all possibilities with: <tileTypeToDraw, count, drawPile>, lineToPlace, score
+     * @return list of all possibilities with: <<tileTypeToDraw, count, drawPile>, lineToPlace, score>
      */
     private fun getAllPossibleMoves(): MutableList<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>>{
         val list = mutableListOf<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>>()
@@ -85,7 +85,6 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
                 }
             }
         }
-
         return list
     }
 
@@ -117,9 +116,5 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
         possibleLines.add(-1)
         return possibleLines
     }
-
-
-
-
 
 }

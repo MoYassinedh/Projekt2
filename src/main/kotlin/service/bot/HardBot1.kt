@@ -7,6 +7,7 @@ import getCurrentGame
 import service.RootService
 import getCurrentPlayer
 
+//Nakul
 
 class HardBot1(rootService: RootService) : BotService(rootService) {
     private var drawValueTable: Array<MutableList<Double>>? = null
