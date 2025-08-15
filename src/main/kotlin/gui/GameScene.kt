@@ -121,4 +121,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     override fun refreshAfterFillWall(){
 
     }
+
+    override fun refreshAfterEndOfGame(){
+
+    }
 }
