@@ -4,7 +4,6 @@ import tools.aqua.bgw.components.ComponentView
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
 import tools.aqua.bgw.components.layoutviews.GridPane
-import tools.aqua.bgw.components.layoutviews.LayoutView
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.util.Font
@@ -31,7 +30,8 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
     val patternLine5 = LinearLayout<TokenView>(posX = (24+0)*size,      posY = (20+260+8)*size,
                                                 width = 325*size,   height = 65*size)
 
-    val floorLine = LinearLayout<TokenView>(posX = (25+0)*size,posY = (60+340)*size,width = 595*size,height = 75*size,spacing = 20, visual = ColorVisual(255,255,255,0.5))
+    val floorLine = LinearLayout<TokenView>(posX = (25+0)*size, posY = (60+340)*size,
+                                            width = 595*size, height = 75*size, spacing = 20)
 
     val wall = GridPane<TokenView>(posX = 563*size,posY = 185*size,columns = 5,rows = 5,spacing = 5*size)
 
