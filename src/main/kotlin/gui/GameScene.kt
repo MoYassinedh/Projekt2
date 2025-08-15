@@ -2,6 +2,7 @@ package gui
 
 
 import entity.Tile
+import getCurrentGame
 import gui.components.Board
 import gui.components.Factory
 import service.Refreshable
@@ -85,7 +86,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     }
 
     override fun refreshAfterGameStart() {
-        val game = rootService.currentGame
+        val game = getCurrentGame(rootService)
         checkNotNull(game) { "No started game found." }
         tokenMap.clear()
     }
