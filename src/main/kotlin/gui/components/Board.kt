@@ -12,6 +12,9 @@ import tools.aqua.bgw.visual.ImageVisual
 
 private const val BOARD = "Board.png"
 
+/**
+ * This class represents the game board in Azul.
+ */
 class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
     posX = posX,
     posY = posY,
@@ -52,6 +55,9 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0): Pane<ComponentView>(
         text = "Score"
     )
 
+    /**
+     * The constructor for the Board class.
+     */
     init{
         add(playerLabel)
         add(scoreLabel)

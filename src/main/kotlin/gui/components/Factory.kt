@@ -5,11 +5,17 @@ import tools.aqua.bgw.components.layoutviews.GridPane
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
+/**
+ * This class represents the factory in Azul.
+ */
 class Factory(posX:Int, posY:Int, numberPlayers: Int): GridPane<GridPane<TokenView>>(
     posX = posX, posY = posY, columns = 3, rows = 3, spacing = 20){
 
     val list = mutableListOf<GridPane<TokenView>>()
 
+    /**
+     * Constructor for the Factory class.
+     */
     init {
         initializeFactorys(numberPlayers)
 
