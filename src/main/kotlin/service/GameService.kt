@@ -7,7 +7,6 @@ import entity.TileType
 import entity.Tile
 import getCurrentGame
 import java.util.Collections
-import kotlin.random.Random
 
 /**
  * Service layer class that provides the logic for actions not directly
@@ -30,9 +29,10 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
 
     /**
      * Starts a new game with the given player names and sets the first player.
+     * After that, it fills the factories with tiles.
      *
      * @param playerNames List of player names to initialize the game with.
-     * @param firstPlayer The player who will start the game.
+     * @param randomOrder The player who will start the game.
      *                    If their name is empty, a random player will be chosen.
      */
     fun startNewGame (playerNames: List<String>, randomOrder: Boolean = false) {
@@ -56,10 +56,12 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         state.gameState = GameState.STARTGAME
 
         onAllRefreshables { refreshAfterGameStart() }
+
+        fillFactory()
     }
 
     /**
-     * This method changes the currentPlayerIndex and the gameState
+     * This method changes the currentPlayerIndex and the gameState*
      */
     fun endOfTurn() {
         val game = getCurrentGame(rootService)
