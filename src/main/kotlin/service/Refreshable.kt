@@ -29,7 +29,7 @@ interface Refreshable {
     /**
      * This Refresh is called when a horizontal line in the Wall is complete.
      */
-    fun refreshAfterEvaluateScore () {}
+    fun refreshAfterEndOfGame() {}
 
     /**
      * This Refresh is called when a player selects a line in the pattern line.
