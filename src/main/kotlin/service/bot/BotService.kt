@@ -1,4 +1,4 @@
-package bot
+package service.bot
 
 import entity.GameState
 import entity.PlayerType
@@ -14,7 +14,8 @@ import java.util.concurrent.ArrayBlockingQueue
  * This class provides the logic for the bot's actions in the game.
  */
 class BotService(private val rootService: RootService): AbstractRefreshingService() {
-    private val canDraw =listOf(GameState.STARTNEWTURN, GameState.FACTORYFILLED)
+    private val canDraw = listOf(GameState.STARTNEWTURN, GameState.FACTORYFILLED)
+    private val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
     private var drawValueTable: Array<MutableList<Double>>? = null
 
     /**
@@ -22,6 +23,7 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
      */
     fun botMove(){
         val currentGame = getCurrentGame(rootService)
+        check(getCurrentPlayer(rootService).playerType in playerTypes){"Player not a Bot."}
         if(currentGame.gameState in canDraw){
             botDraw()
             //TODO wait(getCurrentGame(rootService).botSpeed)
