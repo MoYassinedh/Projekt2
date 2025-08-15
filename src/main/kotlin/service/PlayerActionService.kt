@@ -41,12 +41,13 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         for (tile in drawnTiles) {
             if (patternLine.remainingCapacity() > 0){
-                patternLine.add(drawnTiles.removeAt(drawnTiles.indexOf(tile)))
+                patternLine.add(tile)
             } else {
                 pushAllToFloorLine(drawnTiles)
                 break
             }
         }
+        drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
 
@@ -72,15 +73,18 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
 
         for (tile in drawPile) {
-            if (tile.tileType == drawnTile.tileType){
-                getCurrentPlayer(rootService).drawnTiles.add(drawPile.removeAt(drawPile.indexOf(tile)))
+            if (tile == drawnTile){
+                getCurrentPlayer(rootService).drawnTiles.add(tile)
             }
         }
+        drawPile.removeAll{it == drawnTile}
+
 
         if (drawPile != game.table){
             for (tile in drawPile){
-                game.table.add(drawPile.removeAt(drawPile.indexOf(tile)))
+                game.table.add(tile)
             }
+            drawPile.clear()
             onAllRefreshables { refreshAfterDrawFromFactory() }
         } else {
             onAllRefreshables { refreshAfterDrawFromTable() }

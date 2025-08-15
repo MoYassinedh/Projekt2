@@ -14,5 +14,5 @@ data class Player (val name : String){
     val score = 0
     var drawnTiles: MutableList<Tile> = mutableListOf()
     val board = Board()
-    val playerType: PlayerType = PlayerType.LOCAL //TODO
+    var playerType: PlayerType = PlayerType.LOCAL //TODO
 }
