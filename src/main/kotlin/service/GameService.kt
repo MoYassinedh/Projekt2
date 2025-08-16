@@ -2,6 +2,7 @@ package service
 
 import entity.AzulGame
 import entity.AzulHistory
+import entity.Board
 import entity.GameState
 import entity.Player
 import entity.TileType
@@ -16,18 +17,6 @@ import java.util.Collections
  * @param rootService The [RootService] instance to access the other service methods and entity layer
  */
 class GameService(private val rootService: RootService): AbstractRefreshingService(){
-    /**
-     * Stores a template of the color pattern of the wall.
-     * Utility for the fillWall method
-     */
-    private val wallTemplate = Array(5){ index ->
-        listOf(
-            TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
-        ).also {
-            Collections.rotate(it, index)
-        }
-    }
-
     /**
      * Starts a new game with the given player names and sets the first player.
      * After that, it fills the factories with tiles.
@@ -105,8 +94,10 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
     }
 
     /**
-     * Checks the patternlines of the given player and fills their wall
-     * according to the game rules
+     * Checks the pattern lines of the given player and fills their wall
+     * according to the game rules.
+     * Checks if game is over and calculates the player's new scores accordingly.
+     * Triggers Refresh and sets gameState for fillWall OR endOfGame accordingly.
      * @param [Player] player, whose wall should be filled
      *
      * Preconditions:
@@ -122,24 +113,54 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      *
      * @throws IllegalStateException if the game state is not TILEPLACED or if the game is not empty
      */
-    fun fillWall(player: Player) {
+    fun fillWall() {
         val game = getCurrentGame(rootService)
 
         check(game.gameState == GameState.TILEPLACED && game.isEmpty()){
-            "Wall can't  be filled if gameState is ${game.gameState} or if table or factories aren't empty."
+            "Wall can't be filled if gameState is ${game.gameState} or if table or factories aren't empty."
         }
 
-        val board = player.board
+        val playerToNewTileIndices = mutableMapOf<Player, List<Pair<Int, Int>>>()
 
-        board.patternLines.forEachIndexed { lineIndex, line ->
-            if(line.remainingCapacity() == 0){
-                val tileIndex = wallTemplate[lineIndex].indexOf(line.peek().tileType)
+        // Fill player's walls
+        game.players.forEach { player ->
+            val board = player.board
+            val newTileIndices = mutableListOf<Pair<Int, Int>>()
 
-                if(board.wall[lineIndex][tileIndex] == null){
-                    board.wall[lineIndex][tileIndex] = line.poll()
-                    line.drainTo(game.discardBag)
+            board.patternLines.forEachIndexed { lineIndex, line ->
+                if(line.remainingCapacity() == 0){
+                    val tileIndex = wallTemplate[lineIndex].indexOf(line.peek().tileType)
+
+                    if(board.wall[lineIndex][tileIndex] == null){
+                        board.wall[lineIndex][tileIndex] = line.poll()
+                        line.drainTo(game.discardBag)
+                        newTileIndices.add(Pair(lineIndex, tileIndex))
+                    }
                 }
             }
+
+            playerToNewTileIndices[player] = newTileIndices
+        }
+
+        // Check if game is over
+        if(game.players.any{ player -> player.board.wall.any{ row -> !row.contains(null)}}){
+            game.players.forEach { player ->
+                player.score += getEndScore(player.board.wall)
+            }
+
+            game.gameState = GameState.ENDGAME
+            onAllRefreshables { refreshAfterEndOfGame() }
+        } else {
+            game.players.forEach { player ->
+                val newTileIndices: List<Pair<Int, Int>>? = playerToNewTileIndices[player]
+
+                if(!newTileIndices.isNullOrEmpty()){
+                    player.score += getRoundScore(player.board, newTileIndices)
+                }
+            }
+
+            game.gameState = GameState.WALLFILLED
+            onAllRefreshables { refreshAfterFillWall() }
         }
     }
 
@@ -178,4 +199,90 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }
     }
 
+    /**
+     * Stores a template of the color pattern of the wall.
+     * Utility for the fillWall method
+     */
+    private val wallTemplate = Array(5){ index ->
+        listOf(
+            TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
+        ).also {
+            Collections.rotate(it, index)
+        }
+    }
+
+    /**
+     * Evaluates for a given line (row or column) and a new tile within that line
+     * how many points the line gets the player
+     * @param [Array] line to evaluate
+     * @param [Int] index of the new tile within the line
+     * @return [Int] the score the line should give
+     */
+    private fun scoreWallLine(line: Array<Tile?>, newTileIndex: Int) =
+        line.foldIndexed(
+            mutableListOf(mutableListOf<Int>())
+        ){ i, acc, tile ->
+            if(tile != null){
+                acc.last().add(i)
+            } else if(acc.last().isNotEmpty()){
+                acc.add(mutableListOf())
+            }
+            acc
+        }.find{
+            it.contains(newTileIndex)
+        }?.size ?: 0
+
+    /**
+     * Evaluates the score for a player after a round has ended (but not after a game over)
+     * @param [Board] the player's board
+     * @param [MutableList] list of the indices (as Pair) of the newly placed tiles from this round
+     * @return [Int] the score for this board for this round
+     */
+    private fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
+        val rowsScore = newTileIndices.sumOf {
+            scoreWallLine(board.wall[it.first], it.first).let{ score ->
+                if(score == 1) 0 else score // => new tile has no horizontal neighbours => Only evaluate its column
+            }
+        }
+
+        val columnsScore = newTileIndices.sumOf {
+            scoreWallLine(board.wall.map{ row -> row[it.second] }.toTypedArray(), it.second)
+        }
+
+        val floorLineScore = board.floorLine.takeWhile {
+            it != null
+        }.foldIndexed(0){ i, acc, _ ->
+            acc + when(i){
+                0, 1 -> 1
+                2, 3, 4 -> 2
+                else -> 3
+            }
+        }
+
+        return rowsScore + columnsScore - floorLineScore
+    }
+
+    /**
+     * Counts all complete rows, columns and colors to evaluate the additional end score for a given wall
+     * @param [Array] wall to get score for
+     */
+    private fun getEndScore(wall: Array<Array<Tile?>>): Int {
+        val rowPoints = wall.count {
+            !it.contains(null)
+        } * 2
+
+        val columnPoints = List(wall.size){ i ->
+            wall.map { row -> row[i] }
+        }.count{
+            !it.contains(null)
+        } * 7
+
+        val colorPoints = TileType.playableTiles().map{ color ->
+            wall.flatten().count{ it?.tileType == color }
+        }.filter{
+            it == 5
+        }.size * 10
+
+        return rowPoints + columnPoints + colorPoints
+    }
 }
