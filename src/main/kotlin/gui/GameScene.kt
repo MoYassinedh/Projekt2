@@ -16,7 +16,9 @@ import tools.aqua.bgw.util.BidirectionalMap
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 
-
+/**
+ * This class represents the game scene of Azul.
+ */
 class GameScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
     private val tokenMap: BidirectionalMap<Tile, TokenView> = BidirectionalMap()
 
@@ -58,6 +60,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         visual = ColorVisual(255, 255, 255)
     ).apply{isVisible = false}
 
+    /**
+     * Constructor for the GameScene.
+     */
     init{
         background = ColorVisual(42, 83, 75)
         addComponents(
@@ -85,45 +90,78 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         }
     }
 
+    /**
+     * This Refresh is called after the game has started.
+     */
     override fun refreshAfterGameStart() {
         val game = getCurrentGame(rootService)
         checkNotNull(game) { "No started game found." }
         tokenMap.clear()
     }
 
+    /**
+     * This Refresh is called after the previous gamsState has been called.
+     */
     override fun refreshAfterUndo(){
-
+        //ToDo
     }
 
+    /**
+     * This Refresh is called after the next gameState in the AzulHistory has been called.
+     */
     override fun refreshAfterRedo(){
-
+        //ToDo
     }
 
+    /**
+     * This Refresh is called after a pattern line has been selected.
+     *
+     * @param selectedLine The index of the pattern line that was selected.
+     */
     override fun refreshAfterSelectPatternLine(selectedLine : Int){
-
+        //ToDo
     }
 
+
+    /**
+     * This Refresh is called after drawing tiles from the factory.
+     */
     override fun refreshAfterDrawFromFactory(){
-
+        //ToDo
     }
 
+    /**
+     * This Refresh is called after drawing tiles from the table.
+     */
     override fun refreshAfterDrawFromTable(){
-
+        //ToDo
     }
 
+    /**
+     * This Refresh is called after the factories have been filled with tiles.
+     */
     override fun refreshAfterFactoryRefill(){
-
+        //ToDo
     }
 
+    /**
+     * This Refresh is called after a turn has ended.
+     */
     override fun refreshAfterEndOfTurn(){
-
+        //ToDo
     }
 
+    /**
+     * This Refresh is called after the wall has been filled.
+     */
     override fun refreshAfterFillWall(){
-
+        //ToDo
     }
 
+    /**
+     * This Refresh is called after the game has ended.
+     */
     override fun refreshAfterEndOfGame(){
-
+        //ToDo
     }
 }

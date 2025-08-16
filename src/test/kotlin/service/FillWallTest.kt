@@ -45,7 +45,7 @@ class FillWallTest {
             Tile(TileType.BLUE)
         })
 
-        gameService.fillWall(player)
+        gameService.fillWall()
 
         // Right tile placed
         assertEquals(
@@ -80,7 +80,7 @@ class FillWallTest {
         // => no tile on first line
         player.board.patternLines[0].clear()
 
-        gameService.fillWall(player)
+        gameService.fillWall()
 
         // No tile placed
         for (i in 0 until player.board.wall.size) {
@@ -112,7 +112,7 @@ class FillWallTest {
             Tile(TileType.RED)
         })
 
-        gameService.fillWall(player)
+        gameService.fillWall()
 
         // Right tiles placed
         assertEquals(TileType.BLUE, player.board.wall[0][0]?.tileType)
@@ -148,7 +148,7 @@ class FillWallTest {
 
         // Try to fill the wall
         try {
-            gameService.fillWall(player)
+            gameService.fillWall()
             assert(false) {
                 "Expected an exception to be thrown when game state is not TILEPLACED"
             }

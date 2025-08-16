@@ -56,6 +56,7 @@ interface Refreshable {
      */
     fun refreshAfterEndOfTurn () {}
 
+
     /**
      * This Refresh is called when the first column is placed in the wall.
      */
