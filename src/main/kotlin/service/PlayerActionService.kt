@@ -55,14 +55,15 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             check(patternLine.first().tileType == drawnTiles[0].tileType)
         }
 
-        for (tile in drawnTiles) {
-            if (patternLine.remainingCapacity() > 0) {
-                patternLine.add(tile)
-            } else {
-                pushAllToFloorLine(drawnTiles)
-                break
-            }
+        val space = patternLine.remainingCapacity()
+        val toPatternLine = drawnTiles.take(space)
+        val toFloorLine = drawnTiles.drop(space)
+
+        patternLine.addAll(toPatternLine)
+        if (toFloorLine.isNotEmpty()){
+            pushAllToFloorLine(toFloorLine as MutableList<Tile>)
         }
+
         drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
