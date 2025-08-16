@@ -8,107 +8,113 @@ import getCurrentGame
 import getCurrentPlayer
 import service.AbstractRefreshingService
 import service.RootService
-import java.util.concurrent.ArrayBlockingQueue
 
 /**
  * This class provides the logic for the bot's actions in the game.
  */
-class BotService(private val rootService: RootService): AbstractRefreshingService() {
+open class BotService(val rootService: RootService): AbstractRefreshingService() {
+    private val currentGame = getCurrentGame(rootService)
+    private val currentPlayer = getCurrentPlayer(rootService)
     private val canDraw = listOf(GameState.STARTNEWTURN, GameState.FACTORYFILLED)
     private val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
-    private var drawValueTable: Array<MutableList<Double>>? = null
 
     /**
      * Controls bot move and checks for state
      */
     fun botMove(){
-        val currentGame = getCurrentGame(rootService)
-        check(getCurrentPlayer(rootService).playerType in playerTypes){"Player not a Bot."}
-        if(currentGame.gameState in canDraw){
-            botDraw()
-            //TODO wait(getCurrentGame(rootService).botSpeed)
-            botPlaceTile()
-        }
-        else{
-            throw IllegalStateException("Bot not allowed to make move")
-        }
-    }
+        check(currentPlayer.playerType in playerTypes){"Player not a Bot."}
+        check(currentGame.gameState in canDraw){"Wrong gameState. Bot not allowed to make move"}
 
-    /**
-     * Function to decide what move the bot executes when drawing tiles.
-     * If bot is a random bot, a random action from list of possible actions will be executed.
-     * If bot is greedy, value functions will be calculated for each possible move and the best move will
-     * be selected and executed.
-     */
-    private fun botDraw(){
-        drawValueTable = initDrawValueTable()
-        val validMoves = getValidMoves()
-        val selectedPile : MutableList<Tile>
-        val selectedTile : TileType
-        if (getCurrentPlayer(rootService).playerType == PlayerType.EASYBOT){
-            val selectedMove = validMoves.random()
-            selectedPile = selectedMove.first
-            selectedTile = selectedMove.second
-            rootService.playerActionService.draw(Tile(selectedTile),selectedPile)
+        val possibleMoves = getAllPossibleMoves()
 
+        if (currentPlayer.playerType == PlayerType.EASYBOT){
+            val move = possibleMoves.random()
+            val drawTile = Tile(move.first.first)
+            val drawPile = move.first.third
+            val patternLine = move.second
+            rootService.playerActionService.draw(drawTile, drawPile)
+            rootService.playerActionService.selectPatternLine(patternLine)
+        } else {
+            //TODO: call one of the HardBots with the list
         }
     }
 
     /**
-     * This function is called to place the tiles drawn by the bot.
-     */
-    private fun botPlaceTile(){
-        val possibleMoves: MutableList<ArrayBlockingQueue<Tile>> = mutableListOf()
-//        TODO()
-    }
-
-    /**
-     * Initialize draw value table.
-     * Only used by HARD bot.
+     * Function gives a list of all possibilities, the bot can take in this turn
      *
-     * @return Array<MutableList<Double>> Value functions stored as a sort of 2D Array for each valid move
+     * @return list of all possibilities with: <<tileTypeToDraw, count, drawPile>, lineToPlace, score>
      */
-    private fun initDrawValueTable(): Array<MutableList<Double>> {
-        val numfactories = getCurrentGame(rootService).factories.size
-        val valueTable = Array(numfactories+1){i -> mutableListOf<Double>() }
-        return valueTable
-    }
+    private fun getAllPossibleMoves(): MutableList<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>>{
+        val list = mutableListOf<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>>()
 
-    /**
-     * function to collect all valid moves the bot can execute.
-     *
-     * @return MutableList<Pair<MutableList<Tile>,TileType>> list of all valid moves when drawing.
-     *         Each valid move is saved as a (pile to draw from, tile type to draw) pair
-     */
-    private fun getValidMoves():MutableList<Pair<MutableList<Tile>, TileType>>{
-        val moveList : MutableList<Pair<MutableList<Tile>, TileType>> = mutableListOf()
-        val game = getCurrentGame(rootService)
-        var drawPile : MutableList<Tile>
-        for ( i in 0 until game.factories.size+1){
-            drawPile = if (i == game.factories.size){
-                game.table
-            } else{
-                game.factories[i]
+        val allPossibleDrawMoves = getAllPossibleDrawMoves()
+
+        for (triple in allPossibleDrawMoves) {
+            val patternLineMoves = getAllPossiblePatternLineMoves(triple.first)
+            for (patternLine in patternLineMoves) {
+                val listTriple = Triple(triple, patternLine, 0)
+                list.add(listTriple)
             }
-            for ( color in TileType.entries){
-                if (colorAvailable(drawPile, color)){
-                    moveList.add(Pair(drawPile, color))
+        }
+
+        return list
+    }
+
+
+
+    /**
+     * Function gives a list of all draw possibilities, the bot can take in this turn
+     *
+     * @return list of all draw possibilities with: <tileTypeToDraw, count, drawPile>
+     */
+    private fun getAllPossibleDrawMoves(): MutableList<Triple<TileType, Int, MutableList<Tile>>>{
+        val list = mutableListOf<Triple<TileType, Int, MutableList<Tile>>>()
+        val drawPiles = mutableListOf<MutableList<Tile>>(currentGame.table)
+
+        for (factory in currentGame.factories){
+            drawPiles.add(factory)
+        }
+
+        for (tileType in TileType.entries){
+            if (tileType != TileType.STARTINGPLAYER){
+                for (drawPile in drawPiles){
+                    val count = getCountOfType(tileType, drawPile)
+                    if (count > 0){
+                        list.add(Triple(tileType, count, drawPile))
+                    }
                 }
             }
         }
-        return moveList
+        return list
     }
 
     /**
-     * function to check if a collection of tiles contains a specific tile
+     * Function returns the number of tiles for the given tileType in the given drawPile
      */
-    private fun colorAvailable(pile: MutableList<Tile>, color: TileType):Boolean{
-        for (tile in pile){
-            if(tile.tileType == color){
-                return true
+    private fun getCountOfType(tileType: TileType, drawPile: MutableList<Tile>): Int {
+        var count = 0
+        for (tile in drawPile){
+            if (tileType == tile.tileType){
+                count++
             }
         }
-        return false
+        return count
+    }
+
+    /**
+     * Returns all possible patternLines, which can be selected with the given tileType.
+     * The int -1 is the floorLine.
+     */
+    private fun getAllPossiblePatternLineMoves(tileType: TileType): List<Int> {
+        val possibleLines: MutableList<Int> = mutableListOf()
+        currentPlayer.board.patternLines.forEach { line ->
+            if (line.isEmpty() || (line.first().tileType == tileType && line.remainingCapacity() > 0)) {
+                possibleLines.add(line.size - 1)
+            }
+            //TODO: if the wallTile for this tileType is already placed, dont add to possibleLines
+        }
+        possibleLines.add(-1)
+        return possibleLines
     }
 
 }
