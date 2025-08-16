@@ -1,5 +1,6 @@
 package service
 
+import entity.AzulHistory
 import entity.GameState
 import entity.Tile
 import getCurrentGame
@@ -10,7 +11,7 @@ import getCurrentPlayer
  *
  * @param rootService The [RootService] instance to access the other service methods and entity layer
  */
-class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService(){
+class PlayerActionService(private val rootService: RootService) : AbstractRefreshingService() {
 
     /**
      * This method selects a pattern line for the current player and places all drawn tiles
@@ -46,16 +47,16 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val patternLine = currentPlayer.board.patternLines[selectedLine]
         val drawnTiles = currentPlayer.drawnTiles
 
-        check(!currentPlayer.drawnTiles.isEmpty()){
+        check(!currentPlayer.drawnTiles.isEmpty()) {
             "No tiles selected"
         }
 
-        if (!patternLine.isEmpty()){
+        if (!patternLine.isEmpty()) {
             check(patternLine.first().tileType == drawnTiles[0].tileType)
         }
 
         for (tile in drawnTiles) {
-            if (patternLine.remainingCapacity() > 0){
+            if (patternLine.remainingCapacity() > 0) {
                 patternLine.add(tile)
             } else {
                 pushAllToFloorLine(drawnTiles)
@@ -65,7 +66,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
-
+        saveGameState()
         onAllRefreshables { refreshAfterSelectPatternLine(selectedLine) }
     }
 
@@ -91,26 +92,26 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      */
     fun draw(drawnTile: Tile, drawPile: MutableList<Tile>) {
         val game = getCurrentGame(rootService)
-        check(game.gameState == GameState.FACTORYFILLED || game.gameState == GameState.STARTNEWTURN){
+        check(game.gameState == GameState.FACTORYFILLED || game.gameState == GameState.STARTNEWTURN) {
             "Wrong game state."
         }
-        check(drawPile.contains(drawnTile)) {"Pile does not contain the tile."}
+        check(drawPile.contains(drawnTile)) { "Pile does not contain the tile." }
 
-        if (drawPile == game.table && game.table.contains(game.startingPlayerTile)){
+        if (drawPile == game.table && game.table.contains(game.startingPlayerTile)) {
             game.table.remove(game.startingPlayerTile)
             pushToFloorLine(game.startingPlayerTile)
         }
 
         for (tile in drawPile) {
-            if (tile == drawnTile){
+            if (tile == drawnTile) {
                 getCurrentPlayer(rootService).drawnTiles.add(tile)
             }
         }
-        drawPile.removeAll{it == drawnTile}
+        drawPile.removeAll { it == drawnTile }
 
 
-        if (drawPile != game.table){
-            for (tile in drawPile){
+        if (drawPile != game.table) {
+            for (tile in drawPile) {
                 game.table.add(tile)
             }
             drawPile.clear()
@@ -119,6 +120,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             onAllRefreshables { refreshAfterDrawFromTable() }
         }
         game.gameState = GameState.TILEDRAWN
+        saveGameState()
     }
 
     /**
@@ -136,15 +138,63 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      *  - Tiles that did not fit in the pattern Lines are put to the floor Line
      */
     fun pushAllToFloorLine(tileList: MutableList<Tile>) {
-        for (tile in tileList) {
-            pushToFloorLine(tileList.removeAt(tileList.indexOf(tile)))
+        val game = getCurrentGame(rootService)
+        check(game.gameState == GameState.TILEDRAWN) {
+            "To push tiles to floor line, the game state must be TILEDRAWN, but was ${game.gameState}"
+        }
+        while (tileList.isNotEmpty()) {
+            pushToFloorLine(tileList.removeAt(0))
+        }
+        game.gameState = GameState.TILEPLACED
+        saveGameState()
+        onAllRefreshables { refreshAfterPushAllToFloorLine() }
+    }
+
+    /**
+     * Pushes the given tile to the floor line of the current player
+     *
+     * @param tile The tile to be pushed to the floor line
+     */
+    private fun pushToFloorLine(tile: Tile) {
+        val game = getCurrentGame(rootService)
+        val currentFloorLine = game.players[game.currentPlayerIndex].board.floorLine
+        if (!currentFloorLine.offer(tile)) {
+            // if all positions in floor line are occupied
+            game.discardBag.add(tile)
         }
     }
 
     /**
-     * Helping method to push tiles into the floor line or if the floorline is full into the discard Bag
+     * Saves the current state into the undo stack after performing an action that changes the game state.
      */
-    private fun pushToFloorLine(tile: Tile) {
-        //TODO push incoming tile to floorLine. If floorLine full, push to discardBag
+    private fun saveGameState() {
+        val history: AzulHistory = checkNotNull(rootService.gameHistory)
+        history.undoStack.push(getCurrentGame(rootService))
+        // If game state changes, redo is no more able
+        history.redoStack.clear()
+    }
+
+    /**
+     * Undoes the last game state change
+     */
+    fun undo() {
+        val history = checkNotNull(rootService.gameHistory)
+        require(!history.undoStack.isEmpty()) { "There is no state to undo" }
+
+        history.redoStack.push(getCurrentGame(rootService))
+        history.currentGameState = history.undoStack.pop()
+        onAllRefreshables { refreshAfterUndo() }
+    }
+
+    /**
+     * Redoes the last undone game state change
+     */
+    fun redo() {
+        val history = checkNotNull(rootService.gameHistory)
+        require(!history.redoStack.isEmpty()) { "There is no state to redo" }
+
+        history.undoStack.push(getCurrentGame(rootService))
+        history.currentGameState = history.redoStack.pop()
+        onAllRefreshables { refreshAfterRedo() }
     }
 }
