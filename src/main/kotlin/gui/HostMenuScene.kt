@@ -20,75 +20,75 @@ import tools.aqua.bgw.visual.ColorVisual
  * */
 
 class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1000), Refreshable {
-    private val player1Name: TextField = TextField(width = 350, height = 50, posX = 350, posY = 200,
+    private val player1Name: TextField = TextField(width = 350, height = 50, posX = 350, posY = 100,
         font = Font(size = 35), prompt = "Player 1").apply {
         onKeyPressed = {
             startButton.isDisabled = this.text.isBlank()
         }
     }
 
-    private val player2Name: TextField = TextField(width = 350, height = 50, posX = 350, posY = 300,
+    private val player2Name: TextField = TextField(width = 350, height = 50, posX = 350, posY = 200,
         font = Font(size = 35), prompt = "Player 2").apply {
         onKeyPressed = {
             startButton.isDisabled = this.text.isBlank()
         }
     }
 
-    private val player3Name: TextField = TextField(width = 350, height = 50, posX = 350, posY = 400,
+    private val player3Name: TextField = TextField(width = 350, height = 50, posX = 350, posY = 300,
         font = Font(size = 35), prompt = "Player 3").apply {
         onKeyPressed = {
             startButton.isDisabled = this.text.isBlank()
         }
     }
 
-    private val player4Name: TextField = TextField(width = 350, height = 50, posX = 350, posY = 500,
+    private val player4Name: TextField = TextField(width = 350, height = 50, posX = 350, posY = 400,
         font = Font(size = 35), prompt = "Player 4").apply {
         onKeyPressed = {
             startButton.isDisabled = this.text.isBlank()
         }
     }
 
-    val player1Turn = ComboBox(width = 50, height = 50, posX = 250, posY = 200, font = Font(size = 25),
-        items = mutableListOf(1, 2, 3, 4), visual = ColorVisual(160, 160, 160)).apply {
+    val player1Turn = ComboBox(width = 50, height = 50, posX = 250, posY = 100, font = Font(size = 25),
+        items = mutableListOf(1, 2, 3, 4),visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 1
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
         }
         onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
+            visual = ColorVisual(54, 117, 136)
         }
     }
 
-    val player2Turn = ComboBox(width = 50, height = 50, posX = 250, posY = 300, font = Font(size = 25),
-        items = mutableListOf(1, 2, 3, 4), visual = ColorVisual(160, 160, 160)).apply {
+    val player2Turn = ComboBox(width = 50, height = 50, posX = 250, posY = 200, font = Font(size = 25),
+        items = mutableListOf(1, 2, 3, 4),visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 2
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
         }
         onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
+            visual = ColorVisual(54, 117, 136)
         }
     }
 
-    val player3Turn = ComboBox(width = 50, height = 50, posX = 250, posY = 400, font = Font(size = 25),
-        items = mutableListOf(1, 2, 3, 4), visual = ColorVisual(160, 160, 160)).apply {
+    val player3Turn = ComboBox(width = 50, height = 50, posX = 250, posY = 300, font = Font(size = 25),
+        items = mutableListOf(1, 2, 3, 4), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 3
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 
-    val player4Turn = ComboBox(width = 50, height = 50, posX = 250, posY = 500, font = Font(size = 25),
-        items = mutableListOf(1, 2, 3, 4), visual = ColorVisual(160, 160, 160)).apply {
+    val player4Turn = ComboBox(width = 50, height = 50, posX = 250, posY = 400, font = Font(size = 25),
+        items = mutableListOf(1, 2, 3, 4),visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 4
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 

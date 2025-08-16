@@ -141,50 +141,50 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
     val difficulty1 = ComboBox(width = 100, height = 50, posX = 800, posY = 100, font = Font(size = 25),
         items = listOf("Easy", "Hard"), visual = ColorVisual(160, 160, 160)).apply {
         selectedItem = "Easy"
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 
     val difficulty2 = ComboBox(width = 100, height = 50, posX = 800, posY = 200, font = Font(size = 25),
         items = listOf("Easy", "Hard"), visual = ColorVisual(160, 160, 160)).apply {
         selectedItem = "Easy"
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 
     val difficulty3 = ComboBox(width = 100, height = 50, posX = 800, posY = 300, font = Font(size = 25),
-        items = listOf("Easy", "Hard"), visual = ColorVisual(160, 160, 160)).apply {
+        items = listOf("Easy", "Hard"), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = "Easy"
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 
     val difficulty4 = ComboBox(width = 100, height = 50, posX = 800, posY = 400, font = Font(size = 25),
-        items = listOf("Easy", "Hard"), visual = ColorVisual(160, 160, 160)).apply {
+        items = listOf("Easy", "Hard"), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = "Easy"
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 
     // adding a third player
     val addPLayer3 = Button(width = 50, height = 50, posX = 25, posY = 300, text = "+",
-        font = Font(size = 40), visual = ColorVisual(180, 180, 180)).apply {
+        font = Font(size = 40), visual = ColorVisual(160, 160, 160)).apply {
         onMouseClicked = {
             addPlayer3()
         }
@@ -216,46 +216,46 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
 
     // the assigned order of the players
     val player1Turn = ComboBox(width = 50, height = 50, posX = 90, posY = 100, font = Font(size = 25),
-        items = mutableListOf(1, 2), visual = ColorVisual(160, 160, 160)).apply {
+        items = mutableListOf(1, 2), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 1
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 
     val player2Turn = ComboBox(width = 50, height = 50, posX = 90, posY = 200, font = Font(size = 25),
-        items = mutableListOf(1, 2), visual = ColorVisual(160, 160, 160)).apply {
+        items = mutableListOf(1, 2), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 2
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 
     val player3Turn = ComboBox(width = 50, height = 50, posX = 90, posY = 300, font = Font(size = 25),
-        items = mutableListOf(1, 2, 3), visual = ColorVisual(160, 160, 160)).apply {
+        items = mutableListOf(1, 2, 3), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 3
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 
     val player4Turn = ComboBox(width = 50, height = 50, posX = 90, posY = 400, font = Font(size = 25),
-        items = mutableListOf(1, 2, 3, 4), visual = ColorVisual(160, 160, 160)).apply {
+        items = mutableListOf(1, 2, 3, 4), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 4
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
         onMouseEntered = {
             visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(160, 160, 160)
         }
     }
 
