@@ -12,16 +12,17 @@ import service.RootService
 /**
  * This class provides the logic for the bot's actions in the game.
  */
-open class BotService(val rootService: RootService): AbstractRefreshingService() {
-    private val currentGame = getCurrentGame(rootService)
-    private val currentPlayer = getCurrentPlayer(rootService)
-    private val canDraw = listOf(GameState.STARTNEWTURN, GameState.FACTORYFILLED)
-    private val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
+class BotService(private val rootService: RootService): AbstractRefreshingService() {
 
     /**
      * Controls bot move and checks for state
      */
     fun botMove(){
+        val currentGame = getCurrentGame(rootService)
+        val currentPlayer = getCurrentPlayer(rootService)
+        val canDraw = listOf(GameState.STARTNEWTURN, GameState.FACTORYFILLED)
+        val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
+
         check(currentPlayer.playerType in playerTypes){"Player not a Bot."}
         check(currentGame.gameState in canDraw){"Wrong gameState. Bot not allowed to make move"}
 
@@ -60,14 +61,13 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
         return list
     }
 
-
-
     /**
      * Function gives a list of all draw possibilities, the bot can take in this turn
      *
      * @return list of all draw possibilities with: <tileTypeToDraw, count, drawPile>
      */
     private fun getAllPossibleDrawMoves(): MutableList<Triple<TileType, Int, MutableList<Tile>>>{
+        val currentGame = getCurrentGame(rootService)
         val list = mutableListOf<Triple<TileType, Int, MutableList<Tile>>>()
         val drawPiles = mutableListOf<MutableList<Tile>>(currentGame.table)
 
@@ -106,6 +106,8 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
      * The int -1 is the floorLine.
      */
     private fun getAllPossiblePatternLineMoves(tileType: TileType): List<Int> {
+        val currentPlayer = getCurrentPlayer(rootService)
+
         val possibleLines: MutableList<Int> = mutableListOf()
         currentPlayer.board.patternLines.forEach { line ->
             if (line.isEmpty() || (line.first().tileType == tileType && line.remainingCapacity() > 0)) {
