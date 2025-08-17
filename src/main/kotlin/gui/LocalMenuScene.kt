@@ -1,5 +1,7 @@
 package gui
 
+import entity.Player
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -21,7 +23,7 @@ import tools.aqua.bgw.components.uicomponents.ToggleButton
 
 class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 1000), Refreshable {
 
-    // players names
+    /** players names*/
     private val player1Name: TextField = TextField(width = 350, height = 50, posX = 150, posY = 100,
         font = Font(size = 35), prompt = "Player 1").apply {
         onKeyPressed = {
@@ -50,7 +52,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         }
     }
 
-    // toggles to define a player as a human or a bot
+    /** toggles to define a player as a human or a bot*/
     val toggle1Button = ToggleButton(width = 150, height = 50, posX = 600, posY = 100, text = "OFF",
         font = Font(size = 30), visual = ColorVisual(226, 126, 79)).apply {
         onSelected = {
@@ -137,7 +139,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         font = Font(size = 35)
     )
 
-    // choosing the difficulty level of bot
+    /** choosing the difficulty level of bot*/
     val difficulty1 = ComboBox(width = 100, height = 50, posX = 800, posY = 100, font = Font(size = 25),
         items = listOf("Easy", "Hard"), visual = ColorVisual(160, 160, 160)).apply {
         selectedItem = "Easy"
@@ -182,7 +184,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         }
     }
 
-    // adding a third player
+    /**adding a third player*/
     val addPLayer3 = Button(width = 50, height = 50, posX = 25, posY = 300, text = "+",
         font = Font(size = 40), visual = ColorVisual(160, 160, 160)).apply {
         onMouseClicked = {
@@ -190,7 +192,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         }
     }
 
-    //adding a fourth player
+    /**adding a fourth player*/
     val addPLayer4 = Button(width = 50, height = 50, posX = 25, posY = 400, text = "+",
         font = Font(size = 40), visual = ColorVisual(160, 160, 160)).apply {
         onMouseClicked = {
@@ -198,7 +200,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         }
     }
 
-    //removing the third player
+    /**removing the third player*/
     val removePLayer3 = Button(width = 50, height = 50, posX = 25, posY = 300, text = "-",
         font = Font(size = 40), visual = ColorVisual(160, 160, 160)).apply {
         onMouseClicked = {
@@ -206,7 +208,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         }
     }
 
-    //removing the third player
+    /**removing the third player*/
     val removePLayer4 = Button(width = 50, height = 50, posX = 25, posY = 400, text = "-",
         font = Font(size = 40), visual = ColorVisual(160, 160, 160)).apply {
         onMouseClicked = {
@@ -214,7 +216,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         }
     }
 
-    // the assigned order of the players
+    /** the assigned order of the players*/
     val player1Turn = ComboBox(width = 50, height = 50, posX = 90, posY = 100, font = Font(size = 25),
         items = mutableListOf(1, 2), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 1
@@ -260,7 +262,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
     }
 
     //randomizing the order of the players
-    private val randomButton = ToggleButton(width = 400, height = 50, posX = 100, posY = 500, text = "randomize order",
+    private val randomButton = ToggleButton(width = 400, height = 50, posX = 100, posY = 500, text = "random order",
         font = Font(size = 30), visual = ColorVisual(227, 176, 66)).apply {
     }
 
@@ -271,7 +273,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         font = Font(size = 35),).apply {
         visual = ColorVisual(139, 176, 156)
         onMouseClicked = {
-
+            //TODO: startNewGame mit parameter List<Player>
         }
     }
 
@@ -312,7 +314,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         player4Turn.isVisible=false
     }
 
-    //a helping method to add a third player
+    /**a helping method to add a third player*/
     private fun addPlayer3() {
         player3Name.isVisible = true
         toggle3Button.isVisible = true
@@ -327,7 +329,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
 
     }
 
-    //a helping method to add a fourth player
+    /**a helping method to add a fourth player*/
     private fun addPlayer4() {
         addPlayer3()
         player4Name.isVisible = true
@@ -343,7 +345,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         player3Turn.items = mutableListOf(1,2,3,4)
     }
 
-    //a helping method to remove a third player
+    /**a helping method to remove a third player*/
     private fun removePlayer3(){
         removePlayer4()
         removePLayer3.isVisible=false
@@ -362,7 +364,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
 
     }
 
-    //a helping method to remove a fourth player
+    /**a helping method to remove a fourth player*/
     private fun removePlayer4() {
         removePLayer4.isVisible=false
         player4Name.isVisible = false
@@ -380,14 +382,43 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
 
     }
 
-    //a helping method to define the number of players and their type
-    private fun addedPlayers () : List<String>{
-        val players = if(removePLayer4.isVisible) {
-            listOf(player1Name.text, player2Name.text, player3Name.text, player4Name.text)
-        }else if(removePLayer3.isVisible){
-            listOf(player1Name.text, player2Name.text, player3Name.text)
-        }else{
-            listOf(player1Name.text, player2Name.text)
+    /**a helping method to define the number of players , their type and their order*/
+    private fun addedPlayers () : List<Player> {
+        val player1 = Player(player1Name.text)
+        val player2 = Player(player2Name.text)
+        val player3 = Player(player3Name.text)
+        val player4 = Player(player4Name.text)
+        var players = mutableListOf(player1, player2, player3, player4)
+        val types = listOf(toggle1Button, toggle2Button, toggle3Button, toggle4Button)
+        val difficulties = listOf(difficulty1, difficulty2, difficulty3, difficulty4)
+        var turns: MutableList<ComboBox<Int>>
+
+        // players types
+        for (index in 0..3) {
+            if (types[index].isSelected) {
+                players[index].playerType = when (difficulties[index].selectedItem) {
+                    "Easy" -> PlayerType.EASYBOT
+                    else -> PlayerType.HARDBOT
+                }
+            }
+        }
+
+        // players added
+        if (removePLayer4.isVisible) {
+            players = mutableListOf(player1, player2, player3, player4)
+            turns = mutableListOf(player1Turn, player2Turn, player3Turn, player4Turn)
+        } else if (removePLayer3.isVisible) {
+            players = mutableListOf(player1, player2, player3)
+            turns = mutableListOf(player1Turn, player2Turn, player3Turn)
+        }else {
+            players = mutableListOf(player1, player2)
+            turns = mutableListOf(player1Turn, player2Turn)
+        }
+
+        // players turns
+        if (!randomButton.isSelected) {
+            val playersTurns = players.zip(turns).sortedBy { it.second.selectedItem }
+            return playersTurns.map { it.first }
         }
         return players
     }

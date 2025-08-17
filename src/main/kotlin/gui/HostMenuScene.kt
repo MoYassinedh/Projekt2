@@ -1,5 +1,7 @@
 package gui
 
+import entity.Player
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -99,6 +101,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         font = Font(size = 35)).apply {
         visual = ColorVisual(139, 176, 156)
         onMouseClicked = {
+            //TODO: startNewGame
         }
     }
 
@@ -118,5 +121,22 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         background = ColorVisual(42, 83, 75)
         addComponents(player1Name, player2Name, player3Name,player4Name, startButton, quitButton,
             player1Turn, player2Turn, player3Turn, player4Turn, randomButton)
+    }
+
+    /**a helping method to define the order of players*/
+    private fun addedPlayers () : List<Player> {
+        val player1 = Player(player1Name.text)
+        val player2 = Player(player2Name.text)
+        val player3 = Player(player3Name.text)
+        val player4 = Player(player4Name.text)
+        var addedPlayers = listOf(player1, player2, player3, player4)
+        val turns = listOf(player1Turn, player2Turn, player3Turn, player4Turn)
+
+        // players turns
+        if (!randomButton.isSelected) {
+            val playersTurns = addedPlayers.zip(turns).sortedBy { it.second.selectedItem }
+            addedPlayers = playersTurns.map { it.first }
+        }
+        return addedPlayers
     }
 }
