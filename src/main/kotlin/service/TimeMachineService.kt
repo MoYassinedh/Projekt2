@@ -3,6 +3,8 @@ package service
 /**
  * This class provides the logic for saving and loading game states.
  * And perform undo/redo operations.
+ * Provides functions to safe to and load a game from a json file
+ * It's bigger on the inside
  */
 class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService(){
 
