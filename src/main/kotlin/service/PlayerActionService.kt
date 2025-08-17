@@ -125,14 +125,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
     }
 
     /**
-     * Pushes the given list of tiles to the floor line of the current player
-     *
-     * @param tileList The list of [Tile]s to be pushed to the floor line
-     *
-     * Precondition:
-     *  - The Game has to be in the state right state.
-     *  - The pattern Line is already full.
-     *  - The floor Line is not filled completely
+     * Pushes the drawnTiles to the floor line
      *
      *  Postcondtion:
      *  - The game history is updated with the new game state.
