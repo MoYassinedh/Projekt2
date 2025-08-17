@@ -160,6 +160,9 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             }
 
             game.gameState = GameState.WALLFILLED
+            clearFloorLines()
+            fillFactory()
+
             onAllRefreshables { refreshAfterFillWall() }
         }
     }
@@ -284,5 +287,23 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         }.size * 10
 
         return rowPoints + columnPoints + colorPoints
+    }
+
+    /**
+     * Clears all floor lines of all players.
+     * Puts the starting player tile in the table and the rest in discard bag
+     */
+    private fun clearFloorLines(){
+        val game = getCurrentGame(rootService)
+
+        game.players.map{ it.board.floorLine }.forEach { floorLine ->
+            while(floorLine.isNotEmpty()){
+                if(floorLine.peek().tileType == TileType.STARTINGPLAYER){
+                    game.table.add(floorLine.poll())
+                } else {
+                    game.discardBag.add(floorLine.poll())
+                }
+            }
+        }
     }
 }

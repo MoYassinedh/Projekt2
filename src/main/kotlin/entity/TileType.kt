@@ -15,7 +15,14 @@ enum class TileType {
     STARTINGPLAYER,
     ;
 
+    /**
+     * utility for getting set of all playable tiles
+     */
     companion object {
+        /**
+         * Fast way to get set of all types that are playable
+         * (all except the starting player tile)
+         */
         fun playableTiles(): Set<TileType> = EnumSet.of(
             RED,
             BLUE,
