@@ -33,8 +33,13 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
             val drawTile = Tile(move.first.first)
             val drawPile = move.first.third
             val patternLine = move.second
+
             rootService.playerActionService.draw(drawTile, drawPile)
-            rootService.playerActionService.selectPatternLine(patternLine)
+            when (patternLine) {
+                0,1,2,3,4 -> rootService.playerActionService.selectPatternLine(patternLine)
+                -1 -> rootService.playerActionService.pushAllToFloorLine()
+                else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
+            }
         } else {
             //TODO: call one of the HardBots with the list
         }
