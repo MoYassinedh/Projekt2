@@ -60,8 +60,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         val toFloorLine = drawnTiles.drop(space)
 
         patternLine.addAll(toPatternLine)
-        if (toFloorLine.isNotEmpty()){
-            pushAllToFloorLine(toFloorLine as MutableList<Tile>)
+        for (tile in toFloorLine) {
+            pushToFloorLine(tile)
         }
 
         drawnTiles.clear()
@@ -138,14 +138,19 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      *  - The game history is updated with the new game state.
      *  - Tiles that did not fit in the pattern Lines are put to the floor Line
      */
-    fun pushAllToFloorLine(tileList: MutableList<Tile>) {
+    fun pushAllToFloorLine() {
         val game = getCurrentGame(rootService)
+        val player = getCurrentPlayer(rootService)
         check(game.gameState == GameState.TILEDRAWN) {
             "To push tiles to floor line, the game state must be TILEDRAWN, but was ${game.gameState}"
         }
-        while (tileList.isNotEmpty()) {
-            pushToFloorLine(tileList.removeAt(0))
+        check(player.drawnTiles.isNotEmpty()){ "You have to draw cards first" }
+
+        for (tile in player.drawnTiles) {
+            pushToFloorLine(tile)
         }
+        player.drawnTiles.clear()
+
         game.gameState = GameState.TILEPLACED
         saveGameState()
         onAllRefreshables { refreshAfterPushAllToFloorLine() }
