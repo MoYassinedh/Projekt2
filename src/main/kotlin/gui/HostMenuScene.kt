@@ -152,9 +152,6 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         text = "Start Game",
         font = Font(size = 35)).apply {
         visual = ColorVisual(139, 176, 156)
-        onMouseClicked = {
-            //TODO: startNewGame
-        }
     }
 
     val quitButton = Button(
