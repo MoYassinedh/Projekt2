@@ -137,7 +137,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         check(game.gameState == GameState.TILEDRAWN) {
             "To push tiles to floor line, the game state must be TILEDRAWN, but was ${game.gameState}"
         }
-        check(player.drawnTiles.isNotEmpty()){ "You have to draw cards first" }
+        check(player.drawnTiles.isNotEmpty()) { "You have to draw cards first" }
 
         for (tile in player.drawnTiles) {
             pushToFloorLine(tile)

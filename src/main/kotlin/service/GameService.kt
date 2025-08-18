@@ -18,7 +18,7 @@ import java.util.Collections
  *
  * @param rootService The [RootService] instance to access the other service methods and entity layer
  */
-class GameService(private val rootService: RootService): AbstractRefreshingService(){
+class GameService(private val rootService: RootService) : AbstractRefreshingService() {
     /**
      * Saves the current state into the undo stack after performing an action that changes the game state.
      */
@@ -54,7 +54,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @throws IllegalStateException if the player size is not between 2 and 4
      * @throws IllegalStateException if the game history is not initialized
      */
-    fun startNewGame (players: List<Player>, randomOrder: Boolean = false) {
+    fun startNewGame(players: List<Player>, randomOrder: Boolean = false) {
         require(players.all { it.name.isNotBlank() }) { "Player names cannot be blank" }
         require(players.map { it.name }.size == players.map { it.name }.distinct().size) {
             "Player names must be unique."
@@ -66,7 +66,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         checkNotNull(rootService.gameHistory).currentGameState = game
         val state = getCurrentGame(rootService)
 
-        check(playersNames.size in 2..4){
+        check(playersNames.size in 2..4) {
             "Player size must be between 2 and 4! Found ${playersNames.size}"
         }
 
@@ -129,7 +129,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
     fun handleEndOfRound() {
         val game = getCurrentGame(rootService)
 
-        check(game.gameState == GameState.TILEPLACED && game.isEmpty()){
+        check(game.gameState == GameState.TILEPLACED && game.isEmpty()) {
             "Wall can't be filled if gameState is ${game.gameState} or if table or factories aren't empty."
         }
 
@@ -140,13 +140,13 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         game.players.forEach { player ->
             val newTileIndices: List<Pair<Int, Int>>? = playerToNewTileIndices[player]
 
-            if(!newTileIndices.isNullOrEmpty()){
+            if (!newTileIndices.isNullOrEmpty()) {
                 player.score += getRoundScore(player.board, newTileIndices)
             }
         }
 
         // Check if game is over
-        if(game.players.any{ player -> player.board.wall.any{ row -> !row.contains(null)}}){
+        if (game.players.any { player -> player.board.wall.any { row -> !row.contains(null) } }) {
             // Add end scores
             game.players.forEach { player ->
                 player.score += getEndScore(player.board.wall)
@@ -177,13 +177,13 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * - If both bags are empty, the function exits without doing anything.
      *
      */
-     fun fillFactory(){
+    fun fillFactory() {
         val game = getCurrentGame(rootService)
         val factories = game.factories
         var tile: Tile
 
-        for (factory in factories){
-            repeat(4){
+        for (factory in factories) {
+            repeat(4) {
                 tile = when {
                     game.drawBag.isNotEmpty() -> game.drawBag.removeLast()
                     //TODO: if drawBag.isEmpty(){ put discardBag in drawBag and shuffle }
@@ -199,7 +199,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * Stores a template of the color pattern of the wall.
      * Utility for the fillWalls method
      */
-    private val wallTemplate = Array(5){ index ->
+    private val wallTemplate = Array(5) { index ->
         listOf(
             TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
         ).also {
@@ -211,7 +211,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * Fills all players walls according to the game rules
      * @return [Map] map from each player to the wall indices of their newly placed tiles
      */
-    private fun fillWalls():  Map<Player, List<Pair<Int, Int>>>{
+    private fun fillWalls(): Map<Player, List<Pair<Int, Int>>> {
         val game = getCurrentGame(rootService)
         val playerToNewTileIndices = mutableMapOf<Player, List<Pair<Int, Int>>>()
 
@@ -221,10 +221,10 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
             val newTileIndices = mutableListOf<Pair<Int, Int>>()
 
             board.patternLines.forEachIndexed { lineIndex, line ->
-                if(line.remainingCapacity() == 0){
+                if (line.remainingCapacity() == 0) {
                     val tileIndex = wallTemplate[lineIndex].indexOf(line.peek().tileType)
 
-                    if(board.wall[lineIndex][tileIndex] == null){
+                    if (board.wall[lineIndex][tileIndex] == null) {
                         board.wall[lineIndex][tileIndex] = line.poll()
                         line.drainTo(game.discardBag)
                         newTileIndices.add(Pair(lineIndex, tileIndex))
@@ -243,7 +243,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * Puts the starting player tile in the table and the rest in discard bag
      * Sets the currentPlayerIndex to the player that had the startingPlayerTile
      */
-    private fun clearFloorLines(){
+    private fun clearFloorLines() {
         val game = getCurrentGame(rootService)
 
         var firstPlayerTileFound = false
@@ -251,8 +251,8 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         game.players.forEach { player ->
             val floorLine = player.board.floorLine
 
-            while(!firstPlayerTileFound && floorLine.isNotEmpty()){
-                if(floorLine.peek().tileType == TileType.STARTINGPLAYER){
+            while (!firstPlayerTileFound && floorLine.isNotEmpty()) {
+                if (floorLine.peek().tileType == TileType.STARTINGPLAYER) {
                     game.table.add(floorLine.poll())
                     game.currentPlayerIndex = game.players.indexOf(player)
 
@@ -262,7 +262,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
                 }
             }
 
-            if(firstPlayerTileFound){
+            if (firstPlayerTileFound) {
                 floorLine.drainTo(game.discardBag)
             }
         }

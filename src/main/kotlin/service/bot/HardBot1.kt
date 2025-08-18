@@ -10,6 +10,7 @@ import getCurrentPlayer
 //Nakul
 
 private var drawValueTable: Array<MutableList<Double>>? = null
+
 /**
  * Function to decide what move the bot executes when drawing tiles.
  * If bot is a random bot, a random action from list of possible actions will be executed.
@@ -38,7 +39,7 @@ private fun botDraw(rootService: RootService) {
  */
 private fun initDrawValueTable(rootService: RootService): Array<MutableList<Double>> {
     val numfactories = getCurrentGame(rootService).factories.size
-    val valueTable = Array(numfactories+1){i -> mutableListOf<Double>() }
+    val valueTable = Array(numfactories + 1) { i -> mutableListOf<Double>() }
     return valueTable
 }
 
@@ -48,18 +49,18 @@ private fun initDrawValueTable(rootService: RootService): Array<MutableList<Doub
  * @return MutableList<Pair<MutableList<Tile>,TileType>> list of all valid moves when drawing.
  *         Each valid move is saved as a (pile to draw from, tile type to draw) pair
  */
-private fun getValidMoves(rootService: RootService):MutableList<Pair<MutableList<Tile>, TileType>>{
-    val moveList : MutableList<Pair<MutableList<Tile>, TileType>> = mutableListOf()
+private fun getValidMoves(rootService: RootService): MutableList<Pair<MutableList<Tile>, TileType>> {
+    val moveList: MutableList<Pair<MutableList<Tile>, TileType>> = mutableListOf()
     val game = getCurrentGame(rootService)
-    var drawPile : MutableList<Tile>
-    for ( i in 0 until game.factories.size+1){
-        drawPile = if (i == game.factories.size){
+    var drawPile: MutableList<Tile>
+    for (i in 0 until game.factories.size + 1) {
+        drawPile = if (i == game.factories.size) {
             game.table
-        } else{
+        } else {
             game.factories[i]
         }
-        for ( color in TileType.entries){
-            if (colorAvailable(drawPile, color)){
+        for (color in TileType.entries) {
+            if (colorAvailable(drawPile, color)) {
                 moveList.add(Pair(drawPile, color))
             }
         }
@@ -70,9 +71,9 @@ private fun getValidMoves(rootService: RootService):MutableList<Pair<MutableList
 /**
  * function to check if a collection of tiles contains a specific tile
  */
-private fun colorAvailable(pile: MutableList<Tile>, color: TileType):Boolean{
-    for (tile in pile){
-        if(tile.tileType == color){
+private fun colorAvailable(pile: MutableList<Tile>, color: TileType): Boolean {
+    for (tile in pile) {
+        if (tile.tileType == color) {
             return true
         }
     }

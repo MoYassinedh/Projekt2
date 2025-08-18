@@ -12,23 +12,23 @@ import service.RootService
 /**
  * This class provides the logic for the bot's actions in the game.
  */
-class BotService(private val rootService: RootService): AbstractRefreshingService() {
+class BotService(private val rootService: RootService) : AbstractRefreshingService() {
 
     /**
      * Controls bot move and checks for state
      */
-    fun botMove(){
+    fun botMove() {
         val currentGame = getCurrentGame(rootService)
         val currentPlayer = getCurrentPlayer(rootService)
         val canDraw = listOf(GameState.STARTNEWTURN, GameState.STARTGAME)
         val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
 
-        check(currentPlayer.playerType in playerTypes){"Player not a Bot."}
-        check(currentGame.gameState in canDraw){"Wrong gameState. Bot not allowed to make move"}
+        check(currentPlayer.playerType in playerTypes) { "Player not a Bot." }
+        check(currentGame.gameState in canDraw) { "Wrong gameState. Bot not allowed to make move" }
 
         val possibleMoves = getAllPossibleMoves()
 
-        if (currentPlayer.playerType == PlayerType.EASYBOT){
+        if (currentPlayer.playerType == PlayerType.EASYBOT) {
             val move = possibleMoves.random()
             val drawTile = Tile(move.first.first)
             val drawPile = move.first.third
@@ -37,7 +37,7 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
             rootService.playerActionService.draw(drawTile, drawPile)
             Thread.sleep(currentGame.botSpeed)
             when (patternLine) {
-                0,1,2,3,4 -> rootService.playerActionService.selectPatternLine(patternLine)
+                0, 1, 2, 3, 4 -> rootService.playerActionService.selectPatternLine(patternLine)
                 -1 -> rootService.playerActionService.pushAllToFloorLine()
                 else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
             }
@@ -51,20 +51,19 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
      *
      * @return list of all possibilities with: <<tileTypeToDraw, count, drawPile>, lineToPlace, score>
      */
-    private fun getAllPossibleMoves(): MutableList<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>>{
-        val list = mutableListOf<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>>()
+    private fun getAllPossibleMoves(): MutableList<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>> {
+        val allPossibleMoves = mutableListOf<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>>()
 
-        val allPossibleDrawMoves = getAllPossibleDrawMoves()
+        val allDrawPileInfos = getAllDrawPileInfos()
 
-        for (triple in allPossibleDrawMoves) {
-            val patternLineMoves = getAllPossiblePatternLineMoves(triple.first)
-            for (patternLine in patternLineMoves) {
-                val listTriple = Triple(triple, patternLine, 0)
-                list.add(listTriple)
+        for (drawPileInfos in allDrawPileInfos) {
+            val lineMoves = getAllPossibleLineIndexes(drawPileInfos.first)
+            for (lineMove in lineMoves) {
+                val moveInfosTriple = Triple(drawPileInfos, lineMove, 0)
+                allPossibleMoves.add(moveInfosTriple)
             }
         }
-
-        return list
+        return allPossibleMoves
     }
 
     /**
@@ -72,26 +71,26 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
      *
      * @return list of all draw possibilities with: <tileTypeToDraw, count, drawPile>
      */
-    private fun getAllPossibleDrawMoves(): MutableList<Triple<TileType, Int, MutableList<Tile>>>{
+    private fun getAllDrawPileInfos(): MutableList<Triple<TileType, Int, MutableList<Tile>>> {
         val currentGame = getCurrentGame(rootService)
-        val list = mutableListOf<Triple<TileType, Int, MutableList<Tile>>>()
+        val drawPileInfos = mutableListOf<Triple<TileType, Int, MutableList<Tile>>>()
         val drawPiles = mutableListOf<MutableList<Tile>>(currentGame.table)
 
-        for (factory in currentGame.factories){
+        for (factory in currentGame.factories) {
             drawPiles.add(factory)
         }
 
-        for (tileType in TileType.entries){
-            if (tileType != TileType.STARTINGPLAYER){
-                for (drawPile in drawPiles){
+        for (tileType in TileType.entries) {
+            if (tileType != TileType.STARTINGPLAYER) {
+                for (drawPile in drawPiles) {
                     val count = getCountOfType(tileType, drawPile)
-                    if (count > 0){
-                        list.add(Triple(tileType, count, drawPile))
+                    if (count > 0) {
+                        drawPileInfos.add(Triple(tileType, count, drawPile))
                     }
                 }
             }
         }
-        return list
+        return drawPileInfos
     }
 
     /**
@@ -99,8 +98,8 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
      */
     private fun getCountOfType(tileType: TileType, drawPile: MutableList<Tile>): Int {
         var count = 0
-        for (tile in drawPile){
-            if (tileType == tile.tileType){
+        for (tile in drawPile) {
+            if (tileType == tile.tileType) {
                 count++
             }
         }
@@ -108,21 +107,22 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
     }
 
     /**
-     * Returns all possible patternLines, which can be selected with the given tileType.
+     * Returns all possible lines includes floor line, which can be selected with the given tileType.
      * The int -1 is the floorLine.
      */
-    private fun getAllPossiblePatternLineMoves(tileType: TileType): List<Int> {
+    private fun getAllPossibleLineIndexes(tileType: TileType): List<Int> {
         val currentPlayer = getCurrentPlayer(rootService)
 
         val possibleLines: MutableList<Int> = mutableListOf()
-        currentPlayer.board.patternLines.forEach { line ->
+        currentPlayer.board.patternLines.forEachIndexed { index, line ->
             if (line.isEmpty() || (line.first().tileType == tileType && line.remainingCapacity() > 0)) {
-                possibleLines.add(line.size - 1)
+                val isInWallPlaced = currentPlayer.board.wall[index].any { it?.tileType == tileType }
+                if (!isInWallPlaced) {
+                    possibleLines.add(index)
+                }
             }
-            //TODO: if the wallTile for this tileType is already placed, dont add to possibleLines
         }
         possibleLines.add(-1)
         return possibleLines
     }
-
 }
