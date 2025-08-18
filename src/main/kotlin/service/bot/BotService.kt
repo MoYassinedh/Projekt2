@@ -35,6 +35,7 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
             val patternLine = move.second
 
             rootService.playerActionService.draw(drawTile, drawPile)
+            Thread.sleep(currentGame.botSpeed) //TODO: Zeit auf Bot_Speed setzen
             when (patternLine) {
                 0,1,2,3,4 -> rootService.playerActionService.selectPatternLine(patternLine)
                 -1 -> rootService.playerActionService.pushAllToFloorLine()
