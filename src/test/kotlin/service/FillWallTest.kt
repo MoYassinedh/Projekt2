@@ -63,9 +63,9 @@ class FillWallTest {
         }
 
         // patternLines empty
-        player.board.patternLines.forEach { it ->
-            it.forEach {
-                assertNull(it)
+        player.board.patternLines.forEach { line ->
+            line.forEach { field ->
+                assertNull(field)
             }
         }
     }
@@ -88,9 +88,9 @@ class FillWallTest {
         }
 
         // patternLines still empty
-        player.board.patternLines.forEach { it ->
-            it.forEach {
-                assertNull(it)
+        player.board.patternLines.forEach { line ->
+            line.forEach { field ->
+                assertNull(field)
             }
         }
     }
@@ -119,18 +119,19 @@ class FillWallTest {
         assertEquals(TileType.RED, player.board.wall[1][3]?.tileType)
 
         // No other tiles placed
+        val wallIndices = setOf<Pair<Int,Int>>(0 to 0, 1 to 3)
         player.board.wall.forEachIndexed { outerIndex, row ->
             row.forEachIndexed { innerIndex, field ->
-                if ((outerIndex != 0 || innerIndex != 0) && (outerIndex != 1 || innerIndex != 3)) {
+                if ((outerIndex to innerIndex) !in wallIndices) {
                     assertNull(field)
                 }
             }
         }
 
         // patternLines empty
-        player.board.patternLines.forEach { it ->
-            it.forEach {
-                assertNull(it)
+        player.board.patternLines.forEach { line ->
+            line.forEach { field ->
+                assertNull(field)
             }
         }
     }
