@@ -1,6 +1,7 @@
 package service
 
 import entity.GameState
+import entity.Player
 import kotlin.test.*
 import kotlin.test.Test
 
@@ -28,7 +29,7 @@ class StartNewGameTest {
      */
     @Test
     fun testStartNewGame() {
-        val playerListTwoPlayers = listOf("player1", "player2")
+        val playerListTwoPlayers = listOf(Player("player1"), Player("player2"))
         rootService.gameService.startNewGame(playerListTwoPlayers)
         assertNotNull(rootService.gameHistory)
     }
@@ -38,7 +39,7 @@ class StartNewGameTest {
      */
     @Test
     fun createBlankPlayer() {
-        val playerListTwoPlayers = listOf("", "player2")
+        val playerListTwoPlayers = listOf(Player(""), Player("player2"))
 
         assertFailsWith<IllegalArgumentException> {
             rootService.gameService.startNewGame(playerListTwoPlayers)
@@ -51,7 +52,7 @@ class StartNewGameTest {
      */
     @Test
     fun createSamePlayerNames() {
-        val playerListTwoPlayers = listOf("player1", "player1")
+        val playerListTwoPlayers = listOf(Player("player1"), Player("player1"))
 
         assertFailsWith< IllegalArgumentException> {
             rootService.gameService.startNewGame(playerListTwoPlayers)
@@ -65,7 +66,7 @@ class StartNewGameTest {
      */
     @Test
     fun checkGameState() {
-        val playerListTwoPlayers = listOf("player1", "player2")
+        val playerListTwoPlayers = listOf(Player("player1"), Player("player2"))
 
         rootService.gameService.startNewGame(playerListTwoPlayers)
         val gameState = rootService.gameHistory?.currentGameState?.gameState
@@ -78,8 +79,9 @@ class StartNewGameTest {
      */
     @Test
     fun createWrongPlayerAmount(){
-        val playerListFivePlayers = listOf("player1", "player2", "player3", "player4", "ERROR_Player")
-        val playerListOnePlayer = listOf("player1")
+        val playerListFivePlayers = listOf(Player("player1"), Player("player2"),
+            Player("player3"), Player("player4"), Player("ERROR_Player"))
+        val playerListOnePlayer = listOf(Player("player1"))
 
         assertFailsWith<IllegalStateException> {
             rootService.gameService.startNewGame(playerListFivePlayers)
@@ -95,7 +97,7 @@ class StartNewGameTest {
      */
     @Test
     fun createTwoPlayers(){
-        val playerListTwoPlayers = listOf("player1", "player2")
+        val playerListTwoPlayers = listOf(Player("player1"), Player("player2"))
         rootService.gameService.startNewGame(playerListTwoPlayers)
         val playerSize = rootService.gameHistory?.currentGameState?.players?.size
 
@@ -107,7 +109,8 @@ class StartNewGameTest {
      */
     @Test
     fun createThreePlayers(){
-        val playerListThreePlayers = listOf("player1", "player2", "player3")
+        val playerListThreePlayers = listOf(Player("player1"), Player("player2"),
+            Player("player3"))
         rootService.gameService.startNewGame(playerListThreePlayers)
         val playerSize = rootService.gameHistory?.currentGameState?.players?.size
 
@@ -119,7 +122,8 @@ class StartNewGameTest {
      */
     @Test
     fun createFourPlayers(){
-        val playerListFourPlayers = listOf("player1", "player2", "player3", "player4")
+        val playerListFourPlayers = listOf(Player("player1"), Player("player2"),
+            Player("player3"), Player("player4"))
         rootService.gameService.startNewGame(playerListFourPlayers)
         val playerSize = rootService.gameHistory?.currentGameState?.players?.size
 

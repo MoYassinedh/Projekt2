@@ -9,7 +9,8 @@ import entity.Player
  */
 fun getNewGame(rootService: RootService): AzulGame {
     rootService.gameService.startNewGame(
-        listOf("Antigone", "Ismene", "Polyneikes", "Eteokles"),
+        listOf(Player("Antigone"), Player("Ismene"),
+            Player("Polyneikes"), Player("Eteokles")),
     )
 
     val game = rootService.gameHistory?.currentGameState
