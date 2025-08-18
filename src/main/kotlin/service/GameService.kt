@@ -177,7 +177,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * - If both bags are empty, the function exits without doing anything.
      *
      */
-    private fun fillFactory(){
+     fun fillFactory(){
         val game = getCurrentGame(rootService)
         val factories = game.factories
         var tile: Tile

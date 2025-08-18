@@ -25,7 +25,8 @@ class FillFactoryTest {
      */
     @BeforeTest
     fun setup() {
-        gameService.startNewGame(listOf("Player1", "Player2", "Player3", "Player4"))
+        gameService.startNewGame(listOf(Player("Player1"), Player("Player2"),
+            Player("Player3"), Player("Player4")))
         game = getNewGame(rootService)
         player = getCurrentPlayer(rootService)
 
@@ -34,7 +35,6 @@ class FillFactoryTest {
 
         repeat(100) { game.drawBag.add(Tile(TileType.BLUE)) }
 
-        game.gameState = GameState.WALLFILLED
     }
 
     /**
