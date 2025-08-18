@@ -78,7 +78,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      * @param drawPile The table, or the factory where the drawnTile is from
      *
      * Precondition:
-     * - The Game has to be in the state right state. (FACTORYFILLED or STARTNEWTURN)
+     * - The Game has to be in the state right state. (STARTGAME or STARTNEWTURN)
      * - It has to be the current players turn.
      * - The selected drawPile must contain tiles that can be drawn
      *
@@ -93,7 +93,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      */
     fun draw(drawnTile: Tile, drawPile: MutableList<Tile>) {
         val game = getCurrentGame(rootService)
-        check(game.gameState == GameState.FACTORYFILLED || game.gameState == GameState.STARTNEWTURN) {
+        check(game.gameState == GameState.STARTGAME || game.gameState == GameState.STARTNEWTURN) {
             "Wrong game state."
         }
         check(drawPile.contains(drawnTile)) { "Pile does not contain the tile." }

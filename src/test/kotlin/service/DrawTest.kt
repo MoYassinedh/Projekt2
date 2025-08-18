@@ -41,7 +41,7 @@ class DrawTest {
         game.table.addAll(
             listOf(Tile(TileType.YELLOW), Tile(TileType.RED), Tile(TileType.STARTINGPLAYER)))
 
-        game.gameState = GameState.FACTORYFILLED
+        game.gameState = GameState.STARTGAME
     }
 
     /**

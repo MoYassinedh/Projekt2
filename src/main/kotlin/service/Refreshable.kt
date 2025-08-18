@@ -47,20 +47,17 @@ interface Refreshable {
     fun refreshAfterDrawFromTable () {}
 
     /**
-     * This Refresh is called when a Round is finished.
-     */
-    fun refreshAfterFactoryRefill () {}
-
-    /**
      * This Refresh is called when a player has finished their turn.
      */
     fun refreshAfterEndOfTurn () {}
 
 
     /**
-     * This Refresh is called when the first column is placed in the wall.
+     * This Refresh is called when one round has ended and
+     * the walls and factories have been filled
+     * and all player's scores have been updated
      */
-    fun refreshAfterFillWall () {}
+    fun refreshAfterEndOfRound () {}
 
     /**
      * This Refresh is called when a Bot has made a move.

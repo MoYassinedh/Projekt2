@@ -1,4 +1,5 @@
 import entity.AzulGame
+import entity.Board
 import entity.Player
 import entity.Tile
 import entity.TileType
@@ -49,3 +50,78 @@ fun isInWallLine(color: TileType, wall: Array<Array<Tile?>>, index: Int): Boolea
 
     return wall[index].mapNotNull { it?.tileType }.contains(color)
 }
+
+/**
+ * Evaluates the score for a player after a round has ended (but not after a game over)
+ * @param [Board] the player's board
+ * @param [MutableList] list of the indices (as Pair) of the newly placed tiles from this round
+ * @return [Int] the score for this board for this round
+ */
+fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
+    val rowsScore = newTileIndices.sumOf {
+        scoreWallLine(board.wall[it.first], it.first).let{ score ->
+            if(score == 1) 0 else score // => new tile has no horizontal neighbours => Only evaluate its column
+        }
+    }
+
+    val columnsScore = newTileIndices.sumOf {
+        scoreWallLine(board.wall.map{ row -> row[it.second] }.toTypedArray(), it.second)
+    }
+
+    val floorLineScore = board.floorLine.takeWhile {
+        it != null
+    }.foldIndexed(0){ i, acc, _ ->
+        acc + when(i){
+            0, 1 -> 1
+            2, 3, 4 -> 2
+            else -> 3
+        }
+    }
+
+    return rowsScore + columnsScore - floorLineScore
+}
+
+/**
+ * Counts all complete rows, columns and colors to evaluate the additional end score for a given wall
+ * @param [Array] wall to get score for
+ */
+fun getEndScore(wall: Array<Array<Tile?>>): Int {
+    val rowPoints = wall.count {
+        !it.contains(null)
+    } * 2
+
+    val columnPoints = List(wall.size){ i ->
+        wall.map { row -> row[i] }
+    }.count{
+        !it.contains(null)
+    } * 7
+
+    val colorPoints = TileType.playableTiles().map{ color ->
+        wall.flatten().count{ it?.tileType == color }
+    }.filter{
+        it == 5
+    }.size * 10
+
+    return rowPoints + columnPoints + colorPoints
+}
+
+/**
+ * Evaluates for a given line (row or column) and a new tile within that line
+ * how many points the line gets the player
+ * @param [Array] line to evaluate
+ * @param [Int] index of the new tile within the line
+ * @return [Int] the score the line should give
+ */
+private fun scoreWallLine(line: Array<Tile?>, newTileIndex: Int) =
+    line.foldIndexed(
+        mutableListOf(mutableListOf<Int>())
+    ){ i, acc, tile ->
+        if(tile != null){
+            acc.last().add(i)
+        } else if(acc.last().isNotEmpty()){
+            acc.add(mutableListOf())
+        }
+        acc
+    }.find{
+        it.contains(newTileIndex)
+    }?.size ?: 0
