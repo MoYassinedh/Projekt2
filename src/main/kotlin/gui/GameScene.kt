@@ -137,10 +137,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         //ToDo
     }
 
-    /**
-     * This Refresh is called after the factories have been filled with tiles.
-     */
-    override fun refreshAfterFactoryRefill(){
+    override fun refreshAfterEndOfRound() {
         //ToDo
     }
 
@@ -148,13 +145,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * This Refresh is called after a turn has ended.
      */
     override fun refreshAfterEndOfTurn(){
-        //ToDo
-    }
-
-    /**
-     * This Refresh is called after the wall has been filled.
-     */
-    override fun refreshAfterFillWall(){
         //ToDo
     }
 

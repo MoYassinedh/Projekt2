@@ -20,7 +20,7 @@ class BotService(private val rootService: RootService): AbstractRefreshingServic
     fun botMove(){
         val currentGame = getCurrentGame(rootService)
         val currentPlayer = getCurrentPlayer(rootService)
-        val canDraw = listOf(GameState.STARTNEWTURN, GameState.FACTORYFILLED)
+        val canDraw = listOf(GameState.STARTNEWTURN, GameState.STARTGAME)
         val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
 
         check(currentPlayer.playerType in playerTypes){"Player not a Bot."}

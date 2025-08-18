@@ -24,7 +24,7 @@ class BotServiceTest {
         game = getNewGame(rootService)
         player = getCurrentPlayer(rootService)
 
-        game.gameState = GameState.FACTORYFILLED
+        game.gameState = GameState.STARTGAME
     }
 
     @Test
