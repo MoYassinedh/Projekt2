@@ -2,6 +2,7 @@ package gui
 
 import entity.Player
 import entity.PlayerType
+import getCurrentGame
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -141,7 +142,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
 
     /** choosing the difficulty level of bot*/
     val difficulty1 = ComboBox(width = 100, height = 50, posX = 800, posY = 100, font = Font(size = 25),
-        items = listOf("Easy", "Hard"), visual = ColorVisual(160, 160, 160)).apply {
+        items = listOf("Easy", "Hard"), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = "Easy"
         onMouseExited ={
             visual = ColorVisual(54, 117, 136)
@@ -152,7 +153,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
     }
 
     val difficulty2 = ComboBox(width = 100, height = 50, posX = 800, posY = 200, font = Font(size = 25),
-        items = listOf("Easy", "Hard"), visual = ColorVisual(160, 160, 160)).apply {
+        items = listOf("Easy", "Hard"), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = "Easy"
         onMouseExited ={
             visual = ColorVisual(54, 117, 136)
@@ -266,6 +267,24 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         font = Font(size = 30), visual = ColorVisual(227, 176, 66)).apply {
     }
 
+    private val botSpeed = ComboBox(width = 50, height = 50, posX = 800, posY = 500, font = Font(size = 25),
+        items = mutableListOf(0,1,2,3,4,5,6,7,8,9,10), visual = ColorVisual(54, 117, 136)).apply {
+        selectedItem = 0
+        onMouseExited = {
+            visual = ColorVisual(54, 117, 136)
+        }
+        onMouseEntered = {
+            visual = ColorVisual(139, 176, 156)
+        }
+    }
+
+    private val botSpeedLabel: Label = Label(
+        width = 200, height = 50,
+        posX = 600, posY = 500,
+        text = "Bot speed:",
+        font = Font(size = 35)
+    )
+
     private val startButton = Button(
         width = 400, height = 100,
         posX = 50, posY = 800,
@@ -273,7 +292,6 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         font = Font(size = 35),).apply {
         visual = ColorVisual(139, 176, 156)
         onMouseClicked = {
-            //TODO: startNewGame mit parameter List<Player>
         }
     }
 
@@ -291,7 +309,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         addComponents(player1Name, player2Name, player3Name,player4Name, startButton, quitButton,
             toggle1Button, bot1Label, toggle2Button, bot2Label,toggle3Button, bot3Label, toggle4Button, bot4Label,
             difficulty1, difficulty2, difficulty3,difficulty4,addPLayer3,addPLayer4, removePLayer3,removePLayer4,
-            player1Turn, player2Turn, player3Turn, player4Turn, randomButton
+            player1Turn, player2Turn, player3Turn, player4Turn, randomButton, botSpeed, botSpeedLabel
         )
 
         difficulty1.isVisible = false
@@ -382,7 +400,10 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
 
     }
 
-    /**a helping method to define the number of players , their type and their order*/
+    /**
+     * a helping method to define the number of players, their type and their order.
+     * it returns a list of players that will be passed as a parameter
+     * */
     private fun addedPlayers () : List<Player> {
         val player1 = Player(player1Name.text)
         val player2 = Player(player2Name.text)
@@ -417,10 +438,12 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
 
         // players turns
         if (!randomButton.isSelected) {
+            for (turn in turns) {
+                check(turns.count{it.selectedItem == turn.selectedItem} == 1) { "two or more players have the same turn" }
+            }
             val playersTurns = players.zip(turns).sortedBy { it.second.selectedItem }
             return playersTurns.map { it.first }
         }
         return players
     }
-
 }
