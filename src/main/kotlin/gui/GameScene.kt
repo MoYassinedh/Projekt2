@@ -182,8 +182,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         val player = getCurrentPlayer(rootService)
         val selectedFactory = factories.list[selectedFactoryIndex()]
 
-        for (column in 0..1){
-            for(row in 0..1){
+        for (column in 0..selectedFactory.columns-1){
+            for(row in 0..selectedFactory.rows-1){
                 val tileView = checkNotNull(selectedFactory)[column, row]
                 val tile = tokenMap.backward(checkNotNull(tileView))
                 tileView.removeFromParent() // all tiles will be removed from factory
