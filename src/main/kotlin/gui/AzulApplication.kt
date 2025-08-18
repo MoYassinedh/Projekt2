@@ -1,0 +1,95 @@
+package gui
+
+import tools.aqua.bgw.core.BoardGameApplication
+import service.*
+
+/**
+ * Implementation of the BGW [BoardGameApplication] for the  game "Azul"
+ */
+class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
+
+    // Central service from which all others are created/accessed
+    // also holds the currently active game
+    private val rootService = RootService()
+
+    // This menu scene is shown after application start or one of these Button is clicked :
+    // the "Exit" Button in onlineMenuScene and localMenuScene,
+    // the "save and exit" in pauseScene and
+    // the "main Menu" in scoreboardScene
+    private val startMenuScene : StartMenuScene = StartMenuScene(rootService).apply {
+        playLocalButton.onMouseClicked = {
+            showMenuScene(localMenuScene)
+        }
+        playOnlineButton.onMouseClicked = {
+            showMenuScene(onlineMenuScene, 0)
+        }
+        quitButton.onMouseClicked = {
+            exit()
+        }
+    }
+
+    // This is where the actual game takes place
+    private val gameScene = GameScene(rootService)
+
+    // This menu scene is shown after the "Play local" button is clicked in the startMenuScene
+    private val localMenuScene : LocalMenuScene = LocalMenuScene(rootService).apply {
+        quitButton.onMouseClicked = {
+            showMenuScene(startMenuScene)
+        }
+    }
+
+    // This menu scene is shown after the "Play online" button is clicked in the startMenuScene or
+    // the "Exit Button" in HostMenuScene
+    private val onlineMenuScene : OnlineMenuScene = OnlineMenuScene(rootService).apply {
+        quitButton.onMouseClicked = {
+            showMenuScene(startMenuScene)
+        }
+        startNewGameButton.onMouseClicked={
+            showMenuScene(hostMenuScene)
+        }
+    }
+
+    // This menu scene is shown after the "start new game" button is clicked in the onlineMenuScene
+    private val hostMenuScene : HostMenuScene = HostMenuScene(rootService).apply {
+        quitButton.onMouseClicked= {
+            showMenuScene(onlineMenuScene)
+        }
+    }
+
+    //This menu is shown after a player pause a local game
+    private val pauseMenuScene : PauseMenuScene = PauseMenuScene(rootService).apply {
+        saveAndExitButton.onMouseClicked = {
+            showMenuScene(startMenuScene)
+        }
+        quitGameButton.onMouseClicked = {
+            exit()
+        }
+    }
+
+    // This menu scene is shown after each finished game
+    private val scoreboardScene : ScoreBoardScene = ScoreBoardScene(rootService).apply {
+        quitButton.onMouseClicked = {
+            exit()
+        }
+        mainMenuButton.onMouseClicked = {
+            showMenuScene(startMenuScene)
+        }
+    }
+
+    init {
+        rootService.addRefreshables(
+            this,
+            startMenuScene
+        )
+        this.showMenuScene(startMenuScene, 0)
+        this.showGameScene(gameScene)
+    }
+
+    override fun refreshAfterGameStart() {
+        this.hideMenuScene()
+    }
+
+    override fun refreshAfterEndOfGame() {
+        this.showMenuScene(scoreboardScene)
+    }
+}
