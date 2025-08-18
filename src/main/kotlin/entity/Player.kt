@@ -10,7 +10,7 @@ package entity
  * @property drawnTiles A mutable list of tiles drawn by the [Player]
  * @property board The game board of the [Player]
  */
-data class Player (val name : String){
+data class Player(val name: String) {
     var score = 0
     var drawnTiles: MutableList<Tile> = mutableListOf()
     val board = Board()

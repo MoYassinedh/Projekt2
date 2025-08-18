@@ -7,7 +7,7 @@ import entity.AzulHistory
  * This class serves as the root service for the game, managing
  * the game service and player action service.
  */
-class RootService{
+class RootService {
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
     val botService = BotService(this)
@@ -17,7 +17,7 @@ class RootService{
      * The currently active game. Can be `null`, if no game has started yet.
      * Gets initiated in gameService
      */
-    var gameHistory : AzulHistory? = null
+    var gameHistory: AzulHistory? = null
 
     /**
      * Adds the provided [newRefreshable] to all services connected

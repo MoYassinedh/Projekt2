@@ -6,40 +6,40 @@ package service
  * Provides functions to safe to and load a game from a json file
  * It's bigger on the inside
  */
-class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService(){
+class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService() {
 
     /**
      * Saves the current game state.
      */
-    fun saveGame(){
+    fun saveGame() {
         //ToDo
     }
 
     /**
      * Loads a previously saved game state.
      */
-    fun loadGame(){
+    fun loadGame() {
         //ToDo
     }
 
     /**
      * Converts the current game state to a JSON format.
      */
-    fun gameToJSON(){
+    fun gameToJSON() {
         //ToDo
     }
 
     /**
      * Loads the previous game state from a JSON file.
      */
-    fun undo(){
+    fun undo() {
         //ToDo
     }
 
     /**
      * Reverts the last undo operation, restoring the game state to its previous state.
      */
-    fun redo(){
+    fun redo() {
         //ToDo
     }
 }

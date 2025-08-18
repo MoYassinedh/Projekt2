@@ -26,7 +26,7 @@ interface Refreshable {
     /**
      * This Refresh is called when the next game state is restored.
      */
-    fun refreshAfterRedo () {}
+    fun refreshAfterRedo() {}
 
     /**
      * This Refresh is called when a horizontal line in the Wall is complete.
@@ -36,22 +36,22 @@ interface Refreshable {
     /**
      * This Refresh is called when a player selects a line in the pattern line.
      */
-    fun refreshAfterSelectPatternLine (selectedLine : Int) {}
+    fun refreshAfterSelectPatternLine(selectedLine: Int) {}
 
     /**
      * This Refresh is called when a player draws a tile from the factory.
      */
-    fun refreshAfterDrawFromFactory () {}
+    fun refreshAfterDrawFromFactory() {}
 
     /**
      * This Refresh is called when a player draws a tile from the table.
      */
-    fun refreshAfterDrawFromTable () {}
+    fun refreshAfterDrawFromTable() {}
 
     /**
      * This Refresh is called when a player has finished their turn.
      */
-    fun refreshAfterEndOfTurn () {}
+    fun refreshAfterEndOfTurn() {}
 
 
     /**
@@ -59,7 +59,7 @@ interface Refreshable {
      * the walls and factories have been filled
      * and all player's scores have been updated
      */
-    fun refreshAfterEndOfRound () {}
+    fun refreshAfterEndOfRound() {}
 
     /**
      * This Refresh is called when a Bot has made a move.
