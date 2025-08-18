@@ -20,12 +20,12 @@ import tools.aqua.bgw.visual.ColorVisual
 class GameScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
     private val tokenMap: BidirectionalMap<Tile, TokenView> = BidirectionalMap()
 
-    private val bigBoard = Board(posX = 80, posY = 500, size = 1.2)
-    private val smallBoard3 = Board(posX = 1450, posY = 40, size = 0.6)
-    private val smallBoard2 = Board(posX = 1450, posY = 390, size = 0.6)
-    private val smallBoard1 = Board(posX = 1450, posY = 740, size = 0.6)
+    private val bigBoard = Board(posX = 80, posY = 500, size = 1.2, rootService)
+    private val smallBoard3 = Board(posX = 1450, posY = 40, size = 0.6, rootService)
+    private val smallBoard2 = Board(posX = 1450, posY = 390, size = 0.6, rootService)
+    private val smallBoard1 = Board(posX = 1450, posY = 740, size = 0.6, rootService)
 
-    private val factories = Factory(posX = 350, posY = 250, numberPlayers = 3)
+    private val factories = Factory(posX = 350, posY = 250, numberPlayers = getCurrentGame(rootService).players.size)
 
     private val table = GridPane<TokenView>(posX = 800, posY = 200, columns = 7, rows = 4, spacing = 10,
                                             visual = ColorVisual(45, 90, 80))
