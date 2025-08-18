@@ -141,6 +141,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         //ToDo
     }
 
+
     /**
      * This Refresh is called after a turn has ended.
      */
