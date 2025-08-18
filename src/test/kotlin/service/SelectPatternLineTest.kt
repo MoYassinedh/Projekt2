@@ -1,0 +1,145 @@
+package service
+
+import entity.*
+import getCurrentPlayer
+import getNewGame
+import kotlin.test.*
+
+/**
+ * Test for selecting the pattern lines of the game Azul
+ * */
+class SelectPatternLineTest {
+    /**
+     * This service is initialized in the [setUp] function hence it is a late-initialized property.
+     */
+    private val rootService = RootService()
+    private val playerActionService = PlayerActionService(rootService)
+    private lateinit var game: AzulGame
+    private lateinit var player: Player
+
+    /**
+     *This [setUp] function is executed before every test
+     * due to the [BeforeTest] annotation.
+     */
+    @BeforeTest
+    fun setUp() {
+        game = getNewGame(rootService)
+        player = getCurrentPlayer(rootService)
+    }
+
+    /**
+     * Tests if the correct GameState is set before calling the method selectPatternline
+     * */
+    @Test
+    fun testGameState() {
+        assertFailsWith<IllegalStateException> {
+            playerActionService.selectPatternLine(0)
+        }
+
+        //Correct GameState
+        game.gameState = GameState.TILEDRAWN
+        assert(game.gameState == GameState.TILEDRAWN){
+            playerActionService.selectPatternLine(0)
+        }
+    }
+
+    /**
+     * Tests if invalid values are allowed as selectedLines of the selectPatternLine method
+     * */
+    @Test
+    fun correctPatternBounds() {
+        //Correct GameState
+        game.gameState = GameState.TILEDRAWN
+
+        assertFailsWith<IllegalStateException> {
+            for (patternLine in -10..-1){
+                playerActionService.selectPatternLine(patternLine)
+            }
+
+            for (patternLine in 5..20){
+                playerActionService.selectPatternLine(patternLine)
+            }
+        }
+    }
+
+    /**
+     * Tests it the method selectPatternLine can be called, when no Tiles are selected
+     */
+    @Test
+    fun drawnTiles() {
+        assertFailsWith<IllegalStateException> {
+            for (patternLine in 0..4){
+                //Correct GameState
+                game.gameState = GameState.TILEDRAWN
+                playerActionService.selectPatternLine(patternLine)
+            }
+        }
+
+        player.drawnTiles = mutableListOf(Tile(TileType.BLUE), Tile(TileType.BLUE))
+        playerActionService.selectPatternLine(0)
+    }
+
+    /**
+     * Tests if the drawn Tile can be put on a patternline, that already contains other tiles with different Types.
+     */
+    @Test
+    fun patternLineWithExistingTile() {
+        //Correct GameState
+        game.gameState = GameState.TILEDRAWN
+
+        //Fill the patternLine with Blue Tiles
+        player.board.patternLines[3].add(Tile(TileType.BLUE))
+        player.board.patternLines[3].add(Tile(TileType.BLUE))
+
+        //Player has drawn Red Tiles and tries to put them together with the Blue Tiles
+        player.drawnTiles = mutableListOf(Tile(TileType.RED), Tile(TileType.RED))
+        assertFailsWith<IllegalStateException> {
+            playerActionService.selectPatternLine(3)
+        }
+
+        //Player has drawn Red Tiles and tries to put them together with other Red Tiles
+        player.drawnTiles = mutableListOf(Tile(TileType.RED), Tile(TileType.RED))
+        player.board.patternLines[2].add(Tile(TileType.RED))
+        player.board.patternLines[2].add(Tile(TileType.RED))
+        player.board.patternLines[2].add(Tile(TileType.RED))
+        assert(player.board.patternLines[2].any { it.tileType == TileType.RED }){
+            playerActionService.selectPatternLine(2)
+        }
+    }
+
+    /**
+     * Tests if the drawn Tile can be put on an empty pattern line and contains the right size
+     */
+    @Test
+    fun selectEmptyPatternline() {
+        //Place 1 Tiles on patternLines[0]
+        game.gameState = GameState.TILEDRAWN
+        player.drawnTiles = mutableListOf(Tile(TileType.YELLOW))
+        playerActionService.selectPatternLine(0)
+        assertEquals(1, player.board.patternLines[0].size)
+
+        //Place 2 Tiles on patternLines[1]
+        game.gameState = GameState.TILEDRAWN
+        player.drawnTiles = mutableListOf(Tile(TileType.WHITE), Tile(TileType.WHITE))
+        playerActionService.selectPatternLine(1)
+        assertEquals(2, player.board.patternLines[1].size)
+
+        //Place 3 Tiles on patternLines[2]
+        game.gameState = GameState.TILEDRAWN
+        player.drawnTiles = mutableListOf(Tile(TileType.BLACK), Tile(TileType.BLACK),Tile(TileType.BLACK))
+        playerActionService.selectPatternLine(2)
+        assertEquals(3, player.board.patternLines[2].size)
+
+        //Place 4 Tiles on patternLines[3]
+        game.gameState = GameState.TILEDRAWN
+        player.drawnTiles = mutableListOf(Tile(TileType.BLUE), Tile(TileType.BLUE),Tile(TileType.BLUE),Tile(TileType.BLUE))
+        playerActionService.selectPatternLine(3)
+        assertEquals(4, player.board.patternLines[3].size)
+
+        //Place 5 Tiles on patternLines[4]
+        game.gameState = GameState.TILEDRAWN
+        player.drawnTiles = mutableListOf(Tile(TileType.RED), Tile(TileType.RED),Tile(TileType.RED),Tile(TileType.RED),Tile(TileType.RED))
+        playerActionService.selectPatternLine(4)
+        assertEquals(5, player.board.patternLines[4].size)
+    }
+}

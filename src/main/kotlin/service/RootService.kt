@@ -1,6 +1,6 @@
 package service
 
-import bot.BotService
+import service.bot.BotService
 import entity.AzulHistory
 
 /**

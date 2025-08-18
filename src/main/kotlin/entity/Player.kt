@@ -11,7 +11,7 @@ package entity
  * @property board The game board of the [Player]
  */
 data class Player (val name : String){
-    val score = 0
+    var score = 0
     var drawnTiles: MutableList<Tile> = mutableListOf()
     val board = Board()
     var playerType: PlayerType = PlayerType.LOCAL //TODO

@@ -16,7 +16,7 @@ class AzulGame (nameList: List<String>){
     val drawBag: MutableList<Tile> = initializeBag()
     val discardBag: MutableList<Tile> = mutableListOf()
     val startingPlayerTile: Tile = Tile(TileType.STARTINGPLAYER)
-    val botSpeed: Int = 0 // TODO
+    val botSpeed: Long = 0 // TODO
 
     /**
      * This function initializes the players for the game, based on the provided list of names.
@@ -71,8 +71,8 @@ class AzulGame (nameList: List<String>){
      * @return Array<Array<Tile>> representing the factories
      */
     private fun initializeFactory(): Array<MutableList<Tile>>{
-        val numfactories = (2*this.players.size) + 1
-        return Array(numfactories) { i -> mutableListOf()}
+        val numFactories = (2*this.players.size) + 1
+        return Array(numFactories) { i -> mutableListOf()}
     }
 
 }

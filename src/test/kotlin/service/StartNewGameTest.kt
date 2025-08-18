@@ -40,7 +40,7 @@ class StartNewGameTest {
     fun createBlankPlayer() {
         val playerListTwoPlayers = listOf("", "player2")
 
-        assertFailsWith<IllegalStateException> {
+        assertFailsWith<IllegalArgumentException> {
             rootService.gameService.startNewGame(playerListTwoPlayers)
         }
 
@@ -53,7 +53,7 @@ class StartNewGameTest {
     fun createSamePlayerNames() {
         val playerListTwoPlayers = listOf("player1", "player1")
 
-        assertFailsWith<IllegalStateException> {
+        assertFailsWith< IllegalArgumentException> {
             rootService.gameService.startNewGame(playerListTwoPlayers)
         }
 
@@ -74,17 +74,21 @@ class StartNewGameTest {
     }
 
     /**
-     * Tests if a new game can be created with more than 4 players
+     * Tests if a new game can be created with more than 4 players or fewer than 2
      */
     @Test
-    fun createMoreThanFourPlayers(){
+    fun createWrongPlayerAmount(){
         val playerListFivePlayers = listOf("player1", "player2", "player3", "player4", "ERROR_Player")
+        val playerListOnePlayer = listOf("player1")
 
-        assertFailsWith<IllegalArgumentException> {
+        assertFailsWith<IllegalStateException> {
             rootService.gameService.startNewGame(playerListFivePlayers)
         }
-    }
 
+        assertFailsWith<IllegalStateException> {
+            rootService.gameService.startNewGame(playerListOnePlayer)
+        }
+    }
 
     /**
      * Tests if a new game can be created with 2 Players
@@ -116,10 +120,11 @@ class StartNewGameTest {
     @Test
     fun createFourPlayers(){
         val playerListFourPlayers = listOf("player1", "player2", "player3", "player4")
-        rootService.gameService.startNewGame(playerListFourPlayers,)
+        rootService.gameService.startNewGame(playerListFourPlayers)
         val playerSize = rootService.gameHistory?.currentGameState?.players?.size
 
         assertEquals(4, playerSize)
     }
+
 
 }

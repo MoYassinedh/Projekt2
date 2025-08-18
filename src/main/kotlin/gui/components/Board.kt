@@ -15,6 +15,9 @@ import tools.aqua.bgw.visual.ImageVisual
 
 private const val BOARD = "Board.png"
 
+/**
+ * This class represents the game board in Azul.
+ */
 class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootService): Pane<ComponentView>(
     posX = posX,
     posY = posY,
@@ -55,6 +58,9 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         text = "Score"
     )
 
+    /**
+     * The constructor for the Board class.
+     */
     init{
         add(playerLabel)
         add(scoreLabel)
@@ -68,6 +74,8 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         initializeWall()
         addMouseHandler()
     }
+
+
 
     /**
      * Fills table with Token, so the player can see where which Token will be placed.
