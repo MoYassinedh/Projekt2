@@ -1,0 +1,90 @@
+package service.network
+
+import tools.aqua.bgw.core.BoardGameApplication
+import tools.aqua.bgw.net.client.BoardGameClient
+import tools.aqua.bgw.net.client.NetworkLogging
+import tools.aqua.bgw.net.common.response.*
+
+
+class AzulNetworkClient(
+    playerName: String,
+    host: String,
+    secret: String,
+    var networkService: NetworkService,
+) : BoardGameClient(playerName, host, secret, NetworkLogging.VERBOSE) {
+
+    /** the identifier of this game session; can be null if no session started yet. */
+    var sessionID: String? = null
+
+    /** the name of the opponent player; can be null if no message from the opponent received yet */
+    var otherPlayerName: String? = null
+
+    /**
+     * Handle a [CreateGameResponse] sent by the server. Will await the guest player when its
+     * status is [CreateGameResponseStatus.SUCCESS].
+     *
+     * @throws IllegalStateException if status != success or currently not waiting for a game creation response.
+     */
+    override fun onCreateGameResponse(response: CreateGameResponse) {
+        BoardGameApplication.runOnGUIThread {
+            check(networkService.connectionState == ConnectionState.WAITING_FOR_HOST)
+            { "unexpected CreateGameResponse" }
+
+            when (response.status) {
+                CreateGameResponseStatus.SUCCESS -> {
+                    networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+                    sessionID = response.sessionID
+                }
+                else -> disconnectAndError(response.status)
+            }
+        }
+    }
+
+    /**
+     * Handle a [JoinGameResponse] sent by the server. Will await the init message when its
+     * status is [JoinGameResponseStatus.SUCCESS].
+     *
+     * @throws IllegalStateException if status != success or currently not waiting for a join game response.
+     */
+    override fun onJoinGameResponse(response: JoinGameResponse) {
+        BoardGameApplication.runOnGUIThread {
+            check(networkService.connectionState == ConnectionState.WAITING_FOR_JOIN)
+            { "unexpected JoinGameResponse" }
+
+            when (response.status) {
+                JoinGameResponseStatus.SUCCESS -> {
+                    otherPlayerName = response.opponents[0]
+                    sessionID = response.sessionID
+                    networkService.updateConnectionState(ConnectionState.WAITING_FOR_HOST)
+                }
+                else -> disconnectAndError(response.status)
+            }
+        }
+    }
+
+    /**
+     * Handle a [GameActionResponse] sent by the server. Does nothing when its
+     * status is [GameActionResponseStatus.SUCCESS]. As recovery from network problems is not
+     * implemented in NetWar, the method disconnects from the server and throws an
+     * [IllegalStateException] otherwise.
+     */
+    override fun onGameActionResponse(response: GameActionResponse) {
+        BoardGameApplication.runOnGUIThread {
+            check(networkService.connectionState == ConnectionState.PLAYING_MY_TURN ||
+                    networkService.connectionState == ConnectionState.WAITING_FOR_OPPONENT)
+            { "not currently playing in a network game."}
+
+            when (response.status) {
+                GameActionResponseStatus.SUCCESS -> {} // do nothing in this case
+                else -> disconnectAndError(response.status)
+            }
+        }
+    }
+
+
+    private fun disconnectAndError(message: Any) {
+        networkService.disconnect()
+        error(message)
+    }
+
+}
