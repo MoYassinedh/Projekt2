@@ -154,7 +154,7 @@ class FillWallTest {
             }
         } catch (e: IllegalStateException) {
             assertEquals(
-                "Wall can't  be filled if gameState is STARTGAME or " +
+                "Wall can't be filled if gameState is STARTGAME or " +
                         "if table or factories aren't empty.", e.message)
         }
     }
