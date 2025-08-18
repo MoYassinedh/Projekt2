@@ -146,7 +146,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      */
     override fun refreshAfterGameStart() {
         val game = getCurrentGame(rootService)
-        checkNotNull(game) { "No started game found." }
         tokenMap.clear()
         initializeDrawBagView()
     }

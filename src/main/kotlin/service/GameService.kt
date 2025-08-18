@@ -2,7 +2,6 @@ package service
 
 import entity.AzulGame
 import entity.AzulHistory
-import entity.Board
 import entity.GameState
 import entity.Player
 import entity.TileType
@@ -20,6 +19,18 @@ import java.util.Collections
  */
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
     /**
+     * Stores a template of the color pattern of the wall.
+     * Utility for the fillWalls method
+     */
+    private val wallTemplate = Array(5){ index ->
+        listOf(
+            TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
+        ).also {
+            Collections.rotate(it, index)
+        }
+    }
+
+    /**
      * Saves the current state into the undo stack after performing an action that changes the game state.
      */
     private fun saveGameState() {
@@ -33,7 +44,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * Starts a new game with the given player names and sets the first player.
      * After that, it fills the factories with tiles.
      *
-     * @param playerNames List of player names to initialize the game with.
+     * @param players List of player names to initialize the game with.
      * @param randomOrder The player who will start the game.
      *                    If their name is empty, a random player will be chosen.
      *
@@ -99,11 +110,14 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         check(game.gameState == GameState.TILEPLACED)
 
-        game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
+        if (game.factories.all { it.isNotEmpty() } || game.table.isNotEmpty()) {
+            handleEndOfRound()
+        } else {
+            game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
 
-        game.gameState = GameState.STARTNEWTURN
-
-        onAllRefreshables { refreshAfterEndOfTurn() }
+            game.gameState = GameState.STARTNEWTURN
+            onAllRefreshables { refreshAfterEndOfTurn() }
+        }
     }
 
     /**
@@ -195,17 +209,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
     }
 
-    /**
-     * Stores a template of the color pattern of the wall.
-     * Utility for the fillWalls method
-     */
-    private val wallTemplate = Array(5) { index ->
-        listOf(
-            TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
-        ).also {
-            Collections.rotate(it, index)
-        }
-    }
 
     /**
      * Fills all players walls according to the game rules

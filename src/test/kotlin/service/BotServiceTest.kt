@@ -8,7 +8,7 @@ import service.bot.BotService
 import kotlin.test.*
 
 /**
- * This class tests the functionality of the easy Bot class.
+ * This class tests the functionality of the BotService class in the Azul game.
  */
 class BotServiceTest {
     private val rootService = RootService()

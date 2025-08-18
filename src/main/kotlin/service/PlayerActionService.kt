@@ -182,6 +182,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         history.redoStack.push(getCurrentGame(rootService))
         history.currentGameState = history.undoStack.pop()
+
+        saveGameState()
         onAllRefreshables { refreshAfterUndo() }
     }
 
@@ -194,6 +196,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         history.undoStack.push(getCurrentGame(rootService))
         history.currentGameState = history.redoStack.pop()
+
+        saveGameState()
         onAllRefreshables { refreshAfterRedo() }
     }
 }
