@@ -1,5 +1,7 @@
 package service
 
+import service.network.ConnectionState
+
 /**
  * This interface provides a mechanism for the service layer classes to communicate
  * (usually to the GUI classes) that certain changes have been made to the entity
@@ -73,4 +75,11 @@ interface Refreshable {
      * This Refresh is called when the game is saved to a JSON file.
      */
     fun refreshAfterGameToJSON() {}
+
+    /**
+     * refreshes the network connection status with the given information
+     *
+     * @param state the information to show
+     */
+    fun refreshConnectionState(newState: ConnectionState) {}
 }
