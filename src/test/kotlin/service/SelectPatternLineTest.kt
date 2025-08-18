@@ -132,13 +132,15 @@ class SelectPatternLineTest {
 
         //Place 4 Tiles on patternLines[3]
         game.gameState = GameState.TILEDRAWN
-        player.drawnTiles = mutableListOf(Tile(TileType.BLUE), Tile(TileType.BLUE),Tile(TileType.BLUE),Tile(TileType.BLUE))
+        player.drawnTiles = mutableListOf(Tile(TileType.BLUE), Tile(TileType.BLUE),
+            Tile(TileType.BLUE),Tile(TileType.BLUE))
         playerActionService.selectPatternLine(3)
         assertEquals(4, player.board.patternLines[3].size)
 
         //Place 5 Tiles on patternLines[4]
         game.gameState = GameState.TILEDRAWN
-        player.drawnTiles = mutableListOf(Tile(TileType.RED), Tile(TileType.RED),Tile(TileType.RED),Tile(TileType.RED),Tile(TileType.RED))
+        player.drawnTiles = mutableListOf(Tile(TileType.RED), Tile(TileType.RED),
+            Tile(TileType.RED),Tile(TileType.RED),Tile(TileType.RED))
         playerActionService.selectPatternLine(4)
         assertEquals(5, player.board.patternLines[4].size)
     }
