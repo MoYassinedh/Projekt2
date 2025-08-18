@@ -20,6 +20,16 @@ import java.util.Collections
  */
 class GameService(private val rootService: RootService): AbstractRefreshingService(){
     /**
+     * Saves the current state into the undo stack after performing an action that changes the game state.
+     */
+    private fun saveGameState() {
+        val history: AzulHistory = checkNotNull(rootService.gameHistory)
+        history.undoStack.push(getCurrentGame(rootService))
+        // If game state changes, redo is no more able
+        history.redoStack.clear()
+    }
+
+    /**
      * Starts a new game with the given player names and sets the first player.
      * After that, it fills the factories with tiles.
      *
@@ -44,24 +54,24 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
      * @throws IllegalStateException if the player size is not between 2 and 4
      * @throws IllegalStateException if the game history is not initialized
      */
-    fun startNewGame (playerNames: List<String>, randomOrder: Boolean = false) {
-        for (playerName in playerNames) {
-            require(playerName.isNotBlank()) { "Player names cannot be blank" }
-            require(playerNames.count{it == playerName} == 1) { "Player names must be unique" }
+    fun startNewGame (players: List<Player>, randomOrder: Boolean = false) {
+        require(players.all { it.name.isNotBlank() }) { "Player names cannot be blank" }
+        require(players.map { it.name }.size == players.map { it.name }.distinct().size) {
+            "Player names must be unique."
         }
 
-
-        rootService.gameHistory = AzulHistory(playerNames)
-        val game = AzulGame(playerNames)
+        val playersNames = players.map { it.name }
+        rootService.gameHistory = AzulHistory(playersNames)
+        val game = AzulGame(playersNames)
         checkNotNull(rootService.gameHistory).currentGameState = game
         val state = getCurrentGame(rootService)
 
-        check(playerNames.size in 2..4){
-            "Player size must be between 2 and 4! Found ${playerNames.size}"
+        check(playersNames.size in 2..4){
+            "Player size must be between 2 and 4! Found ${playersNames.size}"
         }
 
         if (randomOrder) {
-            playerNames.shuffled()
+            playersNames.shuffled()
         }
 
         state.gameState = GameState.STARTGAME
@@ -69,6 +79,7 @@ class GameService(private val rootService: RootService): AbstractRefreshingServi
         onAllRefreshables { refreshAfterGameStart() }
 
         fillFactory()
+        saveGameState()
     }
 
     /**
