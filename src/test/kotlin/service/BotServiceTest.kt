@@ -72,8 +72,8 @@ class BotServiceTest {
         assertEquals(1, testGame.table.size)
 
         // Check the tile is in either pattern lines or floor line
-        val tilesInPattern = testGame.players[testGame.currentPlayerIndex].board.patternLines.sumOf { it.size }
-        val tilesInFloor = testGame.players[testGame.currentPlayerIndex].board.floorLine.size
+        val tilesInPattern = player.board.patternLines.sumOf { it.size }
+        val tilesInFloor = player.board.floorLine.size
         assertEquals(1, tilesInPattern + tilesInFloor)
     }
 }
