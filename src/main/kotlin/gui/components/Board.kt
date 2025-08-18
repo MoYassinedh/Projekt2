@@ -8,6 +8,7 @@ import tools.aqua.bgw.components.gamecomponentviews.TokenView
 import tools.aqua.bgw.components.layoutviews.GridPane
 import tools.aqua.bgw.components.layoutviews.Pane
 import tools.aqua.bgw.components.uicomponents.Label
+import tools.aqua.bgw.core.Alignment
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
@@ -22,15 +23,15 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
     visual = ImageVisual(BOARD)) {
 
     val patternLine1 = LinearLayout<TokenView>(posX = (24+260)*size,    posY = (16)*size,
-                                                width = 65*size,    height = 65*size)
+                                                width = 65*size, height = 65*size, alignment = Alignment.CENTER_RIGHT)
     val patternLine2 = LinearLayout<TokenView>(posX = (24+195)*size,    posY = (20+65)*size,
-                                                width = 130*size,   height = 65*size)
+                                                width = 130*size, height = 65*size, alignment = Alignment.CENTER_RIGHT)
     val patternLine3 = LinearLayout<TokenView>(posX = (24+130)*size,    posY = (20+130+4)*size,
-                                                width = 195*size,   height = 65*size)
+                                                width = 195*size, height = 65*size, alignment = Alignment.CENTER_RIGHT)
     val patternLine4 = LinearLayout<TokenView>(posX = (24+65)*size,     posY = (20+195+6)*size,
-                                                width = 260*size,   height = 65*size)
+                                                width = 260*size, height = 65*size, alignment = Alignment.CENTER_RIGHT)
     val patternLine5 = LinearLayout<TokenView>(posX = (24+0)*size,      posY = (20+260+8)*size,
-                                                width = 325*size,   height = 65*size)
+                                                width = 325*size, height = 65*size, alignment = Alignment.CENTER_RIGHT)
 
     val floorLine = LinearLayout<TokenView>(posX = (25+0)*size, posY = (60+340)*size,
                                             width = 595*size, height = 75*size, spacing = 20)
@@ -79,7 +80,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         }
         for (i in 0..wall.rows-1) {
             j=(i+1)%5
-            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(235,171,4,0.5))
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(11,21,12, 0.5))
         }
         for (i in 0..wall.rows-1) {
             j=(i+2)%5
@@ -87,11 +88,11 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         }
         for (i in 0..wall.rows-1) {
             j=(i+3)%5
-            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(225,58,25, 0.5))
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(235,171,4,0.5))
         }
         for (i in 0..wall.rows-1) {
             j=(i+4)%5
-            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(11,21,12, 0.5))
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(225,58,25, 0.5))
         }
     }
 
@@ -129,9 +130,9 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         when(index){
             1 -> {patternLine1.add(TokenView(width = 65*size, height = 65*size, visual = list[0].visual))}
             2 -> repeat(2) {addNotEmpty(list, patternLine2)}
-            3 -> repeat(3) {addNotEmpty(list, patternLine2)}
-            4 -> repeat(4) {addNotEmpty(list, patternLine2)}
-            5 -> repeat(5) {addNotEmpty(list, patternLine2)}
+            3 -> repeat(3) {addNotEmpty(list, patternLine3)}
+            4 -> repeat(4) {addNotEmpty(list, patternLine4)}
+            5 -> repeat(5) {addNotEmpty(list, patternLine5)}
             else -> return
         }
         if(list.isNotEmpty()){
