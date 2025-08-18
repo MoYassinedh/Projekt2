@@ -131,8 +131,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * determines the index of the first empty token in table
      */
     private fun availableTokenInTable ():  Pair<Int, Int>? {
-        for (column in 0..6){
-            for (row in 0..3) {
+        for (column in 0..table.columns-1){
+            for (row in 0..table.rows-1) {
                 if (checkNotNull(table[column, row]) == transparent) {
                     return Pair(column,row)
                 }
@@ -203,8 +203,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      */
     override fun refreshAfterDrawFromTable(){
         val player = getCurrentPlayer(rootService)
-        for(column in 0..6){
-            for (row in 0..3){
+        for(column in 0..table.columns-1){
+            for (row in 0..table.rows-1){
                 val tileView = checkNotNull(table[column, row])
                 val tile = tokenMap.backward(tileView)
 
