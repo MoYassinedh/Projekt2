@@ -79,7 +79,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             smallBoard1,
             smallBoard2,
             smallBoard3,
-            factories,
             pause,
             undo,
             redo
@@ -118,15 +117,17 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      */
     private fun initializeDrawBagView() {
         drawBagView.clear()
+        tokenMap.clear()
         for(tile in getCurrentGame(rootService).drawBag){
             val tileView = when(tile.tileType){
-                TileType.BLUE -> TokenView(width = 45, height = 45,visual = ImageVisual("FlieseBlau"))
-                TileType.BLACK ->TokenView(width = 45, height = 45,visual =  ImageVisual("FlieseSchwarz"))
-                TileType.RED -> TokenView(width = 45, height = 45,visual =ImageVisual("FlieseRot"))
-                TileType.WHITE -> TokenView(width = 45, height = 45,visual = ImageVisual("FlieseHellblau"))
-                else-> TokenView(width = 45, height = 45,visual = ImageVisual("FlieseGelb"))
+                TileType.BLUE -> TokenView(width = 45, height = 45,visual = ImageVisual("FlieseBlau.png"))
+                TileType.BLACK ->TokenView(width = 45, height = 45,visual =  ImageVisual("FlieseSchwarz.png"))
+                TileType.RED -> TokenView(width = 45, height = 45,visual =ImageVisual("FlieseRot.png"))
+                TileType.WHITE -> TokenView(width = 45, height = 45,visual = ImageVisual("FlieseHellblau.png"))
+                else-> TokenView(width = 45, height = 45,visual = ImageVisual("FlieseGelb.png"))
             }
             drawBagView.add(tileView)
+            tokenMap.add(tile to tileView)
         }
     }
 
@@ -159,6 +160,23 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     }
 
     /**
+     * Refills the factory with new tiles
+     */
+    private fun fillFactory (){
+        factories.list.forEach { factory ->
+            for (column in 0..factory.columns - 1) {
+                for (row in 0..factory.rows - 1) {
+                    if (drawBagView.isEmpty()) {
+                        initializeDrawBagView()
+                    }
+                    val tokenView = drawBagView.removeLast()
+                    factory[column, row] = tokenView
+                }
+            }
+        }
+    }
+
+    /**
      * This Refresh is called after the game has started.
      */
     override fun refreshAfterGameStart() {
@@ -171,6 +189,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         updatePlayerBoards()
         tokenMap.clear()
         initializeDrawBagView()
+        factories = Factory(posX = 350, posY = 250, numberPlayers = getCurrentGame(rootService).players.size)
+        addComponents(factories)
+        fillFactory()
     }
 
     /**
@@ -220,7 +241,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 if(tile != player.drawnTiles[0]){ // tiles that were not drawn from factory move to table
                     val index = checkNotNull(availableTokenInTable())
                     table[index.first, index.second] = tileView
-
                 }
             }
         }
@@ -255,19 +275,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * and all player's scores have been updated
      */
     override fun refreshAfterEndOfRound(){
-        //Refills the factory with new tiles
-        factories.list.forEach { factory ->
-            for (column in 0..factory.columns - 1) {
-                for (row in 0..factory.rows - 1) {
-                    if (drawBagView.isEmpty()) {
-                        initializeDrawBagView()
-                    }
-                    factory[row, column] = drawBagView.removeLast()
-
-                }
-            }
-        }
-
+        fillFactory()
     }
 
     /**
