@@ -1,6 +1,5 @@
 package service
 
-import entity.AzulGame
 import entity.AzulHistory
 import entity.GameState
 import entity.Player
@@ -70,20 +69,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         require(players.map { it.name }.size == players.map { it.name }.distinct().size) {
             "Player names must be unique."
         }
-
-        val playersNames = players.map { it.name }
-        rootService.gameHistory = AzulHistory(playersNames)
-        val game = AzulGame(playersNames)
-        checkNotNull(rootService.gameHistory).currentGameState = game
-        val state = getCurrentGame(rootService)
-
-        check(playersNames.size in 2..4) {
-            "Player size must be between 2 and 4! Found ${playersNames.size}"
+        check(players.size in 2..4) {
+            "Player size must be between 2 and 4! Found ${players.size}"
         }
-
         if (randomOrder) {
-            playersNames.shuffled()
+            players.shuffled()
         }
+
+        rootService.gameHistory = AzulHistory(players)
+        val state = getCurrentGame(rootService)
 
         state.gameState = GameState.STARTGAME
 
