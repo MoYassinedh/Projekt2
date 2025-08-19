@@ -175,7 +175,7 @@ class HardBot(private val rootService: RootService) {
 
         // +10 if the tileType of a placed tile will have a neighbor on the wall
         patternLines.forEach { line ->
-            if (line.isNotEmpty() && tileTypeHasANeighborInTheWall(line.peek().tileType, wall)){
+            if (line.isNotEmpty() && tileTypeHasANeighborInTheWall(line.peek().tileType, line.size-1, wall)) {
                 reward += 10
             }
         }
@@ -218,7 +218,7 @@ class HardBot(private val rootService: RootService) {
      *         true, if the tileType will have a neighbor
      *         false, if not
      */
-    private fun tileTypeHasANeighborInTheWall(tileType: TileType, wall: Array<Array<Tile?>>): Boolean {
+    private fun tileTypeHasANeighborInTheWall(tileType: TileType, lineIndex: Int, wall: Array<Array<Tile?>>): Boolean {
         //TODO
         return false
     }
