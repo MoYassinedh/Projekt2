@@ -61,4 +61,21 @@ class AzulGame (playerList: List<Player>){
         return Array(numFactories) { i -> mutableListOf()}
     }
 
+    fun deepCopy(): AzulGame {
+        val copy = AzulGame(players.map { it })
+
+        copy.currentPlayerIndex = this.currentPlayerIndex
+        copy.table.addAll(this.table.map {it.copy()})
+        copy.players.forEachIndexed { index, player -> this.players[index].deepCopy()}
+        for ( i in this.factories.indices){
+            copy.factories[i].addAll(this.factories[i].map { it.copy() })
+        }
+        copy.gameState = this.gameState
+        copy.drawBag.addAll(this.drawBag.map { it.copy() })
+        copy.discardBag.addAll(this.discardBag.map { it.copy() })
+        return copy
+    }
+
 }
+
+

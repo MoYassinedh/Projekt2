@@ -1,18 +1,24 @@
 package service.bot
 
+import entity.AzulGame
 import entity.GameState
+import entity.Move
 import entity.PlayerType
 import entity.Tile
 import entity.TileType
 import getCurrentGame
 import getCurrentPlayer
+import isInWallLine
 import service.AbstractRefreshingService
 import service.RootService
 
 /**
  * This class provides the logic for the bot's actions in the game.
  */
-class BotService(private val rootService: RootService) : AbstractRefreshingService() {
+open class BotService(val rootService: RootService): AbstractRefreshingService() {
+    private val canDraw = listOf(GameState.STARTNEWTURN, GameState.STARTGAME)
+    private val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
+    private val botBehavior = HardBot(rootService)
 
     /**
      * Controls bot move and checks for state
@@ -20,19 +26,16 @@ class BotService(private val rootService: RootService) : AbstractRefreshingServi
     fun botMove() {
         val currentGame = getCurrentGame(rootService)
         val currentPlayer = getCurrentPlayer(rootService)
-        val canDraw = listOf(GameState.STARTNEWTURN, GameState.STARTGAME)
-        val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
-
         check(currentPlayer.playerType in playerTypes) { "Player not a Bot." }
         check(currentGame.gameState in canDraw) { "Wrong gameState. Bot not allowed to make move" }
 
-        val possibleMoves = getAllPossibleMoves()
+        val possibleMoves = getAllPossibleMoves(currentGame)
 
         if (currentPlayer.playerType == PlayerType.EASYBOT) {
             val move = possibleMoves.random()
-            val drawTile = Tile(move.first.first)
-            val drawPile = move.first.third
-            val patternLine = move.second
+            val drawTile = Tile(move.tileType)
+            val drawPile = move.drawPile
+            val patternLine = move.patternLineIndex
 
             rootService.playerActionService.draw(drawTile, drawPile)
             Thread.sleep(currentGame.botSpeed)
@@ -42,25 +45,28 @@ class BotService(private val rootService: RootService) : AbstractRefreshingServi
                 else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
             }
         } else {
+            print("hard bot move")
             //TODO: call one of the HardBots with the list
+            val bestMove = botBehavior.greedyMove()
+            print(bestMove)
         }
     }
 
     /**
      * Function gives a list of all possibilities, the bot can take in this turn
      *
-     * @return list of all possibilities with: <<tileTypeToDraw, count, drawPile>, lineToPlace, score>
+     * @return list of all possibilities as [Move] objects
      */
-    private fun getAllPossibleMoves(): MutableList<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>> {
-        val allPossibleMoves = mutableListOf<Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>>()
+    fun getAllPossibleMoves(gameState: AzulGame): MutableList<Move> {
+        val allPossibleMoves = mutableListOf<Move>()
 
-        val allDrawPileInfos = getAllDrawPileInfos()
+        val allDrawPileInfos = getAllDrawPileInfos(gameState)
 
         for (drawPileInfos in allDrawPileInfos) {
-            val lineMoves = getAllPossibleLineIndexes(drawPileInfos.first)
+            val lineMoves = getAllPossibleLineIndexes(drawPileInfos.first,gameState)
             for (lineMove in lineMoves) {
-                val moveInfosTriple = Triple(drawPileInfos, lineMove, 0)
-                allPossibleMoves.add(moveInfosTriple)
+                val moveInfos = Move(drawPileInfos.first, drawPileInfos.second,lineMove)
+                allPossibleMoves.add(moveInfos)
             }
         }
         return allPossibleMoves
@@ -69,14 +75,13 @@ class BotService(private val rootService: RootService) : AbstractRefreshingServi
     /**
      * Function gives a list of all draw possibilities, the bot can take in this turn
      *
-     * @return list of all draw possibilities with: <tileTypeToDraw, count, drawPile>
+     * @return list of all draw possibilities with: <tileTypeToDraw, drawPile>
      */
-    private fun getAllDrawPileInfos(): MutableList<Triple<TileType, Int, MutableList<Tile>>> {
-        val currentGame = getCurrentGame(rootService)
-        val drawPileInfos = mutableListOf<Triple<TileType, Int, MutableList<Tile>>>()
-        val drawPiles = mutableListOf<MutableList<Tile>>(currentGame.table)
+    fun getAllDrawPileInfos(state: AzulGame): MutableList<Pair<TileType,MutableList<Tile>>> {
+        val list = mutableListOf<Pair<TileType, MutableList<Tile>>>()
+        val drawPiles = mutableListOf(state.table)
 
-        for (factory in currentGame.factories) {
+        for (factory in state.factories) {
             drawPiles.add(factory)
         }
 
@@ -85,18 +90,19 @@ class BotService(private val rootService: RootService) : AbstractRefreshingServi
                 for (drawPile in drawPiles) {
                     val count = getCountOfType(tileType, drawPile)
                     if (count > 0) {
-                        drawPileInfos.add(Triple(tileType, count, drawPile))
+                        list.add(Pair(tileType, drawPile))
                     }
                 }
             }
         }
-        return drawPileInfos
+        return list
     }
+
 
     /**
      * Function returns the number of tiles for the given tileType in the given drawPile
      */
-    private fun getCountOfType(tileType: TileType, drawPile: MutableList<Tile>): Int {
+    fun getCountOfType(tileType: TileType, drawPile: MutableList<Tile>): Int {
         var count = 0
         for (tile in drawPile) {
             if (tileType == tile.tileType) {
@@ -110,19 +116,20 @@ class BotService(private val rootService: RootService) : AbstractRefreshingServi
      * Returns all possible lines includes floor line, which can be selected with the given tileType.
      * The int -1 is the floorLine.
      */
-    private fun getAllPossibleLineIndexes(tileType: TileType): List<Int> {
-        val currentPlayer = getCurrentPlayer(rootService)
+    fun getAllPossibleLineIndexes(tileType: TileType, state: AzulGame): List<Int> {
+        val currentPlayer = state.players[state.currentPlayerIndex]
 
         val possibleLines: MutableList<Int> = mutableListOf()
+
         currentPlayer.board.patternLines.forEachIndexed { index, line ->
             if (line.isEmpty() || (line.first().tileType == tileType && line.remainingCapacity() > 0)) {
-                val isInWallPlaced = currentPlayer.board.wall[index].any { it?.tileType == tileType }
-                if (!isInWallPlaced) {
+                if (!isInWallLine(tileType, currentPlayer.board.wall, index)) {
                     possibleLines.add(index)
                 }
             }
         }
         possibleLines.add(-1)
+
         return possibleLines
     }
 }
