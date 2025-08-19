@@ -1,5 +1,8 @@
 package service
 
+import entity.AzulHistory
+import getCurrentGame
+
 /**
  * This class provides the logic for saving and loading game states.
  * And perform undo/redo operations.
@@ -29,17 +32,30 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
         //ToDo
     }
 
+
     /**
-     * Loads the previous game state from a JSON file.
+     * Undoes the last game state change
      */
     fun undo() {
-        //ToDo
+        val history = checkNotNull(rootService.gameHistory)
+        require(!history.undoStack.isEmpty()) { "There is no state to undo" }
+
+        history.redoStack.push(getCurrentGame(rootService).deepCopy())
+        history.currentGameState = history.undoStack.pop()
+
+        onAllRefreshables { refreshAfterUndo() }
     }
 
     /**
-     * Reverts the last undo operation, restoring the game state to its previous state.
+     * Redoes the last undone game state change
      */
     fun redo() {
-        //ToDo
+        val history = checkNotNull(rootService.gameHistory)
+        require(!history.redoStack.isEmpty()) { "There is no state to redo" }
+
+        history.undoStack.push(getCurrentGame(rootService).deepCopy())
+        history.currentGameState = history.redoStack.pop()
+
+        onAllRefreshables { refreshAfterRedo() }
     }
 }
