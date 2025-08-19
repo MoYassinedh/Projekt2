@@ -105,12 +105,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         check(game.gameState == GameState.TILEPLACED)
 
         if (game.factories.all { it.isNotEmpty() } || game.table.isNotEmpty()) {
-            handleEndOfRound()
-        } else {
             game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
 
             game.gameState = GameState.STARTNEWTURN
             onAllRefreshables { refreshAfterEndOfTurn() }
+        } else {
+            handleEndOfRound()
         }
     }
 
@@ -185,19 +185,23 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * - If both bags are empty, the function exits without doing anything.
      *
      */
-    fun fillFactory() {
+    private fun fillFactory() {
         val game = getCurrentGame(rootService)
         val factories = game.factories
         var tile: Tile
 
         for (factory in factories) {
             repeat(4) {
-                tile = when {
-                    game.drawBag.isNotEmpty() -> game.drawBag.removeLast()
-                    //TODO: if drawBag.isEmpty(){ put discardBag in drawBag and shuffle }
-                    game.discardBag.isNotEmpty() -> game.discardBag.removeLast()
-                    else -> return // exit function
+                if (game.drawBag.isEmpty()) {
+                    if (game.discardBag.isNotEmpty()) {
+                        game.drawBag.addAll(game.discardBag)
+                        game.discardBag.clear()
+                        game.drawBag.shuffle()
+                    } else {
+                        return
+                    }
                 }
+                tile = game.drawBag.removeLast()
                 factory.add(tile)
             }
         }
