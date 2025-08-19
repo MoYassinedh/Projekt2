@@ -1,7 +1,5 @@
 package service
 
-import service.network.ConnectionState
-
 /**
  * This interface provides a mechanism for the service layer classes to communicate
  * (usually to the GUI classes) that certain changes have been made to the entity
@@ -81,5 +79,5 @@ interface Refreshable {
      *
      * @param newState the information to show
      */
-    fun refreshConnectionState(newState: ConnectionState) {}
+    fun refreshConnectionState(state: ConnectionState) {}
 }
