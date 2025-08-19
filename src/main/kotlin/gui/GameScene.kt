@@ -1,8 +1,10 @@
 package gui
 
 
+import entity.Player
 import entity.Tile
 import getCurrentGame
+import getCurrentPlayer
 import gui.components.Board
 import gui.components.Factory
 import service.Refreshable
@@ -24,11 +26,13 @@ import tools.aqua.bgw.visual.ImageVisual
  */
 class GameScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
     private val tokenMap: BidirectionalMap<Tile, TokenView> = BidirectionalMap()
+    private val boardMap: BidirectionalMap<Player, Board> = BidirectionalMap()
 
     private val bigBoard = Board(posX = 80, posY = 500, size = 1.2, rootService)
     private val smallBoard3 = Board(posX = 1450, posY = 40, size = 0.6, rootService)
     private val smallBoard2 = Board(posX = 1450, posY = 390, size = 0.6, rootService)
     private val smallBoard1 = Board(posX = 1450, posY = 740, size = 0.6, rootService)
+    private var boards: MutableList<Board> = mutableListOf()
 
     private var factories = Factory(posX = 350, posY = 250, numberPlayers = 3)
 
@@ -85,6 +89,16 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     }
     private val transparent = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
 
+    private fun updatePlayerBoards(){
+        val game = getCurrentGame(rootService)
+        var index = game.currentPlayerIndex
+        val numPlayers = game.players.size
+        for(j in 0..boards.size-1) {
+            boardMap.add(game.players[index%numPlayers], boards[j])
+            index++
+        }
+
+    }
     /**
      * fills table with transparent Token, so the table is shown.
      */
@@ -146,6 +160,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      */
     override fun refreshAfterGameStart() {
         val game = getCurrentGame(rootService)
+        when(game.players.size) {
+            2 -> boards = mutableListOf(bigBoard, smallBoard1)
+            3 -> boards = mutableListOf(bigBoard, smallBoard1, smallBoard2)
+            4 -> boards = mutableListOf(bigBoard, smallBoard1, smallBoard2, smallBoard3)
+        }
+        updatePlayerBoards()
         tokenMap.clear()
         initializeDrawBagView()
     }
@@ -170,7 +190,13 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * @param selectedLine The index of the pattern line that was selected.
      */
     override fun refreshAfterSelectPatternLine(selectedLine : Int){
-        //ToDo
+        val currentPlayer = getCurrentPlayer(rootService)
+
+        val list = mutableListOf<TokenView>()
+        for(i in 0..currentPlayer.drawnTiles.size-1){
+            list.add(tokenMap[currentPlayer.drawnTiles[i]])
+        }
+        boardMap[getCurrentPlayer(rootService)].addToPatternLine(selectedLine, list)
     }
 
 
