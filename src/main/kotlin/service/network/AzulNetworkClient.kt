@@ -65,6 +65,7 @@ class AzulNetworkClient(
         }
     }
 
+
     /**
      * Handle a [GameActionResponse] sent by the server. Does nothing when its
      * status is [GameActionResponseStatus.SUCCESS].
