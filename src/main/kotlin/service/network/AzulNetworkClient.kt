@@ -4,6 +4,7 @@ import tools.aqua.bgw.core.BoardGameApplication
 import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
 import tools.aqua.bgw.net.common.response.*
+import edu.udo.cs.sopra.ntf.ConnectionState
 
 
 class AzulNetworkClient(
@@ -55,7 +56,7 @@ class AzulNetworkClient(
                 JoinGameResponseStatus.SUCCESS -> {
                     otherPlayerName = response.opponents[0]
                     sessionID = response.sessionID
-                    networkService.updateConnectionState(ConnectionState.WAITING_FOR_HOST)
+                    networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
                 }
                 else -> disconnectAndError(response.status)
             }
@@ -64,9 +65,7 @@ class AzulNetworkClient(
 
     /**
      * Handle a [GameActionResponse] sent by the server. Does nothing when its
-     * status is [GameActionResponseStatus.SUCCESS]. As recovery from network problems is not
-     * implemented in NetWar, the method disconnects from the server and throws an
-     * [IllegalStateException] otherwise.
+     * status is [GameActionResponseStatus.SUCCESS].
      */
     override fun onGameActionResponse(response: GameActionResponse) {
         BoardGameApplication.runOnGUIThread {
