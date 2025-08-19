@@ -8,6 +8,9 @@ import entity.TileType
 import getCurrentGame
 import service.RootService
 
+/**
+ * This class implements a hard bot that uses a greedy algorithm to make moves in the game.
+ */
 class HardBot(private val rootService: RootService) {
     /**
      * driver function to execute greedy moves.
@@ -48,6 +51,9 @@ class HardBot(private val rootService: RootService) {
     }
 
 // will be removed later
+    /**
+     * Simulates a move on the given game state.
+     */
     fun simulateMove(state: AzulGame, move: Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>){
         val tile = Tile(move.first.first)
 //        val count = move.first.second
@@ -112,12 +118,12 @@ class HardBot(private val rootService: RootService) {
     /**
      * Calculate reward of the given game state
      *
+     * @param state of AzulGame
      * @return Double - state reward
      */
     fun calculateImmediateReward(state: AzulGame): Double {
-        return 0.0
+        val reward = 0.0
+        return reward
     }
-
-
 }
 

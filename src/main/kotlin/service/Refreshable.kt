@@ -79,7 +79,7 @@ interface Refreshable {
     /**
      * refreshes the network connection status with the given information
      *
-     * @param state the information to show
+     * @param newState the information to show
      */
     fun refreshConnectionState(newState: ConnectionState) {}
 }

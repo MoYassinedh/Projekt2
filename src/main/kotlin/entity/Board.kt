@@ -15,6 +15,9 @@ class Board {
         arrayOfNulls<Tile?>(5)
     }
 
+    /**
+     * Creates a deep copy of the current board.
+     */
     fun deepCopy(): Board {
         val copy = Board()
         for (i in this.patternLines.indices) {

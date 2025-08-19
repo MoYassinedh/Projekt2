@@ -61,6 +61,9 @@ class AzulGame (playerList: List<Player>){
         return Array(numFactories) { i -> mutableListOf()}
     }
 
+    /**
+     * This method makes a deep copy of the current game state.
+     */
     fun deepCopy(): AzulGame {
         val copy = AzulGame(players.map { it })
 

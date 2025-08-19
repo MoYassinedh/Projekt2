@@ -88,6 +88,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     }
     private val transparent = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
 
+    /**
+     * This method is called to update the player boards.
+     */
     private fun updatePlayerBoards(){
         val game = getCurrentGame(rootService)
         var index = game.currentPlayerIndex
@@ -98,6 +101,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         }
 
     }
+
     /**
      * fills table with transparent Token, so the table is shown.
      */

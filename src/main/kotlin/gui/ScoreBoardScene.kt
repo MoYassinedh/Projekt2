@@ -44,6 +44,9 @@ class ScoreBoardScene (private val rootService : RootService ) : MenuScene(1080,
         visual = ColorVisual(180,180,180)
     )
 
+    /**
+     * This initializes the [ScoreBoardScene].
+     */
     init {
         background = ColorVisual(42, 83, 75)
         addComponents(quitButton, restart, mainMenuButton,scoreTable)
