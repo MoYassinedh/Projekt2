@@ -122,8 +122,106 @@ class HardBot(private val rootService: RootService) {
      * @return Double - state reward
      */
     fun calculateImmediateReward(state: AzulGame): Double {
-        val reward = 0.0
+        val player = state.players[state.currentPlayerIndex]
+        val wall = player.board.wall
+        val patternLines = player.board.patternLines
+        val floorLine = player.board.floorLine
+        var reward = 0.0
+
+        // wall
+
+        // +20 for each tile
+        wall.forEach { line -> line.forEach { tile ->
+            if (tile != null){
+                reward += 20
+            }
+        } }
+
+        // +5 for each neighbor ( "/ 2" because neighbors are counted twice)
+        reward += countNeighbors(wall) / 2
+
+        // +2 for each tile in a middle-place
+        wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
+            if (tile != null && horizontally in 1..3 && vertical in 1..3){
+                reward += 2
+            }
+        }}
+
+
+        // lines
+
+        // -7 for each tile on the floorLine
+        floorLine.forEach { tile -> if (tile != null){ reward -= 7 }}
+
+        // +15 for each finished line and an additional +3 if this tile will be placed in the middle
+        patternLines.forEach { line ->
+            if (line.remainingCapacity() == 0) {
+                if (line.size in 2..4){ //TODO: && tileType is horizontally in the middle
+                    reward += 3
+                }
+                reward += 15
+            }
+        }
+
+        // +5 if one of the longer lines got at least 2 tiles
+        patternLines.forEach { line ->
+            if (line.size == 3 && line.remainingCapacity() == 1) {
+                reward += 5
+            }
+            if (line.size in 4..5 && line.remainingCapacity() in 1..2){
+                reward += 5
+            }
+        }
+
+        // +10 if the tileType of a placed tile will have a neighbor on the wall
+        patternLines.forEach { line ->
+            if (line.isNotEmpty() && tileTypeHasANeighborInTheWall(line.peek().tileType, wall)){
+                reward += 10
+            }
+        }
+
+
+        //TODO: increase reward for each fulfilled condition with bonus points:
+        // for each complete horizontal line;
+        // for each complete vertical line;
+        // for each color of which you have placed all 5 tiles on your wall
+
+
         return reward
     }
+
+    /**
+     * counts the number of tiles on the [wall], which have a neighbor
+     *
+     * @param wall is the [wall] you want to have checked
+     * @return Double - number of tiles with a neighbor
+     */
+    private fun countNeighbors(wall: Array<Array<Tile?>>): Double {
+        var count = 0.0
+        try {
+            wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
+                if (tile != null && (wall[horizontally+1][vertical] != null || wall[horizontally-1][vertical] != null
+                            || wall[horizontally][vertical+1] != null || wall[horizontally][vertical-1] != null)){
+                    count += 5
+                }
+            }}
+        } catch (_: IndexOutOfBoundsException){}
+        return count
+    }
+
+    /**
+     * checks, if the tileType (of your placed tile in the patternLine) will have a neighbor on the wall
+     *
+     * @param tileType the [TileType] of the tile
+     * @param wall the [wall] you want to check with
+     * @return Boolean:
+     *         true, if the tileType will have a neighbor
+     *         false, if not
+     */
+    private fun tileTypeHasANeighborInTheWall(tileType: TileType, wall: Array<Array<Tile?>>): Boolean {
+        //TODO
+        return false
+    }
+
 }
 
