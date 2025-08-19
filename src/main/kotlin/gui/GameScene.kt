@@ -18,7 +18,6 @@ import tools.aqua.bgw.util.BidirectionalMap
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import entity.TileType
-import getCurrentPlayer
 import tools.aqua.bgw.visual.ImageVisual
 
 /**
@@ -37,12 +36,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     private var factories = Factory(posX = 350, posY = 250, numberPlayers = 3)
 
     private val table = GridPane<TokenView>(posX = 800, posY = 200, columns = 7, rows = 4, spacing = 10,
-                                            visual = ColorVisual(45, 90, 80))
+        visual = ColorVisual(45, 90, 80))
 
     private val drawBagView = mutableListOf<TokenView>()
 
     //Buttons
-    private val pause = Button(
+    val pause = Button(
         posX = 20,
         posY = 20,
         width = 70,
@@ -152,7 +151,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 }
             }
         }
-        throw IllegalStateException()
+        throw IllegalStateException("No available token found in the table.")
     }
 
     /**
@@ -209,7 +208,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
 
         for (column in 0..1){
             for(row in 0..1){
-                val tileView = checkNotNull(selectedFactory)[column, row]
+                val tileView = selectedFactory[column, row]
                 val tile = tokenMap.backward(checkNotNull(tileView))
                 tileView.removeFromParent() // all tiles will be removed from factory
                 selectedFactory[column, row] = transparent // indicates empty place
@@ -240,7 +239,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
 
                 if (tile.tileType == TileType.STARTINGPLAYER){ // starting player tile moves to floor line
                     tileView.removeFromParent()
-                    bigBoard.addToFloorLine(mutableListOf(tileView))
+                    boardMap[getCurrentPlayer(rootService)].addToFloorLine(mutableListOf(tileView))
                 }
             }
         }
@@ -252,7 +251,19 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * and all player's scores have been updated
      */
     override fun refreshAfterEndOfRound(){
-        factories.refill(drawBagView)
+        //Refills the factory with new tiles
+        factories.list.forEach { factory ->
+            for (column in 0..factory.columns - 1) {
+                for (row in 0..factory.rows - 1) {
+                    if (drawBagView.isEmpty()) {
+                        initializeDrawBagView()
+                    }
+                    factory[row, column] = drawBagView.removeLast()
+
+                }
+            }
+        }
+
     }
 
     /**

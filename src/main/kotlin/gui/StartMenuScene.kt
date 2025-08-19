@@ -10,7 +10,7 @@ import tools.aqua.bgw.visual.ColorVisual
 /**
  * [MenuScene] that is used for starting a new game. It is displayed directly at program start or reached
  * when the "Exit" Button in [OnlineMenuScene] and [LocalMenuScene] ,or the "save and exit" in [PauseMenuScene], or
- * the "main Menu" in [ScoreboardScene] is are clicked.There is a [playLocalButton] to start a local game,
+ * the "main Menu" in [ScoreBoardScene] are clicked.There is a [playLocalButton] to start a local game,
  * a [playOnlineButton] to start an online game and also a [quitButton] to end the program.
  *
  * @param rootService [RootService] instance to access the service methods and entity layer
