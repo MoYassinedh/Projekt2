@@ -165,6 +165,9 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         font = Font(size = 30), visual = ColorVisual(227, 176, 66)).apply {
     }
 
+    /**
+     * This initializes the [HostMenuScene]
+     */
     init {
         background = ColorVisual(42, 83, 75)
         addComponents(player1Name, player2Name, player3Name,player4Name, startButton, quitButton,

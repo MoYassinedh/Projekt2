@@ -80,6 +80,9 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
         }
     }
 
+    /**
+     * Initialization of the [AzulApplication].
+     */
     init {
         rootService.addRefreshables(
             this,
@@ -95,10 +98,16 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
         this.showGameScene(gameScene)
     }
 
+    /**
+     * This refresh is called after the game starts.
+     */
     override fun refreshAfterGameStart() {
         this.hideMenuScene()
     }
 
+    /**
+     * This refresh is called after the game ends.
+     */
     override fun refreshAfterEndOfGame() {
         this.showMenuScene(scoreboardScene)
     }

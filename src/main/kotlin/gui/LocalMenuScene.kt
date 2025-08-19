@@ -304,6 +304,9 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
 
     }
 
+    /**
+     * This initializes the [LocalMenuScene].
+     */
     init {
         background = ColorVisual(42, 83, 75)
         addComponents(player1Name, player2Name, player3Name,player4Name, startButton, quitButton,

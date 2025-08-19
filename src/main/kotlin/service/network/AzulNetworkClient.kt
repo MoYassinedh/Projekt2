@@ -5,7 +5,9 @@ import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
 import tools.aqua.bgw.net.common.response.*
 
-
+/**
+ * This class implements a network client for the Azul game.
+ */
 class AzulNetworkClient(
     playerName: String,
     host: String,
@@ -81,7 +83,9 @@ class AzulNetworkClient(
         }
     }
 
-
+    /**
+     * This method is called to disconnect from the server and report an error.
+     */
     private fun disconnectAndError(message: Any) {
         networkService.disconnect()
         error(message)

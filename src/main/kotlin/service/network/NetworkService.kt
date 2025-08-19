@@ -11,14 +11,6 @@ import service.RootService
  */
 class NetworkService(private val rootService: RootService) : AbstractRefreshingService() {
 
-    companion object {
-        /** URL of the BGW net server hosted for SoPra participants */
-        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
-
-        /** Name of the game as registered with the server */
-        const val GAME_ID = "Azul"
-    }
-
     /** Network client. Nullable for offline games. */
     var client: AzulNetworkClient? = null
         private set
@@ -131,5 +123,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         onAllRefreshables {
             refreshConnectionState(newState)
         }
+    }
+
+    /**
+     * This companion object contains the constants: [SERVER_ADDRESS] and [GAME_ID].
+     */
+    companion object {
+        /** URL of the BGW net server hosted for SoPra participants */
+        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+
+        /** Name of the game as registered with the server */
+        const val GAME_ID = "Azul"
     }
 }

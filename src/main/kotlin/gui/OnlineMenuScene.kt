@@ -53,6 +53,10 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
         visual = ColorVisual(226, 126, 79)
 
     }
+
+    /**
+     * This initializes the [OnlineMenuScene].
+     */
     init {
         background = ColorVisual(42, 83, 75)
         addComponents( playerLabel, startNewGameButton, joinGameButton, quitButton)

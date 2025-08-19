@@ -16,6 +16,9 @@ data class Player(val name: String) {
     var board = Board()
     var playerType: PlayerType = PlayerType.LOCAL //TODO
 
+    /**
+     * Creates a deep copy of the current player.
+     */
     fun deepCopy(): Player {
         val copy = Player(this.name)
         copy.score = this.score

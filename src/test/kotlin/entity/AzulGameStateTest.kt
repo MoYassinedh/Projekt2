@@ -17,7 +17,7 @@ class AzulGameStateTest {
      */
     @BeforeTest
     fun setup() {
-        val players = listOf("Alice", "Bob", "Chris").map { it -> Player(it) }
+        val players = listOf("Alice", "Bob", "Chris").map { player -> Player(player) }
         game = AzulGame(players)
     }
 

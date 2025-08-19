@@ -81,10 +81,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         state.gameState = GameState.STARTGAME
 
-        onAllRefreshables { refreshAfterGameStart() }
-
         fillFactory()
         saveGameState()
+
+        onAllRefreshables { refreshAfterGameStart() }
     }
 
     /**
