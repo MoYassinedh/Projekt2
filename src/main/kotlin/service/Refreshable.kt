@@ -1,5 +1,6 @@
 package service
 
+import edu.udo.cs.sopra.ntf.ConnectionState
 /**
  * This interface provides a mechanism for the service layer classes to communicate
  * (usually to the GUI classes) that certain changes have been made to the entity
@@ -77,7 +78,7 @@ interface Refreshable {
     /**
      * refreshes the network connection status with the given information
      *
-     * @param newState the information to show
+     * @param state the information to show
      */
     fun refreshConnectionState(state: ConnectionState) {}
 }
