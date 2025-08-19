@@ -4,10 +4,9 @@ import entity.Player
 import getCurrentGame
 import service.AbstractRefreshingService
 import service.RootService
-import edu.udo.cs.sopra.ntf.InitMessage
-import edu.udo.cs.sopra.ntf.ConnectionState
-import entity.Tile
+import edu.udo.cs.sopra.ntf.*
 import edu.udo.cs.sopra.ntf.Tile as NetTile
+import entity.Tile
 import entity.TileType
 
 /**
@@ -147,21 +146,57 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val myTurn = message.playerNames.firstOrNull()
 
         if (myTurn == localName) {
-            ConnectionState.PLAYING_MY_TURN
+            updateConnectionState(ConnectionState.PLAYING_MY_TURN)
         } else {
-            ConnectionState.WAITING_FOR_OPPONENT
+            updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
         }
-
     }
 
 
-    fun selectTiles(drawnTile: Tile, drawPile: MutableList<Tile>) {
+    /**
+     * sends a [SelectTileMessage] to manage the tiles in the factories and on the table
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun selectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>) {
         val game = getCurrentGame(rootService)
         checkNotNull(game) { "game should not be null." }
+        check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
 
         rootService.playerActionService.draw(drawnTile, drawPile)
+
+        val location = when {
+            drawPile === game.table -> -1
+            else -> game.factories.indexOf(drawPile)
+        }
+
+        val message = SelectTileMessage(location, drawnTile.tileType.toNetTile() )
+
+        updateConnectionState(ConnectionState.SELECTED_TILES)
+        client?.sendGameActionMessage(message)
     }
 
+    /**
+     * sends a [PlaceTilesMessage] and goes to the state [ConnectionState.END_ROUND] if every factory and the
+     * table is empty, otherwise the currentPlayers Turn is over and changes the state back to
+     * [ConnectionState.WAITING_FOR_OPPONENT].
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun placeTilesMessage(row: Int) {
+        check(connectionState == ConnectionState.SELECTED_TILES) { "No Tiles Drawn yet." }
+    }
+
+    /**
+     * sends a [RefillBagMessage] if every factory and the table is empty. The next state depends on whether
+     * the next player is the host or not. If the next player is the host, the state changes to
+     * [ConnectionState.PLAYING_MY_TURN] else the state changes to  [ConnectionState.WAITING_FOR_OPPONENT]
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun refillBagMessage(bag: List<Tile>) {
+        check(connectionState == ConnectionState.END_ROUND) { "not my turn" }
+    }
 
     private fun TileType.toNetTile(): NetTile = when (this) {
         TileType.BLACK -> NetTile.BLACK
