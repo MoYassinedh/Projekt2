@@ -2,7 +2,6 @@ package gui
 
 import entity.Player
 import entity.PlayerType
-import getCurrentGame
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -440,7 +439,8 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         // players turns
         if (!randomButton.isSelected) {
             for (turn in turns) {
-                check(turns.count{it.selectedItem == turn.selectedItem} == 1) { "two or more players have the same turn" }
+                check(turns.count{it.selectedItem == turn.selectedItem} == 1)
+                { "two or more players have the same turn" }
             }
             val playersTurns = players.zip(turns).sortedBy { it.second.selectedItem }
             return playersTurns.map { it.first }
