@@ -69,6 +69,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         game.gameState = GameState.TILEPLACED
         saveGameState()
         onAllRefreshables { refreshAfterSelectPatternLine(selectedLine) }
+        rootService.gameService.endOfTurn()
     }
 
     /**
@@ -147,6 +148,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         game.gameState = GameState.TILEPLACED
         saveGameState()
         onAllRefreshables { refreshAfterPushAllToFloorLine() }
+        rootService.gameService.endOfTurn()
     }
 
     /**

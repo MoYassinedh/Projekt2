@@ -3,9 +3,11 @@ package service
 import entity.AzulHistory
 import entity.GameState
 import entity.Player
+import entity.PlayerType
 import entity.TileType
 import entity.Tile
 import getCurrentGame
+import getCurrentPlayer
 import getEndScore
 import getRoundScore
 import java.util.Collections
@@ -85,6 +87,10 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         saveGameState()
 
         onAllRefreshables { refreshAfterGameStart() }
+        val currentPlayer = getCurrentPlayer(rootService)
+        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT){
+            rootService.botService.botMove()
+        }
     }
 
     /**
@@ -101,17 +107,22 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      */
     fun endOfTurn() {
         val game = getCurrentGame(rootService)
-
         check(game.gameState == GameState.TILEPLACED)
 
         if (game.factories.all { it.isNotEmpty() } || game.table.isNotEmpty()) {
             game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
 
             game.gameState = GameState.STARTNEWTURN
-            onAllRefreshables { refreshAfterEndOfTurn() }
+
         } else {
             handleEndOfRound()
         }
+        onAllRefreshables { refreshAfterEndOfTurn() }
+        val currentPlayer = getCurrentPlayer(rootService)
+        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT){
+            rootService.botService.botMove()
+        }
+
     }
 
     /**
@@ -203,6 +214,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 factory.add(tile)
             }
         }
+        game.gameState = GameState.STARTNEWTURN
     }
 
     /**

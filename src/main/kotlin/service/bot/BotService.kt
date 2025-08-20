@@ -36,7 +36,7 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
             val drawTile = Tile(move.tileType)
             val drawPile = move.drawPile
             val patternLine = move.patternLineIndex
-
+            println(move)
             rootService.playerActionService.draw(drawTile, drawPile)
             Thread.sleep(currentGame.botSpeed)
             when (patternLine) {
