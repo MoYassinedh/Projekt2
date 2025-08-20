@@ -99,7 +99,7 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
                         rootService.playerActionService.draw(token,listOfFactories[i])
                     }
                 }
-                list[i][row, column] = tokenView
+                list[i][column, row] = tokenView
                 var index = 0
                 while(index in 0..tokenMapList.size-1) {
                     if(tokenMapList[index].add(token, tokenView)){
