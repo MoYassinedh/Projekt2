@@ -1,6 +1,8 @@
 package gui.components
 
+import entity.Board
 import entity.Tile
+import entity.TileType
 import getCurrentGame
 import service.RootService
 import tools.aqua.bgw.components.ComponentView
@@ -15,34 +17,24 @@ import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 import tools.aqua.bgw.visual.Visual
 
-private const val BOARD = "Board.png"
-
 /**
  * This class represents the game board in Azul.
  */
 class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootService): Pane<ComponentView>(
-    posX = posX,
-    posY = posY,
-    width = 750*size,
-    height = 500*size,
-    visual = ImageVisual(BOARD)) {
+    posX = posX, posY = posY, width = 750*size, height = 500*size, visual = ImageVisual("Board.png")) {
+
     private val tokenMap: BidirectionalMap<Tile, TokenView> = BidirectionalMap()
 
-    val patternLine1 = LinearLayout<TokenView>(posX = (24+260)*size,    posY = (16)*size,
-                                                width = 65*size,    height = 65*size)
-    val patternLine2 = LinearLayout<TokenView>(posX = (24+195)*size,    posY = (20+65)*size,
-                                                width = 130*size,   height = 65*size)
-    val patternLine3 = LinearLayout<TokenView>(posX = (24+130)*size,    posY = (20+130+4)*size,
-                                                width = 195*size,   height = 65*size)
-    val patternLine4 = LinearLayout<TokenView>(posX = (24+65)*size,     posY = (20+195+6)*size,
-                                                width = 260*size,   height = 65*size)
-    val patternLine5 = LinearLayout<TokenView>(posX = (24+0)*size,      posY = (20+260+8)*size,
-                                                width = 325*size,   height = 65*size)
+    val patternLine1 = LinearLayout<TokenView>(posX=(24+260)*size, posY=(16)*size, width=65*size, height=65*size)
+    val patternLine2 = LinearLayout<TokenView>(posX=(24+195)*size, posY=(20+65)*size, width=130*size, height=65*size)
+    val patternLine3 = LinearLayout<TokenView>(posX=(24+130)*size, posY=(20+130+4)*size,width=195*size, height=65*size)
+    val patternLine4 = LinearLayout<TokenView>(posX=(24+65)*size, posY=(20+195+6)*size, width=260*size, height=65*size)
+    val patternLine5 = LinearLayout<TokenView>(posX=(24+0)*size, posY=(20+260+8)*size, width=325*size, height=65*size)
 
-    val patternLines = listOf(patternLine1, patternLine2, patternLine3, patternLine4, patternLine5)
+    val patternLinesView = listOf(patternLine1, patternLine2, patternLine3, patternLine4, patternLine5)
 
-    val floorLine = LinearLayout<TokenView>(posX = (25+0)*size, posY = (60+340)*size,
-                                            width = 595*size, height = 75*size, spacing = 20)
+    val floorLine = LinearLayout<TokenView>(posX=(25+0)*size, posY=(60+340)*size, width=595*size,
+                                                                                            height=75*size, spacing=20)
 
     val wall = GridPane<TokenView>(posX = 563*size,posY = 185*size,columns = 5,rows = 5,spacing = 5*size)
 
@@ -80,6 +72,44 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
     }
 
     /**
+     * Adds Mouse-Events to all patternLines and floorLine
+     */
+    fun addMouseHandler(){
+        for(i in 0..patternLinesView.size-1) {
+            patternLinesView[i].apply {
+                onMouseClicked = {
+                    getCurrentGame(rootService).let{rootService.playerActionService.selectPatternLine(i)}
+                }
+                onMouseEntered = { patternLinesView[i].visual = ColorVisual(255, 255, 255, 0.5) }
+                onMouseExited = { patternLinesView[i].visual = ColorVisual(255, 255, 0, 0.0) }
+            }
+        }
+        floorLine.apply {
+            onMouseEntered = { floorLine.visual = ColorVisual(255, 255, 255, 0.5) }
+            onMouseExited = { floorLine.visual = ColorVisual(255, 255, 0, 0.0) }
+        }
+    }
+
+    /**
+     * Removes Mouse-Events from all patternLines and floorLine
+     */
+    fun removeMouseHandler(){
+        for(i in 0..patternLinesView.size-1) {
+            patternLinesView[i].apply {
+                onMouseClicked = {
+                    getCurrentGame(rootService).let{rootService.playerActionService.selectPatternLine(i)}
+                }
+                onMouseEntered = {}
+                onMouseExited = {}
+            }
+        }
+        floorLine.apply {
+            onMouseEntered = {}
+            onMouseExited = {}
+        }
+    }
+
+    /**
      * Fills table with Token, so the player can see where which Token will be placed.
      */
     private fun initializeWall() {
@@ -107,22 +137,117 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
     }
 
     /**
+     * updates all views on the board from service layer
+     */
+    fun updateView(board: Board){
+        tokenMap.clear()
+        updatePatternLines(board)
+        updateFloorLine(board)
+        updateWall(board)
+    }
+
+    /**
+     * Updates the tokenMap of all PatternLines
+     */
+    private fun updatePatternLines(board: Board){
+        for(i in 0..board.patternLines.size-1){
+            for(token in board.patternLines[i]){
+                var tokenView: TokenView?
+                when(token.tileType){
+                    TileType.BLUE -> tokenView = addToken(65,65,ImageVisual("FlieseBlau.png"))
+                    TileType.YELLOW -> tokenView = addToken(65,65,ImageVisual("FlieseGelb.png"))
+                    TileType.RED -> tokenView = addToken(65,65,ImageVisual("FlieseRot.png"))
+                    TileType.BLACK -> tokenView = addToken(65,65,ImageVisual("FlieseSchwarz.png"))
+                    TileType.WHITE -> tokenView = addToken(65,65,ImageVisual("FlieseHellblau.png"))
+                    else -> continue
+                }
+                patternLinesView[i].add(tokenView)
+                tokenMap.add(token, tokenView)
+            }
+        }
+    }
+
+    /**
+     * Updates the tokenMap of the FloorLine
+     */
+    private fun updateFloorLine(board: Board){
+        for(i in 0..board.floorLine.size-1)
+        {
+            val it = board.floorLine.iterator()
+            while(it.hasNext()){
+                var tokenView: TokenView?
+                val token = it.next()
+                when(token.tileType){
+                    TileType.BLUE -> tokenView = addToken(75,75,
+                                                                        ImageVisual("FlieseBlau.png"))
+                    TileType.YELLOW -> tokenView = addToken(75,75,
+                                                                        ImageVisual("FlieseGelb.png"))
+                    TileType.RED -> tokenView = addToken(75,75,
+                                                                        ImageVisual("FlieseRot.png"))
+                    TileType.BLACK -> tokenView = addToken(75,75,
+                                                                        ImageVisual("FlieseSchwarz.png"))
+                    TileType.WHITE -> tokenView = addToken(75,75,
+                                                                        ImageVisual("FlieseHellblau.png"))
+                    TileType.STARTINGPLAYER -> tokenView = addToken(75,75,
+                                                                    ImageVisual("FlieseStartspieler.png"))
+                }
+                patternLinesView[i].add(tokenView)
+                tokenMap.add(token, tokenView)
+            }
+        }
+    }
+
+    /**
+     * Returns a TokenView with the given parameters
+     * @param width of the TokenView
+     * @param height of the TokenView
+     * @param visual of the TokenView
+     */
+    private fun addToken(width: Int, height: Int, visual: Visual): TokenView {
+        return TokenView(width = width*size, height = height*size, visual = visual)
+    }
+
+    /**
+     * Updates the tokenMap of the Wall
+     */
+    private fun updateWall(board: Board){
+        for(i in 0..board.wall.size-1){
+            for(j in 0..board.wall[i].size-1){
+                var tokenView: TokenView?
+                val token = board.wall[i][j]
+                if(token != null){
+                    when(token.tileType){
+                        TileType.BLUE -> tokenView = addToken(65,65,ImageVisual("FlieseBlau.png"))
+                        TileType.YELLOW -> tokenView = addToken(65,65,ImageVisual("FlieseGelb.png"))
+                        TileType.RED -> tokenView = addToken(65,65,ImageVisual("FlieseRot.png"))
+                        TileType.BLACK -> tokenView = addToken(65,65,ImageVisual("FlieseSchwarz.png"))
+                        TileType.WHITE -> tokenView = addToken(65,65,ImageVisual("FlieseHellblau.png"))
+                        else -> continue
+                    }
+                    wall[i, j] = tokenView
+                    tokenMap.add(token, tokenView)
+                }
+            }
+        }
+    }
+
+    /**
      * Adds one tile of all full patternLines to the wall.
      */
     fun fillWall(){
-        for(row in 0..patternLines.size-1) {
-            if(patternLines[row].numberOfComponents() == (row+1)) {
-                when(patternLines[row].components[0].visual) {
-                    ImageVisual("FlieseBlau") ->
-                                                    addToWall(row,0, ImageVisual("FlieseBlau"))
-                    ImageVisual("FlieseGelb") ->
-                                                    addToWall(row,1, ImageVisual("FlieseGelb"))
-                    ImageVisual("FlieseRot") ->
-                                                    addToWall(row,2, ImageVisual("FlieseRot"))
-                    ImageVisual("FlieseSchwarz") ->
-                                                    addToWall(row,3, ImageVisual("FlieseSchwarz"))
-                    ImageVisual("FlieseHellblau") ->
-                                                    addToWall(row,4, ImageVisual("FlieseHellblau"))
+        for(row in 0..patternLinesView.size-1) {
+            if(patternLinesView[row].numberOfComponents() == (row+1)) {
+                when(patternLinesView[row].components[0].visual) {
+                    ImageVisual("FlieseBlau.png") ->
+                                                    addToWall(row,0, ImageVisual("FlieseBlau.png"))
+                    ImageVisual("FlieseGelb.png") ->
+                                                    addToWall(row,1, ImageVisual("FlieseGelb.png"))
+                    ImageVisual("FlieseRot.png") ->
+                                                    addToWall(row,2, ImageVisual("FlieseRot.png"))
+                    ImageVisual("FlieseSchwarz.png") ->
+                                                    addToWall(row,3, ImageVisual("FlieseSchwarz.png"))
+                    ImageVisual("FlieseHellblau.png") ->
+                                                    addToWall(row,4, ImageVisual("FlieseHellblau.png"))
                 }
             }
         }
@@ -132,7 +257,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         val pos = wall[row, (row + pos) % 5]
         checkNotNull(pos)
         pos.visual = visual
-        patternLines[row].removeAll{token -> token.visual == visual}
+        patternLinesView[row].removeAll{token -> token.visual == visual}
     }
 
     /**
@@ -161,8 +286,8 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
      * @param index of patternLine, starting at 0
      */
     private fun addNotEmpty(list: MutableList<TokenView>, index: Int){
-        if(list.isNotEmpty() && patternLines[index].numberOfComponents() <= index){
-            patternLines[index].add(TokenView(width = 65*size, height = 65*size, visual = list[0].visual))
+        if(list.isNotEmpty() && patternLinesView[index].numberOfComponents() <= index){
+            patternLinesView[index].add(addToken(65,65,list[0].visual))
             list.removeAt(0)
         }
     }
@@ -174,7 +299,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
     fun addToFloorLine(list :MutableList<TokenView>) : MutableList<TokenView>{
         for(l in list) {
             if (floorLine.numberOfComponents() <= 7) {
-                floorLine.add(TokenView(width = 75 * size, height = 75 * size, visual = list[0].visual))
+                floorLine.add(addToken(75,75, visual = l.visual))
             }
         }
         return list
