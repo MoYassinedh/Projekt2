@@ -110,7 +110,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     private fun initializeTable() {
         for (i in 0..tableView.rows-1) {
             for (j in 0..tableView.columns-1) {
-                tableView[j, i] = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
+                tableView[j, i] = transparent
             }
         }
     }
@@ -131,20 +131,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             }
             drawBagView.add(tileView)
             tokenMap.add(tile to tileView)
-        }
-    }
-
-    /**
-     * determines the index of the selected factory by comparing all factories before and after the draw
-     */
-    private fun selectedFactoryIndex() : Int {
-        val currentGameState = getCurrentGame(rootService)
-        val previousGameState = checkNotNull(rootService.gameHistory).undoStack.peek()
-        val newFactories = currentGameState.factories
-        val oldFactories = previousGameState.factories
-
-        return newFactories.indices.first { index ->
-            newFactories[index] != oldFactories[index]
         }
     }
 
@@ -194,7 +180,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         initializeDrawBagView()
         factories = Factory(posX = 350, posY = 250, numberPlayers = getCurrentGame(rootService).players.size, rootService)
         addComponents(factories)
-        fillFactory()
+        factories.updateFactories()
+        initializeTable()
     }
 
     /**
@@ -231,18 +218,18 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         for(i in 0..table.size-1){
             val token = table[i]
             val tokenView = when(token.tileType){
-                    TileType.BLUE -> TokenView(width = 45, height = 45,
-                                                visual = (ImageVisual("FlieseBlau.png")))
-                    TileType.YELLOW -> TokenView(width = 45, height = 45,
-                                                visual = (ImageVisual("FlieseGelb.png")))
-                    TileType.RED -> TokenView(width = 45, height = 45,
-                                                visual = (ImageVisual("FlieseRot.png")))
-                    TileType.BLACK -> TokenView(width = 45, height = 45,
-                                                visual = (ImageVisual("FlieseSchwarz.png")))
-                    TileType.WHITE ->  TokenView(width = 45, height = 45,
-                                                visual = (ImageVisual("FlieseHellblau.png")))
-                    TileType.STARTINGPLAYER -> TokenView(width = 45, height = 45,
-                                                visual = (ImageVisual("FlieseStartspieler.png")))
+                TileType.BLUE -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseBlau.png")))
+                TileType.YELLOW -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseGelb.png")))
+                TileType.RED -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseRot.png")))
+                TileType.BLACK -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseSchwarz.png")))
+                TileType.WHITE ->  TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseHellblau.png")))
+                TileType.STARTINGPLAYER -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseStartspieler.png")))
             }
             tableView[row, column] = tokenView
             tokenMap.add(token, tokenView)
@@ -278,13 +265,17 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      */
     override fun refreshAfterDrawFromFactory(factoryIndex: Int) {
         val player = getCurrentPlayer(rootService)
-        val selectedFactory = factories.list[selectedFactoryIndex()]
-
+        val selectedFactory = factories.list[factoryIndex]
         for (column in 0..1){
             for(row in 0..1){
                 val tileView = selectedFactory[column, row]
-                val tile = tokenMap.backward(checkNotNull(tileView))
-                tileView.removeFromParent() // all tiles will be removed from factory
+                var tile : Tile? = null
+                factories.tokenMapList.forEach { tokenMap ->
+                    if (tokenMap.containsBackward(checkNotNull(tileView))) {
+                        tile = tokenMap.backward(tileView)
+                    }
+                }
+                checkNotNull(tileView).removeFromParent() // all tiles will be removed from factory
                 selectedFactory[column, row] = transparent // indicates empty place
 
                 if(tile != player.drawnTiles[0]){ // tiles that were not drawn from factory move to table
@@ -293,6 +284,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 }
             }
         }
+        bigBoard.addMouseHandler()
     }
 
     /**
@@ -303,19 +295,25 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         for(column in 0..6){
             for (row in 0..3){
                 val tileView = checkNotNull(tableView[column, row])
-                val tile = tokenMap.backward(tileView)
+                var tile : Tile? = null
+                factories.tokenMapList.forEach { tokenMap ->
+                    if (tokenMap.containsBackward(checkNotNull(tileView))) {
+                        tile = tokenMap.backward(tileView)
+                    }
+                }
 
                 if (tile == player.drawnTiles[0]){ // tiles that were drawn from table
                     tileView.removeFromParent()
                     tableView[column, row]= transparent// transparent token indicates empty place
                 }
 
-                if (tile.tileType == TileType.STARTINGPLAYER){ // starting player tile moves to floor line
+                if (checkNotNull(tile).tileType == TileType.STARTINGPLAYER){ // starting player tile moves to floor line
                     tileView.removeFromParent()
                     boardMap[getCurrentPlayer(rootService)].addToFloorLine(mutableListOf(tileView))
                 }
             }
         }
+        bigBoard.addMouseHandler()
     }
 
     /**
