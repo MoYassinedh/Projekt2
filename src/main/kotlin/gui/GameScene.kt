@@ -276,7 +276,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     /**
      * This Refresh is called after drawing tiles from the factory.
      */
-    override fun refreshAfterDrawFromFactory(){
+    override fun refreshAfterDrawFromFactory(factoryIndex: Int) {
         val player = getCurrentPlayer(rootService)
         val selectedFactory = factories.list[selectedFactoryIndex()]
 

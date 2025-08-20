@@ -40,8 +40,10 @@ interface Refreshable {
 
     /**
      * This Refresh is called when a player draws a tile from the factory.
+     *
+     * @param factoryIndex the index of the factory from which the tile was drawn
      */
-    fun refreshAfterDrawFromFactory () {}
+    fun refreshAfterDrawFromFactory(factoryIndex: Int) {}
 
     /**
      * This Refresh is called when a player draws a tile from the table.
