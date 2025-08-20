@@ -41,7 +41,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
 
     private val drawBagView = mutableListOf<TokenView>()
 
-    private val drawnTilesView = LinearLayout<TokenView>(posX=375, posY=400, width=600, height=65, spacing = 10,
+    private val drawnTilesView = LinearLayout<TokenView>(posX=375, posY=425, width=600, height=65, spacing = 10,
         visual = ColorVisual(45, 90, 80))
 
 
@@ -80,10 +80,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         background = ColorVisual(42, 83, 75)
         addComponents(
             tableView,
-            bigBoard,
-            smallBoard1,
-            smallBoard2,
-            smallBoard3,
             drawnTilesView,
             pause,
             undo,
@@ -91,6 +87,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         )
         initializeTable()
     }
+
     private val transparent = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
 
     /**
@@ -119,6 +116,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 tableView[j, i] = transparent
             }
         }
+        tableView[0, 0] = TokenView(width = 45, height = 45, visual = ImageVisual("FlieseStartspieler.png"))
     }
 
     /**
@@ -177,14 +175,17 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     override fun refreshAfterGameStart() {
         val game = getCurrentGame(rootService)
         when(game.players.size) {
-            2 -> boards = mutableListOf(bigBoard, smallBoard1)
-            3 -> boards = mutableListOf(bigBoard, smallBoard1, smallBoard2)
-            4 -> boards = mutableListOf(bigBoard, smallBoard1, smallBoard2, smallBoard3)
+            2 -> {boards = mutableListOf(bigBoard, smallBoard1)
+                    addComponents(bigBoard, smallBoard1)}
+            3 -> {boards = mutableListOf(bigBoard, smallBoard1, smallBoard2)
+                    addComponents(bigBoard, smallBoard1, smallBoard2)}
+            4 -> {boards = mutableListOf(bigBoard, smallBoard1, smallBoard2, smallBoard3)
+                    addComponents(bigBoard, smallBoard1, smallBoard2, smallBoard3)}
         }
         updatePlayerBoards()
         tokenMap.clear()
         initializeDrawBagView()
-        factories = Factory(posX = 350, posY = 250, numberPlayers = getCurrentGame(rootService).players.size, rootService)
+        factories = Factory(posX=350, posY=250, numberPlayers=getCurrentGame(rootService).players.size, rootService)
         addComponents(factories)
         factories.updateFactories()
         initializeTable()
@@ -308,7 +309,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 val tileView = checkNotNull(tableView[column, row])
                 var tile : Tile? = null
                 factories.tokenMapList.forEach { tokenMap ->
-                    if (tokenMap.containsBackward(checkNotNull(tileView))) {
+                    if (tokenMap.containsBackward(tileView)) {
                         tile = tokenMap.backward(tileView)
                     }
                 }
