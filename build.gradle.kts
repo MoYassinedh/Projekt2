@@ -35,6 +35,7 @@ dependencies {
     implementation(group = "tools.aqua", name = "bgw-gui", version = bgwVersion)
     implementation(group = "tools.aqua", name = "bgw-net-common", version = bgwVersion)
     implementation(group = "tools.aqua", name = "bgw-net-client", version = bgwVersion)
+    implementation("com.google.code.gson:gson:2.11.0")
     implementation(group = "edu.udo.cs.sopra", name = "ntf", version = "25C.1.1")
 }
 

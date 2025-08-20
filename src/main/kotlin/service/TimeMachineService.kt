@@ -1,45 +1,144 @@
 package service
 
+import ArrayBlockingQueueTypeAdapter
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonSyntaxException
+import com.google.gson.reflect.TypeToken
+import entity.AzulHistory
+import entity.Tile
+import java.io.File
+import java.io.FileReader
+import java.nio.file.Files.readAttributes
+import java.nio.file.attribute.BasicFileAttributes
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ArrayBlockingQueue
+
 /**
  * This class provides the logic for saving and loading game states.
  * And perform undo/redo operations.
  * Provides functions to safe to and load a game from a json file
  * It's bigger on the inside
+ *
  */
-class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService() {
+class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService(){
 
     /**
      * Saves the current game state.
      */
-    fun saveGame() {
-        //ToDo
-    }
-
-    /**
-     * Loads a previously saved game state.
-     */
-    fun loadGame() {
-        //ToDo
-    }
-
-    /**
-     * Converts the current game state to a JSON format.
-     */
-    fun gameToJSON() {
+    fun saveGame(){
         //ToDo
     }
 
     /**
      * Loads the previous game state from a JSON file.
      */
-    fun undo() {
+    fun undo(){
         //ToDo
     }
 
     /**
      * Reverts the last undo operation, restoring the game state to its previous state.
      */
-    fun redo() {
+    fun redo(){
         //ToDo
+    }
+
+    /**
+     * Returns a list of the file names of all previously saved Azul games
+     * sorted by creation date (newer files first)
+     */
+    fun getSavedGamesNames(): List<String> {
+        val dir = getSavedGamesDirectory()
+
+        val sortedFiles = dir.listFiles()?.sortedByDescending {
+            readAttributes(it.toPath(), BasicFileAttributes::class.java).creationTime().toMillis()
+        }?.map{
+            it.name.removeSuffix(".json")
+        } ?: emptyList()
+
+        return sortedFiles
+    }
+
+    /**
+     * Loads a previously saved game state.
+     * @param [String] name of the game json file to load
+     * @throws IllegalArgumentException if a file of the given name does not exist
+     * @throws JsonSyntaxException if the given file does not represent a [AzulHistory] Object
+     */
+    fun loadGame(gameFileName: String){
+        val gameFile = File(
+            getSavedGamesDirectory(),
+            "$gameFileName.json"
+        )
+
+        require(gameFile.exists()){ "Game file does not exist" }
+
+        val gson = getCustomGson()
+
+        val gameHistory = try{
+             FileReader(gameFile).use { reader ->
+                gson.fromJson(reader, AzulHistory::class.java)
+             }
+        } catch (ex: JsonSyntaxException) {
+            throw ex
+        }
+
+        rootService.gameHistory = gameHistory
+        onAllRefreshables { refreshAfterLoadGame() }
+    }
+
+    /**
+     * Converts the current game history to a JSON string and safes it as a file
+     * in /saved-azul-games (relative to working dir)
+     * @param [String] (optional) file name for the game to be saved
+     */
+    fun gameToJSON(fileName: String = "Azul Game"){
+        val gameHistory = rootService.gameHistory
+        val gson = getCustomGson()
+
+        val jsonString = gson.toJson(gameHistory)
+        val date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))
+
+        File(
+            getSavedGamesDirectory(),
+            "$fileName - $date.json"
+        ).writeText(
+            jsonString
+        )
+
+        println("Game saved to JSON: $fileName - $date.json")
+        onAllRefreshables { refreshAfterGameToJSON() }
+    }
+
+    /**
+     * Checks if the saved-azul-games directory exists within the current working directory.
+     * If not it will create it
+     * @return [File] directory for storing / retrieving saved azul games
+     */
+    private fun getSavedGamesDirectory(): File{
+        val dir = File("saved-azul-games")
+
+        if(!dir.exists() || !dir.isDirectory){
+            dir.mkdirs()
+            println("Directory ${dir.path} created")
+        }
+
+        return dir
+    }
+
+    /**
+     * @return [Gson] a Gson Instance with a custom TypeAdapter for [ArrayBlockingQueue]
+     */
+    private fun getCustomGson(): Gson{
+        val queueType = object : TypeToken<ArrayBlockingQueue<Tile>>() {}.type
+
+        return GsonBuilder()
+            .registerTypeAdapter(
+                queueType,
+                ArrayBlockingQueueTypeAdapter<Tile>(Tile::class.java)
+            )
+            .create()
     }
 }
