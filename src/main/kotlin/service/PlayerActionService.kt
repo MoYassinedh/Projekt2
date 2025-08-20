@@ -1,6 +1,5 @@
 package service
 
-import entity.AzulHistory
 import entity.GameState
 import entity.Tile
 import getCurrentGame
@@ -67,7 +66,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
-        saveGameState()
+        rootService.timeMachineService.saveGame()
         onAllRefreshables { refreshAfterSelectPatternLine(selectedLine) }
     }
 
@@ -121,7 +120,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             onAllRefreshables { refreshAfterDrawFromTable() }
         }
         game.gameState = GameState.TILEDRAWN
-        saveGameState()
+        rootService.timeMachineService.saveGame()
     }
 
     /**
@@ -145,7 +144,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         player.drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
-        saveGameState()
+        rootService.timeMachineService.saveGame()
         onAllRefreshables { refreshAfterPushAllToFloorLine() }
     }
 
@@ -161,15 +160,5 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             // if all positions in floor line are occupied
             game.discardBag.add(tile)
         }
-    }
-
-    /**
-     * Saves the current state into the undo stack after performing an action that changes the game state.
-     */
-    fun saveGameState() {
-        val history: AzulHistory = checkNotNull(rootService.gameHistory)
-        history.undoStack.push(getCurrentGame(rootService).deepCopy())
-        // If game state changes, redo is no more able
-        history.redoStack.clear()
     }
 }

@@ -12,10 +12,13 @@ import getCurrentGame
 class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService() {
 
     /**
-     * Saves the current game state.
+     * Saves the current state into the undo stack after performing an action that changes the game state.
      */
     fun saveGame() {
-        //ToDo
+        val history: AzulHistory = checkNotNull(rootService.gameHistory)
+        history.undoStack.push(getCurrentGame(rootService).deepCopy())
+        // If game state changes, redo is no more able
+        history.redoStack.clear()
     }
 
     /**
