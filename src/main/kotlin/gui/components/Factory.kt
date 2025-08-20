@@ -17,7 +17,7 @@ import tools.aqua.bgw.visual.Visual
 class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootService): GridPane<GridPane<TokenView>>(
     posX = posX, posY = posY, columns = 3, rows = 3, spacing = 20){
 
-    private val tokenMap: BidirectionalMap<Tile, TokenView> = BidirectionalMap()
+    val tokenMapList: MutableList<BidirectionalMap<Tile, TokenView>> = mutableListOf()
 
     val list = mutableListOf<GridPane<TokenView>>()
 
@@ -33,6 +33,9 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
             l[0, 1] = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
             l[1, 0] = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
             l[1, 1] = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
+        }
+        repeat(20){
+            tokenMapList.add(BidirectionalMap<Tile, TokenView>())
         }
     }
 
@@ -71,7 +74,10 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
     }
 
     fun updateFactories(){
-        tokenMap.clear()
+        tokenMapList.clear()
+        repeat(20){
+            tokenMapList.add(BidirectionalMap<Tile, TokenView>())
+        }
 
         val listOfFactories = getCurrentGame(rootService).factories
         for(i in 0..listOfFactories.size-1){
@@ -88,9 +94,19 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
                     TileType.WHITE ->  tokenView = addToFactory(ImageVisual("FlieseHellblau.png"))
                     else -> continue
                 }
+                tokenView.onMouseClicked={
+                    getCurrentGame(rootService).let {
+                        rootService.playerActionService.draw(token,listOfFactories[i])
+                    }
+                }
                 list[i][row, column] = tokenView
-                tokenMap.add(token, tokenView)
-
+                var index = 0
+                while(index in 0..tokenMapList.size-1) {
+                    if(tokenMapList[index].add(token, tokenView)){
+                        index = tokenMapList.size
+                    }
+                    index++
+                }
                 column++
                 if(column==list[i].columns)
                 {
