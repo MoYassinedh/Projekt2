@@ -30,16 +30,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
     }
 
     /**
-     * Saves the current state into the undo stack after performing an action that changes the game state.
-     */
-    private fun saveGameState() {
-        val history: AzulHistory = checkNotNull(rootService.gameHistory)
-        history.undoStack.push(getCurrentGame(rootService))
-        // If game state changes, redo is no more able
-        history.redoStack.clear()
-    }
-
-    /**
      * Starts a new game with the given player names and sets the first player.
      * After that, it fills the factories with tiles.
      *
@@ -82,7 +72,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         state.gameState = GameState.STARTGAME
 
         fillFactory()
-        saveGameState()
+        rootService.timeMaschineService.saveGame()
 
         onAllRefreshables { refreshAfterGameStart() }
     }
@@ -106,12 +96,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         if (game.factories.all { it.isNotEmpty() } || game.table.isNotEmpty()) {
             game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
-
             game.gameState = GameState.STARTNEWTURN
-            onAllRefreshables { refreshAfterEndOfTurn() }
         } else {
             handleEndOfRound()
         }
+        onAllRefreshables { refreshAfterEndOfTurn() }
     }
 
     /**
