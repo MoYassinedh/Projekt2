@@ -80,6 +80,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         background = ColorVisual(42, 83, 75)
         addComponents(
             tableView,
+            bigBoard,
+            smallBoard1,
             drawnTilesView,
             pause,
             undo,
@@ -153,34 +155,16 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     }
 
     /**
-     * Refills the factory with new tiles
-     */
-    private fun fillFactory (){
-        factories.list.forEach { factory ->
-            for (column in 0..factory.columns - 1) {
-                for (row in 0..factory.rows - 1) {
-                    if (drawBagView.isEmpty()) {
-                        initializeDrawBagView()
-                    }
-                    val tokenView = drawBagView.removeLast()
-                    factory[column, row] = tokenView
-                }
-            }
-        }
-    }
-
-    /**
      * This Refresh is called after the game has started.
      */
     override fun refreshAfterGameStart() {
         val game = getCurrentGame(rootService)
         when(game.players.size) {
-            2 -> {boards = mutableListOf(bigBoard, smallBoard1)
-                    addComponents(bigBoard, smallBoard1)}
+            2 ->  boards = mutableListOf(bigBoard, smallBoard1)
             3 -> {boards = mutableListOf(bigBoard, smallBoard1, smallBoard2)
-                    addComponents(bigBoard, smallBoard1, smallBoard2)}
+                    addComponents(smallBoard2)}
             4 -> {boards = mutableListOf(bigBoard, smallBoard1, smallBoard2, smallBoard3)
-                    addComponents(bigBoard, smallBoard1, smallBoard2, smallBoard3)}
+                    addComponents(smallBoard2, smallBoard3)}
         }
         updatePlayerBoards()
         tokenMap.clear()
@@ -339,7 +323,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         for(board in boards){
             board.fillWall()
         }
-        fillFactory()
+        factories.updateFactories()
     }
 
     /**
