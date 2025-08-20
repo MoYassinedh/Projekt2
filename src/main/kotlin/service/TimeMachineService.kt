@@ -1,5 +1,10 @@
 package service
 
+import ArrayBlockingQueueTypeAdapter
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonSyntaxException
+import com.google.gson.reflect.TypeToken
 import entity.AzulHistory
 import getCurrentGame
 import ArrayBlockingQueueTypeAdapter
@@ -25,7 +30,7 @@ import java.util.concurrent.ArrayBlockingQueue
 class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService(){
 
     /**
-     * Saves the current state into the undo stack after performing an action that changes the game state.
+     * Saves the current game state.
      */
     fun saveGame() {
         val history: AzulHistory = checkNotNull(rootService.gameHistory)
@@ -37,27 +42,8 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
     /**
      * Undoes the last game state change
      */
-    fun undo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.undoStack.isEmpty()) { "There is no state to undo" }
-
-        history.redoStack.push(getCurrentGame(rootService).deepCopy())
-        history.currentGameState = history.undoStack.pop()
-
-        onAllRefreshables { refreshAfterUndo() }
-    }
-
-    /**
-     * Redoes the last undone game state change
-     */
-    fun redo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.redoStack.isEmpty()) { "There is no state to redo" }
-
-        history.undoStack.push(getCurrentGame(rootService).deepCopy())
-        history.currentGameState = history.redoStack.pop()
-
-        onAllRefreshables { refreshAfterRedo() }
+    fun redo(){
+        //ToDo
     }
 
     /**

@@ -52,7 +52,7 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
         }
         for(i in 0..columns-1){
             for (j in 0..rows-1){
-                this[j,i] = GridPane(posX = 0, posY = 0, columns = 2, rows = 2, spacing = 5,
+                this[j,i] = GridPane(posX = 0, posY = 0, columns = 2, rows = 2, spacing = 2,
                     visual = ImageVisual("Fabrik.png"))
                 val factory = this[j,i]
                 checkNotNull(factory)
