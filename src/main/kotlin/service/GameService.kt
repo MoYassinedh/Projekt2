@@ -120,6 +120,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         onAllRefreshables { refreshAfterEndOfTurn() }
         val currentPlayer = getCurrentPlayer(rootService)
         if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT){
+            if (game.gameState != GameState.ENDGAME)
             rootService.botService.botMove()
         }
 
