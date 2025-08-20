@@ -18,6 +18,7 @@ import tools.aqua.bgw.util.BidirectionalMap
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import entity.TileType
+import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.visual.ImageVisual
 
 /**
@@ -39,6 +40,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         visual = ColorVisual(45, 90, 80))
 
     private val drawBagView = mutableListOf<TokenView>()
+
+    private val drawnTilesView = LinearLayout<TokenView>(posX=375, posY=400, width=600, height=65, spacing = 10,
+        visual = ColorVisual(45, 90, 80))
+
 
     //Buttons
     val pause = Button(
@@ -79,6 +84,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             smallBoard1,
             smallBoard2,
             smallBoard3,
+            drawnTilesView,
             pause,
             undo,
             redo
@@ -276,6 +282,11 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                     }
                 }
                 checkNotNull(tileView).removeFromParent() // all tiles will be removed from factory
+
+                if(tile == player.drawnTiles[0]){
+                    tileView.apply { width= 65.0; height =65.0 }
+                    drawnTilesView.add(tileView)
+                }
                 selectedFactory[column, row] = transparent // indicates empty place
 
                 if(tile != player.drawnTiles[0]){ // tiles that were not drawn from factory move to table
@@ -303,6 +314,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 }
 
                 if (tile == player.drawnTiles[0]){ // tiles that were drawn from table
+                    tileView.apply { width= 65.0; height =65.0 }
+                    drawnTilesView.add(tileView)
                     tileView.removeFromParent()
                     tableView[column, row]= transparent// transparent token indicates empty place
                 }
