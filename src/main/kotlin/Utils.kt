@@ -4,6 +4,7 @@ import entity.Player
 import entity.Tile
 import entity.TileType
 import service.RootService
+import java.util.Collections
 import java.util.Objects.checkIndex
 
 /**
@@ -125,3 +126,16 @@ private fun scoreWallLine(line: Array<Tile?>, newTileIndex: Int) =
     }.find{
         it.contains(newTileIndex)
     }?.size ?: 0
+
+
+/**
+ * Stores a template of the color pattern of the wall.
+ * Utility for the fillWalls method
+ */
+val wallTemplate = Array(5){ index ->
+    listOf(
+        TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
+    ).also {
+        Collections.rotate(it, index)
+    }
+}
