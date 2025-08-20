@@ -1,7 +1,19 @@
 package service
 
+import ArrayBlockingQueueTypeAdapter
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonSyntaxException
+import com.google.gson.reflect.TypeToken
 import entity.AzulHistory
-import getCurrentGame
+import entity.Tile
+import java.io.File
+import java.io.FileReader
+import java.nio.file.Files.readAttributes
+import java.nio.file.attribute.BasicFileAttributes
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ArrayBlockingQueue
 
 /**
  * This class provides the logic for saving and loading game states.
@@ -13,54 +25,24 @@ import getCurrentGame
 class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService(){
 
     /**
-     * Saves the current state into the undo stack after performing an action that changes the game state.
+     * Saves the current game state.
      */
-    fun saveGame() {
-        val history: AzulHistory = checkNotNull(rootService.gameHistory)
-        history.undoStack.push(getCurrentGame(rootService).deepCopy())
-        // If game state changes, redo is no more able
-        history.redoStack.clear()
-    }
-
-    /**
-     * Loads a previously saved game state.
-     */
-    fun loadGame() {
+    fun saveGame(){
         //ToDo
     }
 
     /**
-     * Converts the current game state to a JSON format.
+     * Loads the previous game state from a JSON file.
      */
-    fun gameToJSON() {
+    fun undo(){
         //ToDo
     }
 
-
     /**
-     * Undoes the last game state change
+     * Reverts the last undo operation, restoring the game state to its previous state.
      */
-    fun undo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.undoStack.isEmpty()) { "There is no state to undo" }
-
-        history.redoStack.push(getCurrentGame(rootService).deepCopy())
-        history.currentGameState = history.undoStack.pop()
-
-        onAllRefreshables { refreshAfterUndo() }
-    }
-
-    /**
-     * Redoes the last undone game state change
-     */
-    fun redo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.redoStack.isEmpty()) { "There is no state to redo" }
-
-        history.undoStack.push(getCurrentGame(rootService).deepCopy())
-        history.currentGameState = history.redoStack.pop()
-
-        onAllRefreshables { refreshAfterRedo() }
+    fun redo(){
+        //ToDo
     }
 
     /**
