@@ -2,7 +2,19 @@ package service
 
 import entity.AzulHistory
 import getCurrentGame
-
+import ArrayBlockingQueueTypeAdapter
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonSyntaxException
+import com.google.gson.reflect.TypeToken
+import entity.Tile
+import java.io.File
+import java.io.FileReader
+import java.nio.file.Files.readAttributes
+import java.nio.file.attribute.BasicFileAttributes
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ArrayBlockingQueue
 /**
  * This class provides the logic for saving and loading game states.
  * And perform undo/redo operations.
@@ -21,21 +33,6 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
         // If game state changes, redo is no more able
         history.redoStack.clear()
     }
-
-    /**
-     * Loads a previously saved game state.
-     */
-    fun loadGame() {
-        //ToDo
-    }
-
-    /**
-     * Converts the current game state to a JSON format.
-     */
-    fun gameToJSON() {
-        //ToDo
-    }
-
 
     /**
      * Undoes the last game state change
