@@ -62,6 +62,9 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
 
     //This menu is shown after a player pause a local game
     private val pauseMenuScene : PauseMenuScene = PauseMenuScene(rootService).apply {
+        continueButton.onMouseClicked = {
+            hideMenuScene(0)
+        }
         saveAndExitButton.onMouseClicked = {
             showMenuScene(startMenuScene)
         }
