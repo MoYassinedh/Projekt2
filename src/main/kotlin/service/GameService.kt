@@ -215,7 +215,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         game.drawBag.shuffle()
     }
 
-
     /**
      * Fills all players walls according to the game rules
      * @return [Map] map from each player to the wall indices of their newly placed tiles
