@@ -1,5 +1,6 @@
 package service
 
+import entity.AzulGame
 import entity.AzulHistory
 import entity.GameState
 import entity.Player
@@ -217,10 +218,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
     /**
      * Fills all players walls according to the game rules
+     * @param [AzulGame] (optional for Bots for determining wall change for a specific AzulGame)
      * @return [Map] map from each player to the wall indices of their newly placed tiles
      */
-    private fun fillWalls(): Map<Player, List<Pair<Int, Int>>> {
-        val game = getCurrentGame(rootService)
+    fun fillWalls(
+        game: AzulGame = getCurrentGame(rootService)
+    ): Map<Player, List<Pair<Int, Int>>> {
         val playerToNewTileIndices = mutableMapOf<Player, List<Pair<Int, Int>>>()
 
         // Fill player's walls
