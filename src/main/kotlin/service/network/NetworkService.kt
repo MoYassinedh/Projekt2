@@ -120,7 +120,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * set up the game using [GameService.startNewGame] and send the game init message
+     * set up the game using startNewGame from the GameService and sends the game init message
      * to the guest player. [connectionState] needs to be [ConnectionState.WAITING_FOR_GUEST].
      * This method should be called from the [AzulNetworkClient] when the guest joined notification
      * arrived.
@@ -153,6 +153,20 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
     }
 
+    /**
+     * Initializes the entity structure with the data given by the [InitMessage] sent by the host.
+     * [connectionState] needs to be [ConnectionState.WAITING_FOR_INIT].
+     * This method should be called from the [AzulNetworkClient] when the host sends the init message.
+     *
+     * @throws IllegalStateException if not currently waiting for an init message
+     */
+    fun startNewJoinedGame(initMessage: InitMessage) {
+        check(connectionState == ConnectionState.WAITING_FOR_INIT)
+        { "not waiting for game init message. " }
+        getCurrentGame(rootService)
+        updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+        onAllRefreshables { refreshAfterGameStart() }
+    }
 
     /**
      * sends a [SelectTileMessage] to manage the tiles in the factories and on the table
@@ -192,8 +206,21 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         rootService.playerActionService.selectPatternLine(selectedLine)
 
-        val message = PlaceTilesMessage(selectedLine)
+        val row = when {
+            selectedLine == 0 -> 0
+            selectedLine == 1 -> 1
+            selectedLine == 2 -> 2
+            selectedLine == 3 -> 3
+            selectedLine == 4 -> 4
+            else -> -1
+        }
 
+        if (row == -1){
+            player.board.floorLine
+        }
+
+        val message = PlaceTilesMessage(row)
+        client?.sendGameActionMessage(message)
     }
 
     /**
