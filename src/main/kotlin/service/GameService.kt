@@ -163,7 +163,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             game.gameState = GameState.ENDGAME
             onAllRefreshables { refreshAfterEndOfGame() }
         } else {
-            game.gameState = GameState.STARTNEWTURN
+            game.gameState = GameState.ENDOFROUND
             clearFloorLines()
             fillFactory()
 

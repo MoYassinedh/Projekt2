@@ -9,6 +9,7 @@ enum class GameState {
     TILEDRAWN,
     TILEPLACED,
     STARTNEWTURN,
+    ENDOFROUND,
     ENDGAME,
     ;
 }
