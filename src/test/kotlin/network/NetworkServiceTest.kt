@@ -12,7 +12,9 @@ import kotlin.test.*
 class NetworkServiceTest {
 
     private lateinit var rootServiceHost: RootService
-    private lateinit var rootServiceGuest: RootService
+    private lateinit var rootServiceGuest1: RootService
+    private lateinit var rootServiceGuest2: RootService
+    private lateinit var rootServiceGuest3: RootService
 
     companion object {
         const val NETWORK_SECRET = "fliese25"
@@ -24,15 +26,23 @@ class NetworkServiceTest {
      */
     private fun initConnections() {
         rootServiceHost = RootService()
-        rootServiceGuest = RootService()
+        rootServiceGuest1 = RootService()
+        rootServiceGuest2 = RootService()
+        rootServiceGuest3 = RootService()
 
         rootServiceHost.networkService.hostGame(NETWORK_SECRET, "Test Host", null)
         rootServiceHost.waitForState(ConnectionState.WAITING_FOR_GUEST)
         val sessionID = rootServiceHost.networkService.client?.sessionID
         assertNotNull(sessionID)
 
-        rootServiceGuest.networkService.joinGame(NETWORK_SECRET, "Test Guest", sessionID)
-        rootServiceGuest.waitForState(ConnectionState.WAITING_FOR_INIT)
+        rootServiceGuest1.networkService.joinGame(NETWORK_SECRET, "Test Guest1", sessionID)
+        rootServiceGuest1.waitForState(ConnectionState.WAITING_FOR_INIT)
+
+        rootServiceGuest2.networkService.joinGame(NETWORK_SECRET, "Test Guest2", sessionID)
+        rootServiceGuest2.waitForState(ConnectionState.WAITING_FOR_INIT)
+
+        rootServiceGuest3.networkService.joinGame(NETWORK_SECRET, "Test Guest3", sessionID)
+        rootServiceGuest3.waitForState(ConnectionState.WAITING_FOR_INIT)
     }
 
     /**
@@ -43,13 +53,9 @@ class NetworkServiceTest {
         initConnections()
 
         assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.WAITING_FOR_GUEST)
-        assertEquals(rootServiceGuest.networkService.connectionState, ConnectionState.WAITING_FOR_INIT)
-
-        //val hostGame = getCurrentGame(rootServiceHost)
-        //val guestGame = getCurrentGame(rootServiceGuest)
-
-        //assertNotNull(hostGame)
-        //assertNotNull(guestGame)
+        assertEquals(rootServiceGuest1.networkService.connectionState, ConnectionState.WAITING_FOR_INIT)
+        assertEquals(rootServiceGuest2.networkService.connectionState, ConnectionState.WAITING_FOR_INIT)
+        assertEquals(rootServiceGuest3.networkService.connectionState, ConnectionState.WAITING_FOR_INIT)
     }
 
     /**
@@ -73,13 +79,19 @@ class NetworkServiceTest {
         initConnections()
 
         rootServiceHost.networkService.disconnect()
-        rootServiceGuest.networkService.disconnect()
+        rootServiceGuest1.networkService.disconnect()
+        rootServiceGuest2.networkService.disconnect()
+        rootServiceGuest3.networkService.disconnect()
 
         rootServiceHost.waitForState(ConnectionState.DISCONNECTED)
-        rootServiceGuest.waitForState(ConnectionState.DISCONNECTED)
+        rootServiceGuest1.waitForState(ConnectionState.DISCONNECTED)
+        rootServiceGuest2.waitForState(ConnectionState.DISCONNECTED)
+        rootServiceGuest3.waitForState(ConnectionState.DISCONNECTED)
 
         assertNull(rootServiceHost.networkService.client)
-        assertNull(rootServiceGuest.networkService.client)
+        assertNull(rootServiceGuest1.networkService.client)
+        assertNull(rootServiceGuest2.networkService.client)
+        assertNull(rootServiceGuest3.networkService.client)
     }
 
 
