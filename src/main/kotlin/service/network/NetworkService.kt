@@ -4,11 +4,11 @@ import entity.Player
 import getCurrentGame
 import service.AbstractRefreshingService
 import service.RootService
-import edu.udo.cs.sopra.ntf.InitMessage
-import edu.udo.cs.sopra.ntf.ConnectionState
-import entity.Tile
+import edu.udo.cs.sopra.ntf.*
 import edu.udo.cs.sopra.ntf.Tile as NetTile
+import entity.Tile
 import entity.TileType
+import getCurrentPlayer
 
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
@@ -120,7 +120,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * set up the game using [GameService.startNewGame] and send the game init message
+     * set up the game using startNewGame from the GameService and sends the game init message
      * to the guest player. [connectionState] needs to be [ConnectionState.WAITING_FOR_GUEST].
      * This method should be called from the [AzulNetworkClient] when the guest joined notification
      * arrived.
@@ -147,21 +147,92 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val myTurn = message.playerNames.firstOrNull()
 
         if (myTurn == localName) {
-            ConnectionState.PLAYING_MY_TURN
+            updateConnectionState(ConnectionState.PLAYING_MY_TURN)
         } else {
-            ConnectionState.WAITING_FOR_OPPONENT
+            updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
         }
-
     }
 
+    /**
+     * Initializes the entity structure with the data given by the [InitMessage] sent by the host.
+     * [connectionState] needs to be [ConnectionState.WAITING_FOR_INIT].
+     * This method should be called from the [AzulNetworkClient] when the host sends the init message.
+     *
+     * @throws IllegalStateException if not currently waiting for an init message
+     */
+    fun startNewJoinedGame(initMessage: InitMessage) {
+        check(connectionState == ConnectionState.WAITING_FOR_INIT)
+        { "not waiting for game init message. " }
+        getCurrentGame(rootService)
+        updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+        onAllRefreshables { refreshAfterGameStart() }
+    }
 
-    fun selectTiles(drawnTile: Tile, drawPile: MutableList<Tile>) {
+    /**
+     * sends a [SelectTileMessage] to manage the tiles in the factories and on the table
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun selectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>) {
+        check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
         val game = getCurrentGame(rootService)
         checkNotNull(game) { "game should not be null." }
 
         rootService.playerActionService.draw(drawnTile, drawPile)
+
+        val location = when {
+            drawPile === game.table -> -1
+            else -> game.factories.indexOf(drawPile)
+        }
+
+        val message = SelectTileMessage(location, drawnTile.tileType.toNetTile() )
+
+        updateConnectionState(ConnectionState.SELECTED_TILES)
+        client?.sendGameActionMessage(message)
     }
 
+    /**
+     * sends a [PlaceTilesMessage] and goes to the state [ConnectionState.END_ROUND] if every factory and the
+     * table is empty, otherwise the currentPlayers Turn is over and changes the state back to
+     * [ConnectionState.WAITING_FOR_OPPONENT].
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun placeTilesMessage(selectedLine: Int) {
+        check(connectionState == ConnectionState.SELECTED_TILES) { "No Tiles Drawn yet." }
+        val game = getCurrentGame(rootService)
+        val player = getCurrentPlayer(rootService)
+        checkNotNull(game) { "game should not be null." }
+
+        rootService.playerActionService.selectPatternLine(selectedLine)
+
+        val row = when {
+            selectedLine == 0 -> 0
+            selectedLine == 1 -> 1
+            selectedLine == 2 -> 2
+            selectedLine == 3 -> 3
+            selectedLine == 4 -> 4
+            else -> -1
+        }
+
+        if (row == -1){
+            player.board.floorLine
+        }
+
+        val message = PlaceTilesMessage(row)
+        client?.sendGameActionMessage(message)
+    }
+
+    /**
+     * sends a [RefillBagMessage] if every factory and the table is empty. The next state depends on whether
+     * the next player is the host or not. If the next player is the host, the state changes to
+     * [ConnectionState.PLAYING_MY_TURN] else the state changes to  [ConnectionState.WAITING_FOR_OPPONENT]
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun refillBagMessage(bag: List<Tile>) {
+        check(connectionState == ConnectionState.END_ROUND) { "not my turn" }
+    }
 
     private fun TileType.toNetTile(): NetTile = when (this) {
         TileType.BLACK -> NetTile.BLACK

@@ -1,7 +1,6 @@
 package gui
 
 import service.Refreshable
-import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
@@ -12,11 +11,9 @@ import tools.aqua.bgw.visual.ColorVisual
  * when the "Exit" Button in [OnlineMenuScene] and [LocalMenuScene] ,or the "save and exit" in [PauseMenuScene], or
  * the "main Menu" in [ScoreBoardScene] are clicked.There is a [playLocalButton] to start a local game,
  * a [playOnlineButton] to start an online game and also a [quitButton] to end the program.
- *
- * @param rootService [RootService] instance to access the service methods and entity layer
  */
 
-class StartMenuScene (private val rootService : RootService) : MenuScene(1000, 1000), Refreshable {
+class StartMenuScene () : MenuScene(1000, 1000), Refreshable {
 
     val playLocalButton: Button = Button(
         width = 400, height = 100,

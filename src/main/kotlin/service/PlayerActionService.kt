@@ -68,6 +68,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         game.gameState = GameState.TILEPLACED
         rootService.timeMachineService.saveGame()
         onAllRefreshables { refreshAfterSelectPatternLine(selectedLine) }
+
+        rootService.gameService.endOfTurn()
     }
 
     /**
@@ -115,7 +117,13 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 game.table.add(tile)
             }
             drawPile.clear()
-            onAllRefreshables { refreshAfterDrawFromFactory() }
+
+            // which factory is the drawPile?
+            val factoryIndex = game.factories.indexOf(drawPile)
+            check(factoryIndex != -1) {
+                "The drawPile must be a factory, but was not found in the factories."
+            }
+            onAllRefreshables { refreshAfterDrawFromFactory(factoryIndex) }
         } else {
             onAllRefreshables { refreshAfterDrawFromTable() }
         }
@@ -146,6 +154,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         game.gameState = GameState.TILEPLACED
         rootService.timeMachineService.saveGame()
         onAllRefreshables { refreshAfterPushAllToFloorLine() }
+
+        rootService.gameService.endOfTurn()
     }
 
     /**

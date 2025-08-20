@@ -16,7 +16,7 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
     // the "Exit" Button in onlineMenuScene and localMenuScene,
     // the "save and exit" in pauseScene and
     // the "main Menu" in scoreboardScene
-    private val startMenuScene : StartMenuScene = StartMenuScene(rootService).apply {
+    private val startMenuScene : StartMenuScene = StartMenuScene().apply {
         playLocalButton.onMouseClicked = {
             showMenuScene(localMenuScene)
         }
@@ -61,7 +61,10 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
     }
 
     //This menu is shown after a player pause a local game
-    private val pauseMenuScene : PauseMenuScene = PauseMenuScene(rootService).apply {
+    private val pauseMenuScene : PauseMenuScene = PauseMenuScene().apply {
+        continueButton.onMouseClicked = {
+            hideMenuScene(0)
+        }
         saveAndExitButton.onMouseClicked = {
             showMenuScene(startMenuScene)
         }
@@ -71,7 +74,7 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
     }
 
     // This menu scene is shown after each finished game
-    private val scoreboardScene : ScoreBoardScene = ScoreBoardScene(rootService).apply {
+    private val scoreboardScene : ScoreBoardScene = ScoreBoardScene().apply {
         quitButton.onMouseClicked = {
             exit()
         }

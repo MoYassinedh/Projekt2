@@ -4,7 +4,10 @@ import tools.aqua.bgw.core.BoardGameApplication
 import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
 import tools.aqua.bgw.net.common.response.*
-import edu.udo.cs.sopra.ntf.ConnectionState
+import edu.udo.cs.sopra.ntf.*
+import tools.aqua.bgw.net.common.annotations.GameActionReceiver
+import tools.aqua.bgw.net.common.notification.PlayerJoinedNotification
+
 
 /**
  * This class implements a network client for the Azul game.
@@ -65,6 +68,7 @@ class AzulNetworkClient(
         }
     }
 
+
     /**
      * Handle a [GameActionResponse] sent by the server. Does nothing when its
      * status is [GameActionResponseStatus.SUCCESS].
@@ -81,6 +85,41 @@ class AzulNetworkClient(
             }
         }
     }
+
+    /**
+     * handle a [GameActionResponse] sent by the server
+     */
+    override fun onPlayerJoined(notification: PlayerJoinedNotification) {
+
+    }
+
+    /**
+     * handle a [InitMessage] sent by the server
+     */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
+    fun onInitMessage(message: InitMessage, sender: String) {}
+
+    /**
+     * handle a [SelectTileMessage] sent by the server
+     */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
+    fun onSelectedTilesMessage(message: SelectTileMessage, sender: String) {}
+
+    /**
+     * handle a [PlaceTilesMessage] sent by the server
+     */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
+    fun onPlaceTilesMessage(message: PlaceTilesMessage, sender: String) {}
+
+    /**
+     * handle a [RefillBagMessage] sent by the server
+     */
+    @Suppress("UNUSED_PARAMETER", "unused")
+    @GameActionReceiver
+    fun onRefillBagMessage(message: RefillBagMessage, sender: String) {}
 
     /**
      * This method is called to disconnect from the server and report an error.

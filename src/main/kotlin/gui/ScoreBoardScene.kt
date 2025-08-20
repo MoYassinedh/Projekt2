@@ -2,7 +2,6 @@ package gui
 
 import entity.Player
 import service.Refreshable
-import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.TableColumn
 import tools.aqua.bgw.components.uicomponents.TableView
@@ -14,10 +13,8 @@ import tools.aqua.bgw.visual.ColorVisual
  * [MenuScene] that is displayed when the game is finished. It shows the final result of the game
  * as well as the score. Also, there are three buttons: one for starting a new game , one for
  * quitting the program and one to get back to the [StartMenuScene]
- *
- * @param rootService [RootService] instance to access the service methods and entity layer
  */
-class ScoreBoardScene (private val rootService : RootService ) : MenuScene(1080,1080), Refreshable {
+class ScoreBoardScene () : MenuScene(1080,1080), Refreshable {
 
 
     val quitButton = Button(
