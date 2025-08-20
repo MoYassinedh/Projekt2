@@ -8,6 +8,7 @@ import edu.udo.cs.sopra.ntf.*
 import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
+import getCurrentPlayer
 
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
@@ -159,9 +160,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @throws IllegalStateException if it's not currently my turn.
      */
     fun selectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>) {
+        check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
         val game = getCurrentGame(rootService)
         checkNotNull(game) { "game should not be null." }
-        check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
 
         rootService.playerActionService.draw(drawnTile, drawPile)
 
@@ -183,8 +184,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if it's not currently my turn.
      */
-    fun placeTilesMessage(row: Int) {
+    fun placeTilesMessage(selectedLine: Int) {
         check(connectionState == ConnectionState.SELECTED_TILES) { "No Tiles Drawn yet." }
+        val game = getCurrentGame(rootService)
+        val player = getCurrentPlayer(rootService)
+        checkNotNull(game) { "game should not be null." }
+
+        rootService.playerActionService.selectPatternLine(selectedLine)
+
+        val message = PlaceTilesMessage(selectedLine)
+
     }
 
     /**
