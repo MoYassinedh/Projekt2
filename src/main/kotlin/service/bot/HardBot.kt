@@ -6,7 +6,10 @@ import entity.Move
 import entity.Tile
 import entity.TileType
 import getCurrentGame
+import getEndScore
+import getRoundScore
 import service.RootService
+import wallTemplate
 
 /**
  * This class implements a hard bot that uses a greedy algorithm to make moves in the game.
@@ -125,38 +128,31 @@ class HardBot(private val rootService: RootService) {
         val player = state.players[state.currentPlayerIndex]
         val wall = player.board.wall
         val patternLines = player.board.patternLines
-        val floorLine = player.board.floorLine
         var reward = 0.0
 
-        // wall
+        // wall + floorLine:
 
-        // +20 for each tile
-        wall.forEach { line -> line.forEach { tile ->
-            if (tile != null){
-                reward += 20
-            }
-        } }
+        // +15 for each roundScore and endScore (handles wall and floorLine scores)
+        //TODO:
+        // val newTileIndices = rootService.gameService.fillWalls( mit state und nur einem Player )
+        // if (!newTileIndices.isNullOrEmpty()) {
+        // reward += 15 * getRoundScore(player.board, newTileIndices)
+        // }
+        reward += 15 * getEndScore(wall)
 
-        // +5 for each neighbor ( "/ 2" because neighbors are counted twice)
-        reward += countNeighbors(wall) / 2
-
-        // +2 for each tile in a middle-place
+        // +2 for each tile in a middle-placed
         wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
-            if (tile != null && horizontally in 1..3 && vertical in 1..3){
+            if (tile != null && horizontally in 1..3 && vertical in 1..3) {
                 reward += 2
             }
         }}
 
-
-        // lines
-
-        // -7 for each tile on the floorLine
-        floorLine.forEach { tile -> if (tile != null){ reward -= 7 }}
+        // patternLines:
 
         // +15 for each finished line and an additional +3 if this tile will be placed in the middle
         patternLines.forEach { line ->
             if (line.remainingCapacity() == 0) {
-                if (line.size in 2..4){ //TODO: && tileType is horizontally in the middle
+                if (line.size in 2..4 && wallTemplate[line.size-1].indexOf(line.peek().tileType) in 1..3) {
                     reward += 3
                 }
                 reward += 15
@@ -173,54 +169,41 @@ class HardBot(private val rootService: RootService) {
             }
         }
 
-        // +10 if the tileType of a placed tile will have a neighbor on the wall
+        // +8 for each neighbor the tileType in the line will have on the wall
         patternLines.forEach { line ->
-            if (line.isNotEmpty() && tileTypeHasANeighborInTheWall(line.peek().tileType, line.size-1, wall)) {
-                reward += 10
+            if (line.isNotEmpty()) {
+                reward += 8 * countNeighborsInTheWall(line.peek().tileType, line.size-1, wall)
             }
         }
 
 
-        //TODO: increase reward for each fulfilled condition with bonus points:
-        // for each complete horizontal line;
-        // for each complete vertical line;
-        // for each color of which you have placed all 5 tiles on your wall
+        // extra stuff:
+
+        //TODO: if you can finish the game, check if you will win. If yes, end the game. If no, don't.
 
 
         return reward
     }
 
     /**
-     * counts the number of tiles on the [wall], which have a neighbor
-     *
-     * @param wall is the [wall] you want to have checked
-     * @return Double - number of tiles with a neighbor
-     */
-    private fun countNeighbors(wall: Array<Array<Tile?>>): Double {
-        var count = 0.0
-        try {
-            wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
-                if (tile != null && (wall[horizontally+1][vertical] != null || wall[horizontally-1][vertical] != null
-                            || wall[horizontally][vertical+1] != null || wall[horizontally][vertical-1] != null)){
-                    count += 5
-                }
-            }}
-        } catch (_: IndexOutOfBoundsException){}
-        return count
-    }
-
-    /**
-     * checks, if the tileType (of your placed tile in the patternLine) will have a neighbor on the wall
+     * counts the number of neighbors the tileType (of your placed tile in the patternLine) will have on the wall
      *
      * @param tileType the [TileType] of the tile
      * @param wall the [wall] you want to check with
-     * @return Boolean:
-     *         true, if the tileType will have a neighbor
-     *         false, if not
+     * @return number of neighbors on the wall
      */
-    private fun tileTypeHasANeighborInTheWall(tileType: TileType, lineIndex: Int, wall: Array<Array<Tile?>>): Boolean {
-        //TODO
-        return false
+    private fun countNeighborsInTheWall(tileType: TileType, lineIndex: Int, wall: Array<Array<Tile?>>): Int {
+        var count = 0
+        val tileIndex = wallTemplate[lineIndex].indexOf(tileType)
+        check(wall[lineIndex][tileIndex] == null)
+
+        try {
+            if (wall[lineIndex+1][tileIndex] != null) count++
+            if (wall[lineIndex-1][tileIndex] != null) count++
+            if (wall[lineIndex][tileIndex+1] != null) count++
+            if (wall[lineIndex][tileIndex-1] != null) count++
+        } catch (_: IndexOutOfBoundsException){}
+        return count
     }
 
 }
