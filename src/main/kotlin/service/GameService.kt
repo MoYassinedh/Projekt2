@@ -8,7 +8,6 @@ import entity.Tile
 import getCurrentGame
 import getEndScore
 import getRoundScore
-import java.util.Collections
 import wallTemplate
 
 /**
