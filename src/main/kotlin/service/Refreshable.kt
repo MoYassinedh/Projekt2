@@ -1,6 +1,7 @@
 package service
 
 import edu.udo.cs.sopra.ntf.ConnectionState
+
 /**
  * This interface provides a mechanism for the service layer classes to communicate
  * (usually to the GUI classes) that certain changes have been made to the entity
@@ -25,7 +26,7 @@ interface Refreshable {
     /**
      * This Refresh is called when the next game state is restored.
      */
-    fun refreshAfterRedo() {}
+    fun refreshAfterRedo () {}
 
     /**
      * This Refresh is called when a horizontal line in the Wall is complete.
@@ -35,30 +36,33 @@ interface Refreshable {
     /**
      * This Refresh is called when a player selects a line in the pattern line.
      */
-    fun refreshAfterSelectPatternLine(selectedLine: Int) {}
+    fun refreshAfterSelectPatternLine (selectedLine : Int) {}
 
     /**
      * This Refresh is called when a player draws a tile from the factory.
      */
-    fun refreshAfterDrawFromFactory() {}
+    fun refreshAfterDrawFromFactory () {}
 
     /**
      * This Refresh is called when a player draws a tile from the table.
      */
-    fun refreshAfterDrawFromTable() {}
+    fun refreshAfterDrawFromTable () {}
+
+    /**
+     * This Refresh is called when a Round is finished.
+     */
+    fun refreshAfterFactoryRefill () {}
 
     /**
      * This Refresh is called when a player has finished their turn.
      */
-    fun refreshAfterEndOfTurn() {}
+    fun refreshAfterEndOfTurn () {}
 
 
     /**
-     * This Refresh is called when one round has ended and
-     * the walls and factories have been filled
-     * and all player's scores have been updated
+     * This Refresh is called when the first column is placed in the wall.
      */
-    fun refreshAfterEndOfRound() {}
+    fun refreshAfterFillWall () {}
 
     /**
      * This Refresh is called when a Bot has made a move.
@@ -74,6 +78,13 @@ interface Refreshable {
      * This Refresh is called when the game is saved to a JSON file.
      */
     fun refreshAfterGameToJSON() {}
+
+    /**
+     * This Refresh is called when a previously saved azul game has been loaded in
+     */
+    fun refreshAfterLoadGame() {}
+
+    fun refreshAfterEndOfRound(){}
 
     /**
      * refreshes the network connection status with the given information
