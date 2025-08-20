@@ -194,9 +194,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             repeat(4) {
                 if (game.drawBag.isEmpty()) {
                     if (game.discardBag.isNotEmpty()) {
-                        game.drawBag.addAll(game.discardBag)
-                        game.discardBag.clear()
-                        game.drawBag.shuffle()
+                        refillBag()
                     } else {
                         return
                     }
@@ -207,6 +205,15 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
     }
 
+    /**
+     * Method to refill the drawBag with the tiles of the discardBag
+     */
+    fun refillBag() {
+        val game = getCurrentGame(rootService)
+        game.drawBag.addAll(game.discardBag)
+        game.discardBag.clear()
+        game.drawBag.shuffle()
+    }
 
     /**
      * Fills all players walls according to the game rules
