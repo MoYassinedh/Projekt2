@@ -171,32 +171,4 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             game.discardBag.add(tile)
         }
     }
-
-    /**
-     * Undoes the last game state change
-     */
-    fun undo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.undoStack.isEmpty()) { "There is no state to undo" }
-
-        history.redoStack.push(getCurrentGame(rootService))
-        history.currentGameState = history.undoStack.pop()
-
-        rootService.timeMaschineService.saveGame()
-        onAllRefreshables { refreshAfterUndo() }
-    }
-
-    /**
-     * Redoes the last undone game state change
-     */
-    fun redo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.redoStack.isEmpty()) { "There is no state to redo" }
-
-        history.undoStack.push(getCurrentGame(rootService))
-        history.currentGameState = history.redoStack.pop()
-
-        rootService.timeMaschineService.saveGame()
-        onAllRefreshables { refreshAfterRedo() }
-    }
 }

@@ -7,11 +7,6 @@ import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
 import entity.AzulHistory
 import getCurrentGame
-import ArrayBlockingQueueTypeAdapter
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonSyntaxException
-import com.google.gson.reflect.TypeToken
 import entity.Tile
 import java.io.File
 import java.io.FileReader
@@ -42,8 +37,27 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
     /**
      * Undoes the last game state change
      */
-    fun redo(){
-        //ToDo
+    fun undo() {
+        val history = checkNotNull(rootService.gameHistory)
+        require(!history.undoStack.isEmpty()) { "There is no state to undo" }
+
+        history.redoStack.push(getCurrentGame(rootService).deepCopy())
+        history.currentGameState = history.undoStack.pop()
+
+        onAllRefreshables { refreshAfterUndo() }
+    }
+
+    /**
+     * Redoes the last undone game state change
+     */
+    fun redo() {
+        val history = checkNotNull(rootService.gameHistory)
+        require(!history.redoStack.isEmpty()) { "There is no state to redo" }
+
+        history.undoStack.push(getCurrentGame(rootService).deepCopy())
+        history.currentGameState = history.redoStack.pop()
+
+        onAllRefreshables { refreshAfterRedo() }
     }
 
     /**
