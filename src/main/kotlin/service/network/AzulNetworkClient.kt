@@ -12,6 +12,7 @@ import tools.aqua.bgw.net.common.notification.PlayerJoinedNotification
 /**
  * This class implements a network client for the Azul game.
  */
+@Suppress("DEPRECATION")
 class AzulNetworkClient(
     playerName: String,
     host: String,
@@ -23,7 +24,7 @@ class AzulNetworkClient(
     var sessionID: String? = null
 
     /** the name of the opponent player; can be null if no message from the opponent received yet */
-    var otherPlayerName: String? = null
+    private var otherPlayerName: String? = null
 
     /**
      * Handle a [CreateGameResponse] sent by the server. Will await the guest player when its
@@ -90,7 +91,10 @@ class AzulNetworkClient(
      * handle a [GameActionResponse] sent by the server
      */
     override fun onPlayerJoined(notification: PlayerJoinedNotification) {
-
+        BoardGameApplication.runOnGUIThread {
+            check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST)
+            { "unexpected JoinGameResponse" }
+        }
     }
 
     /**
@@ -98,28 +102,44 @@ class AzulNetworkClient(
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    fun onInitMessage(message: InitMessage, sender: String) {}
+    fun onInitMessage(message: InitMessage, sender: String) {
+        BoardGameApplication.runOnGUIThread {
+            networkService.sendInitMessage(message)
+        }
+    }
 
     /**
      * handle a [SelectTileMessage] sent by the server
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    fun onSelectedTilesMessage(message: SelectTileMessage, sender: String) {}
+    fun onSelectedTilesMessage(message: SelectTileMessage, sender: String) {
+        BoardGameApplication.runOnGUIThread {
+            networkService.sendSelectTilesMessage(message)
+        }
+    }
 
     /**
      * handle a [PlaceTilesMessage] sent by the server
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    fun onPlaceTilesMessage(message: PlaceTilesMessage, sender: String) {}
+    fun onPlaceTilesMessage(message: PlaceTilesMessage, sender: String) {
+        BoardGameApplication.runOnGUIThread {
+            networkService.sendPlaceTilesMessage(message)
+        }
+    }
 
     /**
      * handle a [RefillBagMessage] sent by the server
      */
     @Suppress("UNUSED_PARAMETER", "unused")
     @GameActionReceiver
-    fun onRefillBagMessage(message: RefillBagMessage, sender: String) {}
+    fun onRefillBagMessage(message: RefillBagMessage, sender: String) {
+        BoardGameApplication.runOnGUIThread {
+            networkService.sendRefillBagMessage(message)
+        }
+    }
 
     /**
      * This method is called to disconnect from the server and report an error.
