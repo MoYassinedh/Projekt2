@@ -71,7 +71,7 @@ class StartNewGameTest {
         rootService.gameService.startNewGame(playerListTwoPlayers)
         val gameState = rootService.gameHistory?.currentGameState?.gameState
 
-        assertEquals(true, gameState?.equals(GameState.STARTGAME))
+        assertEquals(true, gameState?.equals(GameState.STARTNEWTURN))
     }
 
     /**
