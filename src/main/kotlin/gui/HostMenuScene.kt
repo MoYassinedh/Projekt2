@@ -1,7 +1,6 @@
 package gui
 
 import entity.Player
-import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -166,6 +165,9 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         font = Font(size = 30), visual = ColorVisual(227, 176, 66)).apply {
     }
 
+    /**
+     * This initializes the [HostMenuScene]
+     */
     init {
         background = ColorVisual(42, 83, 75)
         addComponents(player1Name, player2Name, player3Name,player4Name, startButton, quitButton,
@@ -185,7 +187,8 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         // players turns
         if (!randomButton.isSelected) {
             for (turn in turns) {
-                check(turns.count{it.selectedItem == turn.selectedItem} == 1) { "two or more players have the same turn" }
+                check(turns.count{it.selectedItem == turn.selectedItem} == 1)
+                { "two or more players have the same turn" }
             }
             val playersTurns = addedPlayers.zip(turns).sortedBy { it.second.selectedItem }
             addedPlayers = playersTurns.map { it.first }

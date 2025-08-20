@@ -1,23 +1,22 @@
 package service.network
 
+import entity.Player
+import getCurrentGame
 import service.AbstractRefreshingService
 import service.RootService
+import edu.udo.cs.sopra.ntf.*
+import edu.udo.cs.sopra.ntf.Tile as NetTile
+import entity.Tile
+import entity.TileType
+import getCurrentPlayer
 
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
- * in multiplayer network games. Bridges between the [WarNetworkClient] and the other services.
+ * in multiplayer network games. Bridges between the [AzulNetworkClient] and the other services.
  *
  * @param rootService The [RootService] instance to access the other service methods and entity layer
  */
 class NetworkService(private val rootService: RootService) : AbstractRefreshingService() {
-
-    companion object {
-        /** URL of the BGW net server hosted for SoPra participants */
-        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
-
-        /** Name of the game as registered with the server */
-        const val GAME_ID = "Azul"
-    }
 
     /** Network client. Nullable for offline games. */
     var client: AzulNetworkClient? = null
@@ -88,7 +87,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
 
-
     /**
      * Connects to server, sets the [NetworkService.client] if successful and returns `true` on success.
      *
@@ -121,6 +119,103 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
     }
 
+    /**
+     * set up the game using [GameService.startNewGame] and send the game init message
+     * to the guest player. [connectionState] needs to be [ConnectionState.WAITING_FOR_GUEST].
+     * This method should be called from the [AzulNetworkClient] when the guest joined notification
+     * arrived.
+     *
+     * @param playerNames List of player names to initialize the game with.
+     * @param randomOrder The player who will start the game.
+     *                    If their name is empty, a random player will be chosen.
+     *
+     * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_GUEST]
+     */
+    fun startNewHostedGame(playerNames: List<Player>, randomOrder: Boolean ) {
+        check(connectionState == ConnectionState.WAITING_FOR_GUEST)
+        {"currently not prepared to start a new hosted game."}
+
+        rootService.gameService.startNewGame(playerNames, randomOrder)
+        val game = getCurrentGame(rootService)
+        checkNotNull(game) { "game should not be null right after starting it." }
+        val message = InitMessage(
+            game.players.map { player -> player.name },
+            game.drawBag.map { it.tileType.toNetTile() }
+        )
+
+        val localName = client?.playerName
+        val myTurn = message.playerNames.firstOrNull()
+
+        if (myTurn == localName) {
+            updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+        } else {
+            updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
+        }
+    }
+
+
+    /**
+     * sends a [SelectTileMessage] to manage the tiles in the factories and on the table
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun selectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>) {
+        check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
+        val game = getCurrentGame(rootService)
+        checkNotNull(game) { "game should not be null." }
+
+        rootService.playerActionService.draw(drawnTile, drawPile)
+
+        val location = when {
+            drawPile === game.table -> -1
+            else -> game.factories.indexOf(drawPile)
+        }
+
+        val message = SelectTileMessage(location, drawnTile.tileType.toNetTile() )
+
+        updateConnectionState(ConnectionState.SELECTED_TILES)
+        client?.sendGameActionMessage(message)
+    }
+
+    /**
+     * sends a [PlaceTilesMessage] and goes to the state [ConnectionState.END_ROUND] if every factory and the
+     * table is empty, otherwise the currentPlayers Turn is over and changes the state back to
+     * [ConnectionState.WAITING_FOR_OPPONENT].
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun placeTilesMessage(selectedLine: Int) {
+        check(connectionState == ConnectionState.SELECTED_TILES) { "No Tiles Drawn yet." }
+        val game = getCurrentGame(rootService)
+        val player = getCurrentPlayer(rootService)
+        checkNotNull(game) { "game should not be null." }
+
+        rootService.playerActionService.selectPatternLine(selectedLine)
+
+        val message = PlaceTilesMessage(selectedLine)
+
+    }
+
+    /**
+     * sends a [RefillBagMessage] if every factory and the table is empty. The next state depends on whether
+     * the next player is the host or not. If the next player is the host, the state changes to
+     * [ConnectionState.PLAYING_MY_TURN] else the state changes to  [ConnectionState.WAITING_FOR_OPPONENT]
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun refillBagMessage(bag: List<Tile>) {
+        check(connectionState == ConnectionState.END_ROUND) { "not my turn" }
+    }
+
+    private fun TileType.toNetTile(): NetTile = when (this) {
+        TileType.BLACK -> NetTile.BLACK
+        TileType.YELLOW -> NetTile.YELLOW
+        TileType.RED -> NetTile.RED
+        TileType.BLUE -> NetTile.BLUE
+        TileType.WHITE -> NetTile.TURQUOISE   // <— Mapping WHITE -> TURQUOISE
+        TileType.STARTINGPLAYER ->
+            error("STARTINGPLAYER darf nicht in die Netzwerknachricht/bag gemappt werden")
+    }
 
     /**
      * Updates the [connectionState] to [newState] and notifies
@@ -131,5 +226,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         onAllRefreshables {
             refreshConnectionState(newState)
         }
+    }
+
+    /**
+     * This companion object contains the constants: [SERVER_ADDRESS] and [GAME_ID].
+     */
+    companion object {
+        /** URL of the BGW net server hosted for SoPra participants */
+        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+
+        /** Name of the game as registered with the server */
+        const val GAME_ID = "Azul"
     }
 }

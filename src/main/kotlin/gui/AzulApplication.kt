@@ -29,7 +29,11 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
     }
 
     // This is where the actual game takes place
-    private val gameScene = GameScene(rootService)
+    private val gameScene = GameScene(rootService).apply {
+        pause.onMouseClicked={
+            showMenuScene(pauseMenuScene)
+        }
+    }
 
     // This menu scene is shown after the "Play local" button is clicked in the startMenuScene
     private val localMenuScene : LocalMenuScene = LocalMenuScene(rootService).apply {
@@ -76,19 +80,34 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
         }
     }
 
+    /**
+     * Initialization of the [AzulApplication].
+     */
     init {
         rootService.addRefreshables(
             this,
-            startMenuScene
+            gameScene,
+            startMenuScene,
+            pauseMenuScene,
+            onlineMenuScene,
+            localMenuScene,
+            hostMenuScene,
+            scoreboardScene
         )
         this.showMenuScene(startMenuScene, 0)
         this.showGameScene(gameScene)
     }
 
+    /**
+     * This refresh is called after the game starts.
+     */
     override fun refreshAfterGameStart() {
         this.hideMenuScene()
     }
 
+    /**
+     * This refresh is called after the game ends.
+     */
     override fun refreshAfterEndOfGame() {
         this.showMenuScene(scoreboardScene)
     }

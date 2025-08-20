@@ -13,6 +13,20 @@ package entity
 data class Player(val name: String) {
     var score = 0
     var drawnTiles: MutableList<Tile> = mutableListOf()
-    val board = Board()
+    var board = Board()
     var playerType: PlayerType = PlayerType.LOCAL //TODO
+
+    /**
+     * Creates a deep copy of the current player.
+     */
+    fun deepCopy(): Player {
+        val copy = Player(this.name)
+        copy.score = this.score
+        copy.drawnTiles.addAll(this.drawnTiles.map { it.copy() })
+        copy.board = this.board.deepCopy()
+        copy.playerType = this.playerType
+
+        return copy
+    }
 }
+

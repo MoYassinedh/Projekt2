@@ -5,12 +5,12 @@ package entity
  * It contains the current player index, the table, factories, game state,
  * players, and the bag of tiles.
  *
- * @param nameList List of player names to initialize the game with.
+ * @param playerList List of player names to initialize the game with.
  */
-class AzulGame (nameList: List<String>){
+class AzulGame (playerList: List<Player>){
     var currentPlayerIndex: Int = 0
     val table: MutableList<Tile> = mutableListOf()
-    val players: List<Player> = initializePlayers(nameList)
+    val players: List<Player> = playerList
     val factories: Array<MutableList<Tile>> = initializeFactory()
     var gameState: GameState = GameState.STARTGAME
     val drawBag: MutableList<Tile> = initializeBag()
@@ -18,20 +18,6 @@ class AzulGame (nameList: List<String>){
     val startingPlayerTile: Tile = Tile(TileType.STARTINGPLAYER)
     val botSpeed: Long = 0 // TODO
 
-    /**
-     * This function initializes the players for the game, based on the provided list of names.
-     * Each player is created with a name and added to the list of players.
-     *
-     * @param nameList List of player names.
-     * @return List of initialized Player objects.
-     */
-    private fun initializePlayers(nameList: List<String>) : List<Player>{
-        val players: MutableList<Player> = mutableListOf()
-        for (name in nameList){
-            players.add(Player(name))
-        }
-        return players
-    }
 
     /**
      * This function initializes the bag of tiles for the game.
@@ -75,4 +61,24 @@ class AzulGame (nameList: List<String>){
         return Array(numFactories) { i -> mutableListOf()}
     }
 
+    /**
+     * This method makes a deep copy of the current game state.
+     */
+    fun deepCopy(): AzulGame {
+        val copy = AzulGame(players.map { it })
+
+        copy.currentPlayerIndex = this.currentPlayerIndex
+        copy.table.addAll(this.table.map {it.copy()})
+        copy.players.forEachIndexed { index, player -> this.players[index].deepCopy()}
+        for ( i in this.factories.indices){
+            copy.factories[i].addAll(this.factories[i].map { it.copy() })
+        }
+        copy.gameState = this.gameState
+        copy.drawBag.addAll(this.drawBag.map { it.copy() })
+        copy.discardBag.addAll(this.discardBag.map { it.copy() })
+        return copy
+    }
+
 }
+
+

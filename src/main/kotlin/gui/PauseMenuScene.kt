@@ -46,6 +46,9 @@ class PauseMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         }
     }
 
+    /**
+     * This initializes the [PauseMenuScene].
+     */
     init {
         background = ColorVisual(42, 83, 75)
         addComponents(continueButton, saveAndExitButton, quitGameButton)
