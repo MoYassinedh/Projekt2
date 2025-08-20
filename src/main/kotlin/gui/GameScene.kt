@@ -222,7 +222,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 TileType.STARTINGPLAYER -> TokenView(width = 45, height = 45,
                     visual = (ImageVisual("FlieseStartspieler.png")))
             }
-            tableView[row, column] = tokenView
+            tableView[column, row] = tokenView
             tokenMap.add(token, tokenView)
 
             column++
@@ -247,6 +247,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             list.add(tokenMap[currentPlayer.drawnTiles[i]])
         }
         boardMap[getCurrentPlayer(rootService)].addToPatternLine(selectedLine, list)
+        drawBagView.clear()
         bigBoard.removeMouseHandler()
     }
 
