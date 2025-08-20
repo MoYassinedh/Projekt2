@@ -9,6 +9,7 @@ import getCurrentGame
 import getEndScore
 import getRoundScore
 import java.util.Collections
+import wallTemplate
 
 /**
  * Service layer class that provides the logic for actions not directly
@@ -17,17 +18,6 @@ import java.util.Collections
  * @param rootService The [RootService] instance to access the other service methods and entity layer
  */
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
-    /**
-     * Stores a template of the color pattern of the wall.
-     * Utility for the fillWalls method
-     */
-    private val wallTemplate = Array(5){ index ->
-        listOf(
-            TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
-        ).also {
-            Collections.rotate(it, index)
-        }
-    }
 
     /**
      * Saves the current state into the undo stack after performing an action that changes the game state.
