@@ -247,7 +247,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             list.add(tokenMap[currentPlayer.drawnTiles[i]])
         }
         boardMap[getCurrentPlayer(rootService)].addToPatternLine(selectedLine, list)
-        drawBagView.clear()
+        drawnTilesView.clear()
         bigBoard.removeMouseHandler()
     }
 
