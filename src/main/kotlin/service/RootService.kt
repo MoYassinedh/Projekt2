@@ -12,8 +12,7 @@ class RootService {
     val gameService = GameService(this)
     val playerActionService = PlayerActionService(this)
     val botService = BotService(this)
-    val timeMaschineService = TimeMachineService(this)
-    val networkService = NetworkService(this)
+    val timeMachineService = TimeMachineService(this)
 
     /**
      * The currently active game. Can be `null`, if no game has started yet.

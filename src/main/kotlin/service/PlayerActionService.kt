@@ -66,7 +66,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
-        rootService.timeMaschineService.saveGame()
+        rootService.timeMachineService.saveGame()
         onAllRefreshables { refreshAfterSelectPatternLine(selectedLine) }
 
         rootService.gameService.endOfTurn()
@@ -128,7 +128,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             onAllRefreshables { refreshAfterDrawFromTable() }
         }
         game.gameState = GameState.TILEDRAWN
-        rootService.timeMaschineService.saveGame()
+        rootService.timeMachineService.saveGame()
     }
 
     /**
@@ -152,7 +152,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         player.drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
-        rootService.timeMaschineService.saveGame()
+        rootService.timeMachineService.saveGame()
         onAllRefreshables { refreshAfterPushAllToFloorLine() }
 
         rootService.gameService.endOfTurn()
@@ -170,33 +170,5 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             // if all positions in floor line are occupied
             game.discardBag.add(tile)
         }
-    }
-
-    /**
-     * Undoes the last game state change
-     */
-    fun undo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.undoStack.isEmpty()) { "There is no state to undo" }
-
-        history.redoStack.push(getCurrentGame(rootService))
-        history.currentGameState = history.undoStack.pop()
-
-        rootService.timeMaschineService.saveGame()
-        onAllRefreshables { refreshAfterUndo() }
-    }
-
-    /**
-     * Redoes the last undone game state change
-     */
-    fun redo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.redoStack.isEmpty()) { "There is no state to redo" }
-
-        history.undoStack.push(getCurrentGame(rootService))
-        history.currentGameState = history.redoStack.pop()
-
-        rootService.timeMaschineService.saveGame()
-        onAllRefreshables { refreshAfterRedo() }
     }
 }
