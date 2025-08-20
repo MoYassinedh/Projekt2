@@ -5,6 +5,7 @@ import entity.Tile
 import entity.TileType
 import getCurrentGame
 import service.RootService
+import tools.aqua.bgw.animation.DelayAnimation
 import tools.aqua.bgw.components.ComponentView
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
@@ -251,6 +252,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
                 }
             }
         }
+        DelayAnimation(250)
     }
 
     private fun addToWall(row: Int, pos: Int, visual: Visual) {
