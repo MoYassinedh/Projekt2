@@ -111,37 +111,41 @@ class SelectPatternLineTest {
      * Tests if the drawn Tile can be put on an empty pattern line and contains the right size
      */
     @Test
-    fun selectEmptyPatternline() {
+    fun selectEmptyPatternLine() {
         //Place 1 Tiles on patternLines[0]
         game.gameState = GameState.TILEDRAWN
         player.drawnTiles = mutableListOf(Tile(TileType.YELLOW))
         playerActionService.selectPatternLine(0)
-        assertEquals(1, player.board.patternLines[0].size)
+        assert(player.board.patternLines[0].remainingCapacity() == 0)
 
         //Place 2 Tiles on patternLines[1]
+        player = getCurrentPlayer(rootService)
         game.gameState = GameState.TILEDRAWN
         player.drawnTiles = mutableListOf(Tile(TileType.WHITE), Tile(TileType.WHITE))
         playerActionService.selectPatternLine(1)
-        assertEquals(2, player.board.patternLines[1].size)
+        assert(player.board.patternLines[1].remainingCapacity() == 0)
 
         //Place 3 Tiles on patternLines[2]
+        player = getCurrentPlayer(rootService)
         game.gameState = GameState.TILEDRAWN
         player.drawnTiles = mutableListOf(Tile(TileType.BLACK), Tile(TileType.BLACK),Tile(TileType.BLACK))
         playerActionService.selectPatternLine(2)
-        assertEquals(3, player.board.patternLines[2].size)
+        assert(player.board.patternLines[2].remainingCapacity() == 0)
 
         //Place 4 Tiles on patternLines[3]
+        player = getCurrentPlayer(rootService)
         game.gameState = GameState.TILEDRAWN
         player.drawnTiles = mutableListOf(Tile(TileType.BLUE), Tile(TileType.BLUE),
             Tile(TileType.BLUE),Tile(TileType.BLUE))
         playerActionService.selectPatternLine(3)
-        assertEquals(4, player.board.patternLines[3].size)
+        assert(player.board.patternLines[3].remainingCapacity() == 0)
 
         //Place 5 Tiles on patternLines[4]
+        player = getCurrentPlayer(rootService)
         game.gameState = GameState.TILEDRAWN
         player.drawnTiles = mutableListOf(Tile(TileType.RED), Tile(TileType.RED),
             Tile(TileType.RED),Tile(TileType.RED),Tile(TileType.RED))
         playerActionService.selectPatternLine(4)
-        assertEquals(5, player.board.patternLines[4].size)
+        assert(player.board.patternLines[4].remainingCapacity() == 0)
     }
 }
