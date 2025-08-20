@@ -2,6 +2,7 @@ package service
 
 import service.bot.BotService
 import entity.AzulHistory
+import service.network.NetworkService
 
 /**
  * This class serves as the root service for the game, managing
@@ -12,6 +13,7 @@ class RootService {
     val playerActionService = PlayerActionService(this)
     val botService = BotService(this)
     val timeMaschineService = TimeMachineService(this)
+    val networkService = NetworkService(this)
 
     /**
      * The currently active game. Can be `null`, if no game has started yet.
@@ -26,6 +28,7 @@ class RootService {
     fun addRefreshable(newRefreshable: Refreshable) {
         gameService.addRefreshable(newRefreshable)
         playerActionService.addRefreshable(newRefreshable)
+        networkService.addRefreshable(newRefreshable)
     }
 
     /**
