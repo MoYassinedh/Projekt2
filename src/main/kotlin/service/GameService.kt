@@ -109,7 +109,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         val game = getCurrentGame(rootService)
         check(game.gameState == GameState.TILEPLACED)
 
-        if (game.factories.all { it.isNotEmpty() } || game.table.isNotEmpty()) {
+        if (game.factories.any { it.isNotEmpty() } || game.table.isNotEmpty()) {
             game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
 
             game.gameState = GameState.STARTNEWTURN
