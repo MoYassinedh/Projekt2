@@ -1,15 +1,23 @@
 package gui.components
 
+import entity.Tile
+import entity.TileType
+import getCurrentGame
+import service.RootService
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
 import tools.aqua.bgw.components.layoutviews.GridPane
+import tools.aqua.bgw.util.BidirectionalMap
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
+import tools.aqua.bgw.visual.Visual
 
 /**
  * This class represents the factory in Azul.
  */
-class Factory(posX:Int, posY:Int, numberPlayers: Int): GridPane<GridPane<TokenView>>(
+class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootService): GridPane<GridPane<TokenView>>(
     posX = posX, posY = posY, columns = 3, rows = 3, spacing = 20){
+
+    private val tokenMap: BidirectionalMap<Tile, TokenView> = BidirectionalMap()
 
     val list = mutableListOf<GridPane<TokenView>>()
 
@@ -55,10 +63,45 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int): GridPane<GridPane<TokenVi
 
         //fill factories with transparent Token, so they will be shown
         for(l in list){
-            l[0, 0] = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
-            l[0, 1] = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
-            l[1, 0] = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
-            l[1, 1] = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
+            l[0, 0] = addToFactory(ColorVisual(255, 255, 255, 0.0))
+            l[0, 1] = addToFactory(ColorVisual(255, 255, 255, 0.0))
+            l[1, 0] = addToFactory(ColorVisual(255, 255, 255, 0.0))
+            l[1, 1] = addToFactory(ColorVisual(255, 255, 255, 0.0))
         }
+    }
+
+    fun updateFactories(){
+        tokenMap.clear()
+
+        val listOfFactories = getCurrentGame(rootService).factories
+        for(i in 0..listOfFactories.size-1){
+            var row=0
+            var column=0
+            for(j in 0..listOfFactories[i].size-1){
+                val token = listOfFactories[i][j]
+                val tokenView : TokenView?
+                when(token.tileType){
+                    TileType.BLUE -> tokenView = addToFactory(ImageVisual("FlieseBlau.png"))
+                    TileType.YELLOW -> tokenView = addToFactory(ImageVisual("FlieseGelb.png"))
+                    TileType.RED -> tokenView = addToFactory(ImageVisual("FlieseRot.png"))
+                    TileType.BLACK -> tokenView = addToFactory(ImageVisual("FlieseSchwarz.png"))
+                    TileType.WHITE ->  tokenView = addToFactory(ImageVisual("FlieseHellblau.png"))
+                    else -> continue
+                }
+                list[i][row, column] = tokenView
+                tokenMap.add(token, tokenView)
+
+                column++
+                if(column==list[i].columns)
+                {
+                    column=0
+                    row++
+                }
+            }
+        }
+    }
+
+    private fun addToFactory(visual: Visual): TokenView {
+        return TokenView(width = 45, height = 45, visual = visual)
     }
 }

@@ -33,7 +33,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     private val smallBoard1 = Board(posX = 1450, posY = 740, size = 0.6, rootService)
     private var boards: MutableList<Board> = mutableListOf()
 
-    private var factories = Factory(posX = 350, posY = 250, numberPlayers = 3)
+    private var factories = Factory(posX = 350, posY = 250, numberPlayers = 3, rootService)
 
     private val table = GridPane<TokenView>(posX = 800, posY = 200, columns = 7, rows = 4, spacing = 10,
         visual = ColorVisual(45, 90, 80))
@@ -189,7 +189,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         updatePlayerBoards()
         tokenMap.clear()
         initializeDrawBagView()
-        factories = Factory(posX = 350, posY = 250, numberPlayers = getCurrentGame(rootService).players.size)
+        factories = Factory(posX = 350, posY = 250, numberPlayers = getCurrentGame(rootService).players.size, rootService)
         addComponents(factories)
         fillFactory()
     }
