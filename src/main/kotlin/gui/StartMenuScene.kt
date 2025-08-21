@@ -12,8 +12,7 @@ import tools.aqua.bgw.visual.ColorVisual
  * the "main Menu" in [ScoreBoardScene] are clicked.There is a [playLocalButton] to start a local game,
  * a [playOnlineButton] to start an online game and also a [quitButton] to end the program.
  */
-
-class StartMenuScene () : MenuScene(1000, 1000), Refreshable {
+class StartMenuScene: MenuScene(1000, 1000), Refreshable {
 
     val playLocalButton: Button = Button(
         width = 400, height = 100,
