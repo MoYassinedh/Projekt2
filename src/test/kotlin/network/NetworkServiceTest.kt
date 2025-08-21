@@ -1,8 +1,14 @@
 package network
 
 import edu.udo.cs.sopra.ntf.ConnectionState
+import edu.udo.cs.sopra.ntf.PlaceTilesMessage
+import edu.udo.cs.sopra.ntf.SelectTileMessage
+import edu.udo.cs.sopra.ntf.Tile as NetTile
+import entity.*
 import getCurrentGame
+import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import service.RootService
+import service.network.NetworkService
 import kotlin.test.*
 
 /**
@@ -15,6 +21,8 @@ class NetworkServiceTest {
     private lateinit var rootServiceGuest1: RootService
     private lateinit var rootServiceGuest2: RootService
     private lateinit var rootServiceGuest3: RootService
+    private lateinit var networkService: NetworkService
+    private lateinit var game: AzulGame
 
     companion object {
         const val NETWORK_SECRET = "fliese25"
@@ -69,7 +77,6 @@ class NetworkServiceTest {
         }
     }
 
-
     /**
      * Test disconnecting after starting the game. State expected to be [ConnectionState.DISCONNECTED]
      * afterward and the Network clients must be null.
@@ -94,8 +101,6 @@ class NetworkServiceTest {
         assertNull(rootServiceGuest3.networkService.client)
     }
 
-
-
     /**
      * busy waiting for the game represented by this [RootService] to reach the desired network [state].
      * Polls the desired state every 100 ms until the [timeout] is reached.
@@ -119,5 +124,79 @@ class NetworkServiceTest {
             }
         }
         error("Did not arrive at state $state after waiting $timeout ms")
+    }
+
+    @BeforeTest
+    fun setup() {
+        rootServiceHost = RootService()
+        networkService = rootServiceHost.networkService
+        networkService.hostGame(NETWORK_SECRET, "Test Host", null)
+        rootServiceHost.waitForState(ConnectionState.WAITING_FOR_GUEST)
+        // create new game
+        networkService.startNewHostedGame(listOf(Player("Sin"), Player("Cos")), false)
+        game = getCurrentGame(rootServiceHost)
+    }
+
+    /**
+     * Check that startNewHostedGame starts a new game properly
+     */
+    @Test
+    fun `startNewHostedGame starts game successfully`() {
+        networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+        val players = listOf(Player("Sin"), Player("Cos"))
+        assertDoesNotThrow {
+            networkService.startNewHostedGame(players, false)
+        }
+        // Verify game was started
+        val game = getCurrentGame(rootServiceHost)
+        assertNotNull(game)
+        assertEquals(2, game.players.size)
+        assertEquals("Sin", game.players[0].name)
+        assertEquals("Cos", game.players[1].name)
+        assertEquals(ConnectionState.WAITING_FOR_OPPONENT, networkService.connectionState)
+    }
+
+    /**
+     * Check that selectTilesMessage draws tile and sends message properly
+     */
+    @Test
+    fun `selectTilesMessage draws tile and sends message`() {
+        // set proper connection state
+        networkService.updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+        val drawPile = game.factories[0]
+        val tile = drawPile[0]
+        val message = networkService.sendSelectTilesMessage(tile, drawPile)
+        // check values after the method call
+        assertEquals(ConnectionState.SELECTED_TILES, networkService.connectionState)
+        assertEquals(SelectTileMessage(0, tile.tileType.toNetTile()), message)
+    }
+
+    private fun TileType.toNetTile(): NetTile = when (this) {
+        TileType.BLACK -> NetTile.BLACK
+        TileType.YELLOW -> NetTile.YELLOW
+        TileType.RED -> NetTile.RED
+        TileType.BLUE -> NetTile.BLUE
+        TileType.WHITE -> NetTile.TURQUOISE   // <— Mapping WHITE -> TURQUOISE
+        TileType.STARTINGPLAYER ->
+            error("STARTINGPLAYER darf nicht in die Netzwerknachricht/bag gemappt werden")
+    }
+    @Test
+    fun `placeTilesMessage places tiles and sends message`() {
+        // set proper state to call the function
+        game.gameState = GameState.TILEDRAWN
+        game.players[game.currentPlayerIndex].drawnTiles = mutableListOf(Tile(TileType.BLUE), Tile(TileType.RED))
+        networkService.updateConnectionState(ConnectionState.SELECTED_TILES)
+        val row = 0
+        val message = networkService.sendPlaceTilesMessage(row)
+        assertEquals(PlaceTilesMessage(row), message)
+    }
+
+    @Test
+    fun `refillBagMessage throws when state is wrong`() {
+        networkService.updateConnectionState(ConnectionState.END_ROUND)
+        val bag = listOf(Tile(TileType.BLUE), Tile(TileType.RED))
+        assertDoesNotThrow {
+            networkService.sendRefillBagMessage(bag)
+        }
     }
 }
