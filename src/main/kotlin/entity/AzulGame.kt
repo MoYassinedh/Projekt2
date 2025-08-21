@@ -9,13 +9,13 @@ package entity
  */
 class AzulGame (playerList: List<Player>){
     var currentPlayerIndex: Int = 0
-    val table: MutableList<Tile> = mutableListOf()
     val players: List<Player> = playerList
     val factories: Array<MutableList<Tile>> = initializeFactory()
     var gameState: GameState = GameState.STARTGAME
     val drawBag: MutableList<Tile> = initializeBag()
     val discardBag: MutableList<Tile> = mutableListOf()
     val startingPlayerTile: Tile = Tile(TileType.STARTINGPLAYER)
+    val table: MutableList<Tile> = mutableListOf(startingPlayerTile)
     val botSpeed: Long = 0 // TODO
 
 
