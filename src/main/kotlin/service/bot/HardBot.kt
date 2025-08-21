@@ -7,6 +7,7 @@ import entity.TileType
 import entity.Tile
 import getCurrentGame
 import getEndScore
+import getRoundScore
 import service.RootService
 import wallTemplate
 
@@ -73,11 +74,10 @@ class HardBot(private val rootService: RootService) {
         // wall + floorLine:
 
         // +15 for each roundScore and endScore (handles wall and floorLine scores)
-        //TODO:
-        // val newTileIndices = rootService.gameService.fillWalls( mit state und nur einem Player )
-        // if (!newTileIndices.isNullOrEmpty()) {
-        // reward += 15 * getRoundScore(player.board, newTileIndices)
-        // }
+        val newTileIndices = rootService.gameService.fillWalls(state, true)[player]
+        if (!newTileIndices.isNullOrEmpty()) {
+            reward += 15 * getRoundScore(player.board, newTileIndices)
+        }
         reward += 15 * getEndScore(wall)
 
         // +2 for each tile in a middle-placed
