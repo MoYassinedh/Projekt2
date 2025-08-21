@@ -237,7 +237,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
                         TileType.WHITE -> tokenView = addToken(65,65,ImageVisual("FlieseHellblau.png"))
                         else -> continue
                     }
-                    wall[i, j] = tokenView
+                    wall[j, i] = tokenView
                     tokenMap.add(token, tokenView)
                 }
             }
@@ -248,30 +248,31 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
      * Adds one tile of all full patternLines to the wall.
      */
     fun fillWall(){
-        for(row in 0..patternLinesView.size-1) {
-            if(patternLinesView[row].numberOfComponents() == (row+1)) {
-                when(patternLinesView[row].components[0].visual) {
+        for(index in 0..patternLinesView.size-1) {
+            if(patternLinesView[index].numberOfComponents() == (index+1)) {
+                when(patternLinesView[index].components[0].visual) {
                     ImageVisual("FlieseBlau.png") ->
-                        addToWall(row,0, ImageVisual("FlieseBlau.png"))
+                        addToWall(index,0, ImageVisual("FlieseBlau.png"))
                     ImageVisual("FlieseGelb.png") ->
-                        addToWall(row,1, ImageVisual("FlieseGelb.png"))
+                        addToWall(index,1, ImageVisual("FlieseGelb.png"))
                     ImageVisual("FlieseRot.png") ->
-                        addToWall(row,2, ImageVisual("FlieseRot.png"))
+                        addToWall(index,2, ImageVisual("FlieseRot.png"))
                     ImageVisual("FlieseSchwarz.png") ->
-                        addToWall(row,3, ImageVisual("FlieseSchwarz.png"))
+                        addToWall(index,3, ImageVisual("FlieseSchwarz.png"))
                     ImageVisual("FlieseHellblau.png") ->
-                        addToWall(row,4, ImageVisual("FlieseHellblau.png"))
+                        addToWall(index,4, ImageVisual("FlieseHellblau.png"))
                 }
             }
         }
-        DelayAnimation(250)
+        DelayAnimation(2000)
     }
 
     private fun addToWall(row: Int, pos: Int, visual: Visual) {
-        val pos = wall[row, (row + pos) % 5]
+        val pos = wall[(row + pos) % 5, row]
         checkNotNull(pos)
         pos.visual = visual
         patternLinesView[row].removeAll{token -> token.visual == visual}
+        DelayAnimation(2000)
     }
 
     /**
