@@ -1,7 +1,6 @@
 package service
 
 import entity.*
-import getCurrentPlayer
 import getNewGame
 import org.junit.jupiter.api.assertThrows
 import service.bot.BotService
