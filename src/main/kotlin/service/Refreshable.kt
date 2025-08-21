@@ -86,6 +86,9 @@ interface Refreshable {
      */
     fun refreshAfterLoadGame() {}
 
+    /**
+     * This Refresh is called when a player finished his turn.
+     */
     fun refreshAfterEndOfRound(){}
 
     /**

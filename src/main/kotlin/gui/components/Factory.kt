@@ -50,8 +50,8 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
             3   -> num = 7
             4   -> num = 9
         }
-        for(i in 0..columns-1){
-            for (j in 0..rows-1){
+        for(i in 0..<columns){
+            for (j in 0..<rows){
                 this[j,i] = GridPane(posX = 0, posY = 0, columns = 2, rows = 2, spacing = 2,
                     visual = ImageVisual("Fabrik.png"))
                 val factory = this[j,i]
@@ -73,25 +73,27 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
         }
     }
 
+    /**
+     * updates the factories in the UI
+     */
     fun updateFactories(){
         tokenMapList.clear()
         repeat(20){
-            tokenMapList.add(BidirectionalMap<Tile, TokenView>())
+            tokenMapList.add(BidirectionalMap())
         }
 
         val listOfFactories = getCurrentGame(rootService).factories
-        for(i in 0..listOfFactories.size-1){
+        for(i in 0..<listOfFactories.size){
             var row=0
             var column=0
-            for(j in 0..listOfFactories[i].size-1){
+            for(j in 0..<listOfFactories[i].size){
                 val token = listOfFactories[i][j]
-                val tokenView : TokenView?
-                when(token.tileType){
-                    TileType.BLUE -> tokenView = addToFactory(ImageVisual("FlieseBlau.png"))
-                    TileType.YELLOW -> tokenView = addToFactory(ImageVisual("FlieseGelb.png"))
-                    TileType.RED -> tokenView = addToFactory(ImageVisual("FlieseRot.png"))
-                    TileType.BLACK -> tokenView = addToFactory(ImageVisual("FlieseSchwarz.png"))
-                    TileType.WHITE ->  tokenView = addToFactory(ImageVisual("FlieseHellblau.png"))
+                val tokenView = when(token.tileType){
+                    TileType.BLUE -> addToFactory(ImageVisual("FlieseBlau.png"))
+                    TileType.YELLOW -> addToFactory(ImageVisual("FlieseGelb.png"))
+                    TileType.RED -> addToFactory(ImageVisual("FlieseRot.png"))
+                    TileType.BLACK -> addToFactory(ImageVisual("FlieseSchwarz.png"))
+                    TileType.WHITE -> addToFactory(ImageVisual("FlieseHellblau.png"))
                     else -> continue
                 }
                 tokenView.onMouseClicked={
@@ -101,7 +103,7 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
                 }
                 list[i][row, column] = tokenView
                 var index = 0
-                while(index in 0..tokenMapList.size-1) {
+                while(index in 0..<tokenMapList.size) {
                     if(tokenMapList[index].add(token, tokenView)){
                         index = tokenMapList.size
                     }

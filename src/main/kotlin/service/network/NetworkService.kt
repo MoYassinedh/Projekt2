@@ -268,8 +268,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * Function that sends the [sendRefillBagMessage] and updates the Connection state. The next state depends on whether
-     * the next player is the host or not. If the next player is the host, the state changes
+     * Function that sends the [sendRefillBagMessage] and updates the Connection state. The next state depends on
+     * whether the next player is the host or not. If the next player is the host, the state changes
      * to [ConnectionState.PLAYING_MY_TURN] else the state changes to [ConnectionState.WAITING_FOR_OPPONENT]
      */
     fun sendRefillBagMessage(message: RefillBagMessage) {
