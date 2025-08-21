@@ -82,10 +82,11 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
     /**
      * Loads a previously saved game state.
      * @param [String] name of the game json file to load
+     * @return [AzulGame] the current game state after loading
      * @throws IllegalArgumentException if a file of the given name does not exist
      * @throws JsonSyntaxException if the given file does not represent a [AzulHistory] Object
      */
-    fun loadGame(gameFileName: String){
+    fun loadGame(gameFileName: String) : AzulGame {
         val gameFile = File(
             getSavedGamesDirectory(),
             "$gameFileName.json"
@@ -105,6 +106,7 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
 
         rootService.gameHistory = gameHistory
         onAllRefreshables { refreshAfterLoadGame() }
+        return checkNotNull(rootService.gameHistory).currentGameState
     }
 
     /**
