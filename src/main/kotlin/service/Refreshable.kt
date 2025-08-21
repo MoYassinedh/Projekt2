@@ -50,10 +50,6 @@ interface Refreshable {
      */
     fun refreshAfterDrawFromTable () {}
 
-    /**
-     * This Refresh is called when a Round is finished.
-     */
-    fun refreshAfterFactoryRefill () {}
 
     /**
      * This Refresh is called when a player has finished their turn.
