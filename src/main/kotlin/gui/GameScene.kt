@@ -324,7 +324,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 tokenMapList.forEach { tokenMap ->
                     if (tokenMap.containsBackward(tileView)) {
                         tile = tokenMap.backward(tileView)
-                        print("Table: ${tile} \n")
+                        // print("Table: ${tile} \n")
                         //tokenMap.removeBackward(tileView)
                     }
                 }
