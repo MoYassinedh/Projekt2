@@ -276,6 +276,21 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         bigBoard.removeMouseHandler()
     }
 
+    override fun refreshAfterPushAllToFloorLine(){
+        val list = mutableListOf<TokenView>()
+        for(tileView in drawnTilesView.components)
+        {
+            tokenMapList.forEach { tokenMap ->
+                if (tokenMap.containsBackward(tileView)) {
+                    tokenMap.removeBackward(tileView)
+                }
+            }
+            list.add(tileView)
+        }
+        boardMap[getCurrentPlayer(rootService)].addToFloorLine(list)
+        drawnTilesView.clear()
+        bigBoard.removeMouseHandler()
+    }
 
     /**
      * This Refresh is called after drawing tiles from the factory.

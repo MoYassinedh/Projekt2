@@ -41,7 +41,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
     val patternLinesView = listOf(patternLine1, patternLine2, patternLine3, patternLine4, patternLine5)
 
     val floorLine = LinearLayout<TokenView>(posX=(25+0)*size, posY=(60+340)*size, width=595*size,
-        height=75*size, spacing=20)
+        height=75*size, spacing=15*size, alignment = Alignment.CENTER_LEFT)
 
     val wall = GridPane<TokenView>(posX = 563*size,posY = 185*size,columns = 5,rows = 5,spacing = 5*size)
 
@@ -183,29 +183,25 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
      */
     private fun updateFloorLine(board: Board){
         floorLine.clear()
-        for(i in 0..board.floorLine.size-1)
+        for(token in board.floorLine)
         {
-            val it = board.floorLine.iterator()
-            while(it.hasNext()){
-                var tokenView: TokenView?
-                val token = it.next()
-                when(token.tileType){
-                    TileType.BLUE -> tokenView = addToken(75,75,
-                        ImageVisual("FlieseBlau.png"))
-                    TileType.YELLOW -> tokenView = addToken(75,75,
-                        ImageVisual("FlieseGelb.png"))
-                    TileType.RED -> tokenView = addToken(75,75,
-                        ImageVisual("FlieseRot.png"))
-                    TileType.BLACK -> tokenView = addToken(75,75,
-                        ImageVisual("FlieseSchwarz.png"))
-                    TileType.WHITE -> tokenView = addToken(75,75,
-                        ImageVisual("FlieseHellblau.png"))
-                    TileType.STARTINGPLAYER -> tokenView = addToken(75,75,
-                        ImageVisual("FlieseStartspieler.png"))
-                }
-                patternLinesView[i].add(tokenView)
-                tokenMap.add(token, tokenView)
+            var tokenView: TokenView?
+            when(token.tileType){
+                TileType.BLUE -> tokenView = addToken(75,75,
+                    ImageVisual("FlieseBlau.png"))
+                TileType.YELLOW -> tokenView = addToken(75,75,
+                    ImageVisual("FlieseGelb.png"))
+                TileType.RED -> tokenView = addToken(75,75,
+                    ImageVisual("FlieseRot.png"))
+                TileType.BLACK -> tokenView = addToken(75,75,
+                    ImageVisual("FlieseSchwarz.png"))
+                TileType.WHITE -> tokenView = addToken(75,75,
+                    ImageVisual("FlieseHellblau.png"))
+                TileType.STARTINGPLAYER -> tokenView = addToken(75,75,
+                    ImageVisual("FlieseStartspieler.png"))
             }
+            floorLine.add(tokenView)
+            tokenMap.add(token, tokenView)
         }
     }
 
@@ -282,11 +278,11 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
      */
     fun addToPatternLine(index:Int, list :MutableList<TokenView>){
         when(index){
-            1 -> addNotEmpty(list, 0)
-            2 -> repeat(2) {addNotEmpty(list, 1)}
-            3 -> repeat(3) {addNotEmpty(list, 2)}
-            4 -> repeat(4) {addNotEmpty(list, 3)}
-            5 -> repeat(5) {addNotEmpty(list, 4)}
+            0 -> addNotEmpty(list, 0)
+            1 -> repeat(2) {addNotEmpty(list, 1)}
+            2 -> repeat(3) {addNotEmpty(list, 2)}
+            3 -> repeat(4) {addNotEmpty(list, 3)}
+            4 -> repeat(5) {addNotEmpty(list, 4)}
             else -> return
         }
         if(list.isNotEmpty()){
@@ -301,7 +297,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
      * @param index of patternLine, starting at 0
      */
     private fun addNotEmpty(list: MutableList<TokenView>, index: Int){
-        if(list.isNotEmpty() && patternLinesView[index].numberOfComponents() <= index){
+        if(list.isNotEmpty() && patternLinesView[index].numberOfComponents() < index+1){
             patternLinesView[index].add(addToken(65,65,list[0].visual))
             list.removeAt(0)
         }
@@ -313,7 +309,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
      */
     fun addToFloorLine(list :MutableList<TokenView>) : MutableList<TokenView>{
         for(l in list) {
-            if (floorLine.numberOfComponents() <= 7) {
+            if (floorLine.numberOfComponents() < 7) {
                 floorLine.add(addToken(75,75, visual = l.visual))
             }
         }
