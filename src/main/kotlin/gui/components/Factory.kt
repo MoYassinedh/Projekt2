@@ -83,27 +83,28 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
         }
 
         val listOfFactories = getCurrentGame(rootService).factories
-        for(i in 0..<listOfFactories.size){
+        for(i in 0..listOfFactories.size-1){
             var row=0
             var column=0
-            for(j in 0..<listOfFactories[i].size){
+            for(j in 0..listOfFactories[i].size-1){
                 val token = listOfFactories[i][j]
-                val tokenView = when(token.tileType){
-                    TileType.BLUE -> addToFactory(ImageVisual("FlieseBlau.png"))
-                    TileType.YELLOW -> addToFactory(ImageVisual("FlieseGelb.png"))
-                    TileType.RED -> addToFactory(ImageVisual("FlieseRot.png"))
-                    TileType.BLACK -> addToFactory(ImageVisual("FlieseSchwarz.png"))
-                    TileType.WHITE -> addToFactory(ImageVisual("FlieseHellblau.png"))
-                    else -> continue
+                val tokenView : TokenView?
+                when(token.tileType){
+                    TileType.BLUE -> tokenView = addToFactory(ImageVisual("FlieseBlau.png"))
+                    TileType.YELLOW -> tokenView = addToFactory(ImageVisual("FlieseGelb.png"))
+                    TileType.RED -> tokenView = addToFactory(ImageVisual("FlieseRot.png"))
+                    TileType.BLACK -> tokenView = addToFactory(ImageVisual("FlieseSchwarz.png"))
+                    TileType.WHITE ->  tokenView = addToFactory(ImageVisual("FlieseHellblau.png"))
+                    else -> tokenView = addToFactory(ColorVisual(255, 255, 255, 0.0))
                 }
                 tokenView.onMouseClicked={
                     getCurrentGame(rootService).let {
                         rootService.playerActionService.draw(token,listOfFactories[i])
                     }
                 }
-                list[i][row, column] = tokenView
+                list[i][column, row] = tokenView
                 var index = 0
-                while(index in 0..<tokenMapList.size) {
+                while(index in 0..tokenMapList.size-1) {
                     if(tokenMapList[index].add(token, tokenView)){
                         index = tokenMapList.size
                     }

@@ -162,9 +162,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         when(game.players.size) {
             2 ->  boards = mutableListOf(bigBoard, smallBoard1)
             3 -> {boards = mutableListOf(bigBoard, smallBoard1, smallBoard2)
-                    addComponents(smallBoard2)}
+                addComponents(smallBoard2)}
             4 -> {boards = mutableListOf(bigBoard, smallBoard1, smallBoard2, smallBoard3)
-                    addComponents(smallBoard2, smallBoard3)}
+                addComponents(smallBoard2, smallBoard3)}
         }
         updatePlayerBoards()
         tokenMap.clear()
@@ -173,6 +173,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         addComponents(factories)
         factories.updateFactories()
         initializeTable()
+
+        updateAll()
     }
 
     /**
@@ -192,16 +194,17 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * Updates all views.
      */
     private fun updateAll(){
+        tokenMap.clear()
         updatePlayerBoards()
         for(board in boards){
             board.updateView(boardMap.backward(board).board)
         }
         factories.updateFactories()
         updateTable()
+        updateDrawnTilesView()
     }
 
     private fun updateTable(){
-        tokenMap.clear()
         val table = getCurrentGame(rootService).table
 
         var row=0
@@ -222,15 +225,38 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 TileType.STARTINGPLAYER -> TokenView(width = 45, height = 45,
                     visual = (ImageVisual("FlieseStartspieler.png")))
             }
-            tableView[row, column] = tokenView
+            tableView[column, row] = tokenView
             tokenMap.add(token, tokenView)
 
-            column++
-            if(column==tableView.columns)
+            row++
+            if(row==tableView.rows)
             {
-                column=0
-                row++
+                row=0
+                column++
             }
+        }
+    }
+
+    private fun updateDrawnTilesView(){
+        drawnTilesView.clear()
+        val drawnTiles = getCurrentPlayer(rootService).drawnTiles
+        for (token in drawnTiles){
+            val tokenView = when(token.tileType){
+                TileType.BLUE -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseBlau.png")))
+                TileType.YELLOW -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseGelb.png")))
+                TileType.RED -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseRot.png")))
+                TileType.BLACK -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseSchwarz.png")))
+                TileType.WHITE ->  TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseHellblau.png")))
+                TileType.STARTINGPLAYER -> TokenView(width = 45, height = 45,
+                    visual = (ImageVisual("FlieseStartspieler.png")))
+            }
+            drawnTilesView.add(tokenView)
+            tokenMap.add(token, tokenView)
         }
     }
 
@@ -247,6 +273,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             list.add(tokenMap[currentPlayer.drawnTiles[i]])
         }
         boardMap[getCurrentPlayer(rootService)].addToPatternLine(selectedLine, list)
+        drawnTilesView.clear()
         bigBoard.removeMouseHandler()
     }
 
@@ -264,12 +291,13 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 factories.tokenMapList.forEach { tokenMap ->
                     if (tokenMap.containsBackward(checkNotNull(tileView))) {
                         tile = tokenMap.backward(tileView)
+                        tokenMap.removeBackward(tileView)
                     }
                 }
-                checkNotNull(tileView).removeFromParent() // all tiles will be removed from factory
+                selectedFactory[column, row] = null // all tiles will be removed from factory
 
                 if(tile == player.drawnTiles[0]){
-                    tileView.apply { width= 65.0; height =65.0 }
+                    checkNotNull(tileView).apply { width= 65.0; height =65.0 }
                     drawnTilesView.add(tileView)
                 }
                 selectedFactory[column, row] = transparent // indicates empty place
@@ -280,6 +308,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 }
             }
         }
+        factories.updateFactories()
         bigBoard.addMouseHandler()
     }
 
