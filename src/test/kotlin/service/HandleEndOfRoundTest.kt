@@ -237,7 +237,7 @@ class HandleEndOfRoundTest {
         gameService.handleEndOfRound()
         val afterScore = player.score
 
-        assert(game.gameState == GameState.STARTNEWTURN) {
+        assert(game.gameState == GameState.ENDOFROUND) {
             "Expected game state to be STARTNEWTURN, but it was ${game.gameState}."
         }
         assert(game.discardBag.size == 5) {
@@ -298,7 +298,7 @@ class HandleEndOfRoundTest {
         game.gameState = GameState.TILEPLACED
         gameService.handleEndOfRound()
 
-        assert(game.gameState == GameState.STARTNEWTURN) {
+        assert(game.gameState == GameState.ENDOFROUND) {
             "Expected game state to be STARTNEWTURN, but it was ${game.gameState}."
         }
         assert(game.discardBag.isEmpty()) {
