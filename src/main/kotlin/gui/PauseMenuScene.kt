@@ -12,7 +12,7 @@ import tools.aqua.bgw.visual.ColorVisual
  * a [continueButton] to continue the running local game
  */
 
-class PauseMenuScene (): MenuScene(1000, 1000), Refreshable  {
+class PauseMenuScene: MenuScene(1000, 1000), Refreshable {
 
     val continueButton: Button = Button(
         width = 400, height = 100,

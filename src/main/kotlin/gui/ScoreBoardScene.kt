@@ -14,7 +14,7 @@ import tools.aqua.bgw.visual.ColorVisual
  * as well as the score. Also, there are three buttons: one for starting a new game , one for
  * quitting the program and one to get back to the [StartMenuScene]
  */
-class ScoreBoardScene () : MenuScene(1080,1080), Refreshable {
+class ScoreBoardScene: MenuScene(1080,1080), Refreshable {
 
 
     val quitButton = Button(
