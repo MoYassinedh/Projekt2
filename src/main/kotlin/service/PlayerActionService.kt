@@ -94,7 +94,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      */
     fun draw(drawnTile: Tile, drawPile: MutableList<Tile>) {
         val game = getCurrentGame(rootService)
-        check(game.gameState == GameState.STARTGAME || game.gameState == GameState.STARTNEWTURN) {
+        check(game.gameState == GameState.STARTGAME || game.gameState == GameState.STARTNEWTURN ||
+        game.gameState == GameState.ENDOFROUND) {
             "Wrong game state."
         }
         check(drawPile.contains(drawnTile)) { "Pile does not contain the tile." }

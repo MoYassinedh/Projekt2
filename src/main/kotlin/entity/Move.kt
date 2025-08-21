@@ -1,7 +1,5 @@
 package entity
 
-import kotlin.collections.get
-
 /**
  * Bot Move
  */
@@ -26,6 +24,9 @@ class Move(    val tileType: TileType,
 
     }
 
+    /**
+     * This method simulates the drawing of a tile from the draw pile.
+     */
     fun simulateDraw(state: AzulGame){
         val drawnTile = Tile(this.tileType)
         val currentPlayer = state.players[state.currentPlayerIndex]
@@ -59,6 +60,9 @@ class Move(    val tileType: TileType,
 
     }
 
+    /**
+     * This method simulates the selection of a pattern line.
+     */
     fun simulateSelectPatternLine(state: AzulGame, selectedLine:Int){
         val currentPlayer = state.players[state.currentPlayerIndex]
         val patternLine = currentPlayer.board.patternLines[selectedLine]
@@ -78,6 +82,9 @@ class Move(    val tileType: TileType,
         drawnTiles.clear()
     }
 
+    /**
+     * This method simulates pushing all drawn tiles to the floor line.
+     */
     fun simulatePushAllToFloorLine(state: AzulGame){
         val currentPlayer = state.players[state.currentPlayerIndex]
         for (tile in currentPlayer.drawnTiles) {

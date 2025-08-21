@@ -1,13 +1,15 @@
 package service
 
 import entity.AzulGame
-import entity.AzulHistory
 import entity.Tile
 import entity.TileType
 import getNewGame
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 
+/**
+ * This class tests the refillBag functionality of the game.
+ */
 class RefillBagTest {
     private val rootService = RootService()
     private val gameService = GameService(rootService)
