@@ -16,7 +16,7 @@ import service.RootService
  * This class provides the logic for the bot's actions in the game.
  */
 open class BotService(val rootService: RootService): AbstractRefreshingService() {
-    private val canDraw = listOf(GameState.STARTNEWTURN, GameState.STARTGAME)
+    private val canDraw = listOf(GameState.STARTNEWTURN, GameState.STARTGAME, GameState.ENDOFROUND)
     private val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
     private val botBehavior = HardBot(rootService)
 
