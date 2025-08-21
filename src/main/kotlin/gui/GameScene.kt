@@ -25,7 +25,7 @@ import tools.aqua.bgw.visual.ImageVisual
  * This class represents the game scene of Azul.
  */
 class GameScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
-    private val tokenMap: BidirectionalMap<Tile, TokenView> = BidirectionalMap()
+    private val tokenMapList: MutableList<BidirectionalMap<Tile, TokenView>> = mutableListOf()
     private val boardMap: BidirectionalMap<Player, Board> = BidirectionalMap()
 
     private val bigBoard = Board(posX = 80, posY = 500, size = 1.2, rootService)
@@ -113,31 +113,17 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * fills table with transparent Token, so the table is shown.
      */
     private fun initializeTable() {
+        tokenMapList.clear()
+        repeat(20){
+            tokenMapList.add(BidirectionalMap())
+        }
+
         for (i in 0..tableView.rows-1) {
             for (j in 0..tableView.columns-1) {
                 tableView[j, i] = transparent
             }
         }
         tableView[0, 0] = TokenView(width = 45, height = 45, visual = ImageVisual("FlieseStartspieler.png"))
-    }
-
-    /**
-     * fills the [drawBagView] with 100 [TokenView]
-     */
-    private fun initializeDrawBagView() {
-        drawBagView.clear()
-        tokenMap.clear()
-        for(tile in getCurrentGame(rootService).drawBag){
-            val tileView = when(tile.tileType){
-                TileType.BLUE -> TokenView(width = 45, height = 45,visual = ImageVisual("FlieseBlau.png"))
-                TileType.BLACK ->TokenView(width = 45, height = 45,visual =  ImageVisual("FlieseSchwarz.png"))
-                TileType.RED -> TokenView(width = 45, height = 45,visual =ImageVisual("FlieseRot.png"))
-                TileType.WHITE -> TokenView(width = 45, height = 45,visual = ImageVisual("FlieseHellblau.png"))
-                else-> TokenView(width = 45, height = 45,visual = ImageVisual("FlieseGelb.png"))
-            }
-            drawBagView.add(tileView)
-            tokenMap.add(tile to tileView)
-        }
     }
 
     /**
@@ -167,8 +153,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 addComponents(smallBoard2, smallBoard3)}
         }
         updatePlayerBoards()
-        tokenMap.clear()
-        initializeDrawBagView()
         factories = Factory(posX=350, posY=250, numberPlayers=getCurrentGame(rootService).players.size, rootService)
         addComponents(factories)
         factories.updateFactories()
@@ -194,39 +178,73 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * Updates all views.
      */
     private fun updateAll(){
-        tokenMap.clear()
         updatePlayerBoards()
         for(board in boards){
             board.updateView(boardMap.backward(board).board)
         }
         factories.updateFactories()
         updateTable()
-        updateDrawnTilesView()
     }
 
     private fun updateTable(){
+        tokenMapList.clear()
+        repeat(20){
+            tokenMapList.add(BidirectionalMap())
+        }
+
+        for(i in 0..tableView.columns-1)
+        {
+            for(j in 0..tableView.rows-1){
+                tableView[i,j] = transparent
+            }
+        }
+
+
         val table = getCurrentGame(rootService).table
 
         var row=0
         var column=0
-        for(i in 0..table.size-1){
+        for(i in 0..table.size-1) {
             val token = table[i]
-            val tokenView = when(token.tileType){
-                TileType.BLUE -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseBlau.png")))
-                TileType.YELLOW -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseGelb.png")))
-                TileType.RED -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseRot.png")))
-                TileType.BLACK -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseSchwarz.png")))
-                TileType.WHITE ->  TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseHellblau.png")))
-                TileType.STARTINGPLAYER -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseStartspieler.png")))
+            val tokenView = when (token.tileType) {
+                TileType.BLUE -> TokenView(
+                    width = 45, height = 45, visual = (ImageVisual("FlieseBlau.png"))
+                )
+
+                TileType.YELLOW -> TokenView(
+                    width = 45, height = 45, visual = (ImageVisual("FlieseGelb.png"))
+                )
+
+                TileType.RED -> TokenView(
+                    width = 45, height = 45, visual = (ImageVisual("FlieseRot.png"))
+                )
+
+                TileType.BLACK -> TokenView(
+                    width = 45, height = 45, visual = (ImageVisual("FlieseSchwarz.png"))
+                )
+
+                TileType.WHITE -> TokenView(
+                    width = 45, height = 45, visual = (ImageVisual("FlieseHellblau.png"))
+                )
+
+                TileType.STARTINGPLAYER -> TokenView(
+                    width = 45, height = 45, visual = (ImageVisual("FlieseStartspieler.png"))
+                )
             }
             tableView[column, row] = tokenView
-            tokenMap.add(token, tokenView)
+            var index=0
+            while(index < tokenMapList.size-1) {
+                if(tokenMapList[index].add(token, tokenView)){
+                    index = tokenMapList.size
+                }
+                index++
+            }
+
+            tokenView.onMouseClicked= {
+                getCurrentGame(rootService).let {
+                    rootService.playerActionService.draw(token, getCurrentGame(rootService).table)
+                }
+            }
 
             row++
             if(row==tableView.rows)
@@ -237,40 +255,21 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         }
     }
 
-    private fun updateDrawnTilesView(){
-        drawnTilesView.clear()
-        val drawnTiles = getCurrentPlayer(rootService).drawnTiles
-        for (token in drawnTiles){
-            val tokenView = when(token.tileType){
-                TileType.BLUE -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseBlau.png")))
-                TileType.YELLOW -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseGelb.png")))
-                TileType.RED -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseRot.png")))
-                TileType.BLACK -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseSchwarz.png")))
-                TileType.WHITE ->  TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseHellblau.png")))
-                TileType.STARTINGPLAYER -> TokenView(width = 45, height = 45,
-                    visual = (ImageVisual("FlieseStartspieler.png")))
-            }
-            drawnTilesView.add(tokenView)
-            tokenMap.add(token, tokenView)
-        }
-    }
-
     /**
      * This Refresh is called after a pattern line has been selected.
      *
      * @param selectedLine The index of the pattern line that was selected.
      */
     override fun refreshAfterSelectPatternLine(selectedLine : Int){
-        val currentPlayer = getCurrentPlayer(rootService)
-
         val list = mutableListOf<TokenView>()
-        for(i in 0..currentPlayer.drawnTiles.size-1){
-            list.add(tokenMap[currentPlayer.drawnTiles[i]])
+        for(tileView in drawnTilesView.components)
+        {
+            tokenMapList.forEach { tokenMap ->
+                if (tokenMap.containsBackward(checkNotNull(tileView))) {
+                    tokenMap.removeBackward(tileView)
+                }
+            }
+            list.add(tileView)
         }
         boardMap[getCurrentPlayer(rootService)].addToPatternLine(selectedLine, list)
         drawnTilesView.clear()
@@ -291,7 +290,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 factories.tokenMapList.forEach { tokenMap ->
                     if (tokenMap.containsBackward(checkNotNull(tileView))) {
                         tile = tokenMap.backward(tileView)
-                        tokenMap.removeBackward(tileView)
+                        //tokenMap.removeBackward(tileView)
                     }
                 }
                 selectedFactory[column, row] = null // all tiles will be removed from factory
@@ -309,6 +308,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             }
         }
         factories.updateFactories()
+        updateTable()
         bigBoard.addMouseHandler()
     }
 
@@ -321,25 +321,29 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             for (row in 0..3){
                 val tileView = checkNotNull(tableView[column, row])
                 var tile : Tile? = null
-                factories.tokenMapList.forEach { tokenMap ->
+                tokenMapList.forEach { tokenMap ->
                     if (tokenMap.containsBackward(tileView)) {
                         tile = tokenMap.backward(tileView)
+                        print("Table: ${tile} \n")
+                        //tokenMap.removeBackward(tileView)
                     }
                 }
 
-                if (tile == player.drawnTiles[0]){ // tiles that were drawn from table
+                if (tileView!=transparent && tile == player.drawnTiles[0]){ // tiles that were drawn from table
                     tileView.apply { width= 65.0; height =65.0 }
-                    drawnTilesView.add(tileView)
-                    tileView.removeFromParent()
+                    tableView[column, row] = null // all tiles will be removed from table
                     tableView[column, row]= transparent// transparent token indicates empty place
+                    drawnTilesView.add(tileView)
                 }
 
-                if (checkNotNull(tile).tileType == TileType.STARTINGPLAYER){ // starting player tile moves to floor line
-                    tileView.removeFromParent()
+                if (tileView!=transparent && checkNotNull(tile).tileType == TileType.STARTINGPLAYER){ // starting player tile moves to floor line
+                    tableView[column, row] = null // all tiles will be removed from table
+                    tableView[column, row]= transparent
                     boardMap[getCurrentPlayer(rootService)].addToFloorLine(mutableListOf(tileView))
                 }
             }
         }
+        updateTable()
         bigBoard.addMouseHandler()
     }
 
