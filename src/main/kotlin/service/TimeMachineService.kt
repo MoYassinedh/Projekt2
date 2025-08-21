@@ -100,7 +100,10 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
                 gson.fromJson(reader, AzulHistory::class.java)
              }
         } catch (ex: JsonSyntaxException) {
-            throw ex
+            throw JsonSyntaxException(
+                "The file $gameFileName does not represent a valid AzulHistory object.",
+                ex
+            )
         }
 
         rootService.gameHistory = gameHistory

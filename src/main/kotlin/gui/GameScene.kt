@@ -265,7 +265,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         for(tileView in drawnTilesView.components)
         {
             tokenMapList.forEach { tokenMap ->
-                if (tokenMap.containsBackward(checkNotNull(tileView))) {
+                if (tokenMap.containsBackward(tileView)) {
                     tokenMap.removeBackward(tileView)
                 }
             }
