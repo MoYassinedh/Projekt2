@@ -34,7 +34,10 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
         if (currentPlayer.playerType == PlayerType.EASYBOT) {
             val move = possibleMoves.random()
             val drawTile = Tile(move.tileType)
-            val drawPile = move.drawPile
+            val drawPile : MutableList<Tile> = when (move.drawPileIndex) {
+                0 -> currentGame.table
+                else ->  currentGame.factories[move.drawPileIndex-1]
+            }
             val patternLine = move.patternLineIndex
             rootService.playerActionService.draw(drawTile, drawPile)
             Thread.sleep(currentGame.botSpeed)
@@ -75,8 +78,8 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
      *
      * @return list of all draw possibilities with: <tileTypeToDraw, drawPile>
      */
-    fun getAllDrawPileInfos(state: AzulGame): MutableList<Pair<TileType,MutableList<Tile>>> {
-        val list = mutableListOf<Pair<TileType, MutableList<Tile>>>()
+    fun getAllDrawPileInfos(state: AzulGame): MutableList<Pair<TileType,Int>> {
+        val list = mutableListOf<Pair<TileType, Int>>()
         val drawPiles = mutableListOf(state.table)
 
         for (factory in state.factories) {
@@ -88,7 +91,7 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
                 for (drawPile in drawPiles) {
                     val count = getCountOfType(tileType, drawPile)
                     if (count > 0) {
-                        list.add(Pair(tileType, drawPile))
+                        list.add(Pair(tileType, drawPiles.indexOf(drawPile)))
                     }
                 }
             }

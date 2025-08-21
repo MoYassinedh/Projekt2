@@ -5,6 +5,7 @@ import entity.Tile
 import entity.TileType
 import getCurrentGame
 import service.RootService
+import tools.aqua.bgw.animation.DelayAnimation
 import tools.aqua.bgw.components.ComponentView
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
@@ -120,19 +121,19 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         }
         for (i in 0..wall.rows-1) {     //Gelb
             j=(i+1)%5
-            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(235,171,4,0.5))
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(37,164,191,0.5))
         }
         for (i in 0..wall.rows-1) {     //Rot
             j=(i+2)%5
-            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(225,58,25, 0.5))
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(11,21,12, 0.5))
         }
         for (i in 0..wall.rows-1) {     //Schwarz
             j=(i+3)%5
-            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(11,21,12, 0.5))
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(225,58,25, 0.5))
         }
         for (i in 0..wall.rows-1) {     //Hellblau
             j=(i+4)%5
-            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(37,164,191,0.5))
+            wall[i, j] = TokenView(width = 65*size, height = 65*size, visual = ColorVisual(235,171,4,0.5))
         }
     }
 
@@ -251,6 +252,7 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
                 }
             }
         }
+        DelayAnimation(250)
     }
 
     private fun addToWall(row: Int, pos: Int, visual: Visual) {

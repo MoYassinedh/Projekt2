@@ -6,6 +6,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
 import entity.AzulHistory
+import getCurrentGame
 import entity.Tile
 import java.io.File
 import java.io.FileReader
@@ -14,7 +15,6 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ArrayBlockingQueue
-
 /**
  * This class provides the logic for saving and loading game states.
  * And perform undo/redo operations.
@@ -27,22 +27,37 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
     /**
      * Saves the current game state.
      */
-    fun saveGame(){
-        //ToDo
+    fun saveGame() {
+        val history: AzulHistory = checkNotNull(rootService.gameHistory)
+        history.undoStack.push(getCurrentGame(rootService).deepCopy())
+        // If game state changes, redo is no more able
+        history.redoStack.clear()
     }
 
     /**
-     * Loads the previous game state from a JSON file.
+     * Undoes the last game state change
      */
-    fun undo(){
-        //ToDo
+    fun undo() {
+        val history = checkNotNull(rootService.gameHistory)
+        require(!history.undoStack.isEmpty()) { "There is no state to undo" }
+
+        history.redoStack.push(getCurrentGame(rootService).deepCopy())
+        history.currentGameState = history.undoStack.pop()
+
+        onAllRefreshables { refreshAfterUndo() }
     }
 
     /**
-     * Reverts the last undo operation, restoring the game state to its previous state.
+     * Redoes the last undone game state change
      */
-    fun redo(){
-        //ToDo
+    fun redo() {
+        val history = checkNotNull(rootService.gameHistory)
+        require(!history.redoStack.isEmpty()) { "There is no state to redo" }
+
+        history.undoStack.push(getCurrentGame(rootService).deepCopy())
+        history.currentGameState = history.redoStack.pop()
+
+        onAllRefreshables { refreshAfterRedo() }
     }
 
     /**

@@ -3,12 +3,17 @@ package service
 import getNewGame
 import kotlin.test.Test
 
+/**
+ * This class tests the LoadGame method.
+ */
 class LoadGameTest {
     val rootService = RootService()
     val game = getNewGame(rootService)
     val timeMachineService = TimeMachineService(rootService)
 
-    // Wollte es nur mal ausprobieren... Richtige Tests muss dann wer anders schreiben ;)
+    /**
+     * Tests the LoadGame method.
+     */
     @Test
     fun testLoadGame() {
         timeMachineService.gameToJSON()
@@ -16,5 +21,7 @@ class LoadGameTest {
         val name = timeMachineService.getSavedGamesNames().first()
 
         val storedGame = timeMachineService.loadGame(name)
+
+        //TODO: more testing
     }
 }

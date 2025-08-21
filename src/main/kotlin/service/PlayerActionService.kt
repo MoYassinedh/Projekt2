@@ -1,6 +1,5 @@
 package service
 
-import entity.AzulHistory
 import entity.GameState
 import entity.Tile
 import getCurrentGame
@@ -67,8 +66,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
-        saveGameState()
+        rootService.timeMaschineService.saveGame()
         onAllRefreshables { refreshAfterSelectPatternLine(selectedLine) }
+
         rootService.gameService.endOfTurn()
     }
 
@@ -117,12 +117,18 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
                 game.table.add(tile)
             }
             drawPile.clear()
-            onAllRefreshables { refreshAfterDrawFromFactory() }
+
+            // which factory is the drawPile?
+            val factoryIndex = game.factories.indexOf(drawPile)
+            check(factoryIndex != -1) {
+                "The drawPile must be a factory, but was not found in the factories."
+            }
+            onAllRefreshables { refreshAfterDrawFromFactory(factoryIndex) }
         } else {
             onAllRefreshables { refreshAfterDrawFromTable() }
         }
         game.gameState = GameState.TILEDRAWN
-        saveGameState()
+        rootService.timeMaschineService.saveGame()
     }
 
     /**
@@ -146,8 +152,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         player.drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
-        saveGameState()
+        rootService.timeMaschineService.saveGame()
         onAllRefreshables { refreshAfterPushAllToFloorLine() }
+
         rootService.gameService.endOfTurn()
     }
 
@@ -163,43 +170,5 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             // if all positions in floor line are occupied
             game.discardBag.add(tile)
         }
-    }
-
-    /**
-     * Saves the current state into the undo stack after performing an action that changes the game state.
-     */
-    private fun saveGameState() {
-        val history: AzulHistory = checkNotNull(rootService.gameHistory)
-        history.undoStack.push(getCurrentGame(rootService))
-        // If game state changes, redo is no more able
-        history.redoStack.clear()
-    }
-
-    /**
-     * Undoes the last game state change
-     */
-    fun undo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.undoStack.isEmpty()) { "There is no state to undo" }
-
-        history.redoStack.push(getCurrentGame(rootService))
-        history.currentGameState = history.undoStack.pop()
-
-        saveGameState()
-        onAllRefreshables { refreshAfterUndo() }
-    }
-
-    /**
-     * Redoes the last undone game state change
-     */
-    fun redo() {
-        val history = checkNotNull(rootService.gameHistory)
-        require(!history.redoStack.isEmpty()) { "There is no state to redo" }
-
-        history.undoStack.push(getCurrentGame(rootService))
-        history.currentGameState = history.redoStack.pop()
-
-        saveGameState()
-        onAllRefreshables { refreshAfterRedo() }
     }
 }

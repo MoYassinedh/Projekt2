@@ -1,5 +1,6 @@
 package service
 
+import entity.AzulGame
 import entity.AzulHistory
 import entity.GameState
 import entity.Player
@@ -10,7 +11,7 @@ import getCurrentGame
 import getCurrentPlayer
 import getEndScore
 import getRoundScore
-import java.util.Collections
+import wallTemplate
 
 /**
  * Service layer class that provides the logic for actions not directly
@@ -19,27 +20,6 @@ import java.util.Collections
  * @param rootService The [RootService] instance to access the other service methods and entity layer
  */
 class GameService(private val rootService: RootService) : AbstractRefreshingService() {
-    /**
-     * Stores a template of the color pattern of the wall.
-     * Utility for the fillWalls method
-     */
-    private val wallTemplate = Array(5){ index ->
-        listOf(
-            TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
-        ).also {
-            Collections.rotate(it, index)
-        }
-    }
-
-    /**
-     * Saves the current state into the undo stack after performing an action that changes the game state.
-     */
-    private fun saveGameState() {
-        val history: AzulHistory = checkNotNull(rootService.gameHistory)
-        history.undoStack.push(getCurrentGame(rootService))
-        // If game state changes, redo is no more able
-        history.redoStack.clear()
-    }
 
     /**
      * Starts a new game with the given player names and sets the first player.
@@ -84,7 +64,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         state.gameState = GameState.STARTGAME
 
         fillFactory()
-        saveGameState()
+        rootService.timeMaschineService.saveGame()
 
         onAllRefreshables { refreshAfterGameStart() }
         val currentPlayer = getCurrentPlayer(rootService)
@@ -111,7 +91,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         if (game.factories.any { it.isNotEmpty() } || game.table.isNotEmpty()) {
             game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
-
             game.gameState = GameState.STARTNEWTURN
 
         } else {
@@ -215,7 +194,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 factory.add(tile)
             }
         }
-        game.gameState = GameState.STARTNEWTURN
     }
 
     /**
@@ -230,10 +208,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
     /**
      * Fills all players walls according to the game rules
+     * @param [AzulGame] (optional for Bots for determining wall change for a specific AzulGame)
      * @return [Map] map from each player to the wall indices of their newly placed tiles
      */
-    private fun fillWalls(): Map<Player, List<Pair<Int, Int>>> {
-        val game = getCurrentGame(rootService)
+    fun fillWalls(
+        game: AzulGame = getCurrentGame(rootService)
+    ): Map<Player, List<Pair<Int, Int>>> {
         val playerToNewTileIndices = mutableMapOf<Player, List<Pair<Int, Int>>>()
 
         // Fill player's walls

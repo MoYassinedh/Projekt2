@@ -4,14 +4,19 @@ import getNewGame
 import java.lang.Thread.sleep
 import kotlin.test.Test
 
+/**
+ * This class tests the GetSavedGamesNames method.
+ */
 class GetSavedGamesNamesTest {
     val rootService = RootService()
     val game = getNewGame(rootService)
     val timeMachineService = TimeMachineService(rootService)
 
-    // Wollte es nur mal ausprobieren... Richtige Tests muss dann wer anders schreiben ;)
+    /**
+     * Tests the GetSavedGamesNames method.
+     */
     @Test
-    fun testGetSavedGames() {
+    fun testGetSavedGamesNames() {
         timeMachineService.gameToJSON()
         sleep(1000)
         timeMachineService.gameToJSON()

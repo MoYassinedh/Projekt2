@@ -3,10 +3,12 @@ package service.bot
 import entity.AzulGame
 import entity.GameState
 import entity.Move
-import entity.Tile
 import entity.TileType
+import entity.Tile
 import getCurrentGame
+import getEndScore
 import service.RootService
+import wallTemplate
 
 /**
  * This class implements a hard bot that uses a greedy algorithm to make moves in the game.
@@ -16,13 +18,19 @@ class HardBot(private val rootService: RootService) {
      * driver function to execute greedy moves.
      * evaluates all possible moves and executes the move with the highest reward.
      */
-    fun greedyMove() {
+    fun greedyMove(): Move {
         val currentClient = rootService.gameHistory
+        val moveValues = mutableListOf<Double>()
+
         checkNotNull(currentClient)
         val possibleMoves = rootService.botService.getAllPossibleMoves(currentClient.currentGameState)
+
         for (move in possibleMoves) {
-            possibleMoves.map { evaluateMove(getCurrentGame(rootService), move, 0, 0.85) }
+            //possibleMoves.map { evaluateMove(getCurrentGame(rootService), move, 0, 0.85) }
+            moveValues.add(evaluateMove(getCurrentGame(rootService), move, 3, 0.85))
         }
+        println("score: ${moveValues.max()}, index: ${moveValues.indexOf(moveValues.max())}")
+        return possibleMoves[moveValues.indexOf(moveValues.max())]
     }
 
     /**
@@ -40,78 +48,13 @@ class HardBot(private val rootService: RootService) {
         val copyState = state.deepCopy()
         move.simulateMove(copyState)
         val immediateReward = calculateImmediateReward(copyState)
-        if (depth == 0) {
+        if (depth == 0 || copyState.gameState == GameState.ENDOFROUND) {
             return immediateReward
-        } else {
-            val futureValue = rootService.botService.getAllPossibleMoves(copyState).maxOf {
-                immediateReward + (gamma * evaluateMove(copyState,move,depth-1,gamma))
-            }
-            return immediateReward + (gamma * futureValue)
         }
-    }
-
-// will be removed later
-    /**
-     * Simulates a move on the given game state.
-     */
-    fun simulateMove(state: AzulGame, move: Triple<Triple<TileType, Int, MutableList<Tile>>, Int, Int>){
-        val tile = Tile(move.first.first)
-//        val count = move.first.second
-        val drawPile = move.first.third
-        val patternLineIndex = move.second
-        val patternLine = state.players[state.currentPlayerIndex].board.patternLines[patternLineIndex]
-        val currentPlayer = state.players[state.currentPlayerIndex]
-        if (drawPile == state.table && state.table.contains(state.startingPlayerTile)){
-            state.table.remove(state.startingPlayerTile)
-            state.players[state.currentPlayerIndex].board.floorLine.add(state.startingPlayerTile)
+        val futureValue = rootService.botService.getAllPossibleMoves(copyState).maxOf {nextMove ->
+            evaluateMove(copyState,nextMove,depth-1,gamma)
         }
-
-        for (t in drawPile) {
-            if (t == tile){
-                currentPlayer.drawnTiles.add(t)
-            }
-        }
-        drawPile.removeAll{it == tile}
-
-
-        if (drawPile != state.table){
-            for (tile in drawPile){
-                state.table.add(tile)
-            }
-            drawPile.clear()
-        }
-        state.gameState = GameState.TILEDRAWN
-
-//        val currentPlayer = state.players[state.currentPlayerIndex]
-        val drawnTiles = currentPlayer.drawnTiles
-
-        check(!currentPlayer.drawnTiles.isEmpty()){
-            "No tiles selected"
-        }
-
-        if (!patternLine.isEmpty()){
-            check(patternLine.first().tileType == drawnTiles[0].tileType)
-        }
-
-        for (tile in drawnTiles) {
-            if (patternLine.remainingCapacity() > 0){
-                patternLine.add(tile)
-            } else {
-                for (tile in currentPlayer.drawnTiles) {
-                    val currentFloorLine = currentPlayer.board.floorLine
-                    if (!currentFloorLine.offer(tile)) {
-                        // if all positions in floor line are occupied
-                        state.discardBag.add(tile)
-                    }
-
-                }
-                currentPlayer.drawnTiles.clear()
-
-                break
-            }
-        }
-        drawnTiles.clear()
-
+        return immediateReward + (gamma * futureValue)
 
     }
 
@@ -122,8 +65,86 @@ class HardBot(private val rootService: RootService) {
      * @return Double - state reward
      */
     fun calculateImmediateReward(state: AzulGame): Double {
-        val reward = 0.0
+        val player = state.players[state.currentPlayerIndex]
+        val wall = player.board.wall
+        val patternLines = player.board.patternLines
+        var reward = 0.0
+
+        // wall + floorLine:
+
+        // +15 for each roundScore and endScore (handles wall and floorLine scores)
+        //TODO:
+        // val newTileIndices = rootService.gameService.fillWalls( mit state und nur einem Player )
+        // if (!newTileIndices.isNullOrEmpty()) {
+        // reward += 15 * getRoundScore(player.board, newTileIndices)
+        // }
+        reward += 15 * getEndScore(wall)
+
+        // +2 for each tile in a middle-placed
+        wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
+            if (tile != null && horizontally in 1..3 && vertical in 1..3) {
+                reward += 2
+            }
+        }}
+
+        // patternLines:
+
+        // +15 for each finished line and an additional +3 if this tile will be placed in the middle
+        patternLines.forEach { line ->
+            if (line.remainingCapacity() == 0) {
+                if (line.size in 2..4 && wallTemplate[line.size-1].indexOf(line.peek().tileType) in 1..3) {
+                    reward += 3
+                }
+                reward += 15
+            }
+        }
+
+        // +5 if one of the longer lines got at least 2 tiles
+        patternLines.forEach { line ->
+            if (line.size == 3 && line.remainingCapacity() == 1) {
+                reward += 5
+            }
+            if (line.size in 4..5 && line.remainingCapacity() in 1..2){
+                reward += 5
+            }
+        }
+
+        // +8 for each neighbor the tileType in the line will have on the wall
+        patternLines.forEach { line ->
+            if (line.isNotEmpty()) {
+                reward += 8 * countNeighborsInTheWall(line.peek().tileType, line.size-1, wall)
+            }
+        }
+
+
+        // extra stuff:
+
+        //TODO: if you can finish the game, check if you will win. If yes, end the game. If no, don't.
+
+
         return reward
     }
+
+    /**
+     * counts the number of neighbors the tileType (of your placed tile in the patternLine) will have on the wall
+     *
+     * @param tileType the [TileType] of the tile
+     * @param wall the [wall] you want to check with
+     * @return number of neighbors on the wall
+     */
+    private fun countNeighborsInTheWall(tileType: TileType, lineIndex: Int, wall: Array<Array<Tile?>>): Int {
+        var count = 0
+        val tileIndex = wallTemplate[lineIndex].indexOf(tileType)
+        check(wall[lineIndex][tileIndex] == null)
+
+        try {
+            if (wall[lineIndex+1][tileIndex] != null) count++
+            if (wall[lineIndex-1][tileIndex] != null) count++
+            if (wall[lineIndex][tileIndex+1] != null) count++
+            if (wall[lineIndex][tileIndex-1] != null) count++
+        } catch (_: IndexOutOfBoundsException){}
+        return count
+    }
+
 }
 

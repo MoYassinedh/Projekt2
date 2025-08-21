@@ -9,13 +9,13 @@ package entity
  */
 class AzulGame (playerList: List<Player>){
     var currentPlayerIndex: Int = 0
-    val table: MutableList<Tile> = mutableListOf()
     val players: List<Player> = playerList
     val factories: Array<MutableList<Tile>> = initializeFactory()
     var gameState: GameState = GameState.STARTGAME
     val drawBag: MutableList<Tile> = initializeBag()
     val discardBag: MutableList<Tile> = mutableListOf()
     val startingPlayerTile: Tile = Tile(TileType.STARTINGPLAYER)
+    val table: MutableList<Tile> = mutableListOf(startingPlayerTile)
     val botSpeed: Long = 0 // TODO
 
 
@@ -65,11 +65,11 @@ class AzulGame (playerList: List<Player>){
      * This method makes a deep copy of the current game state.
      */
     fun deepCopy(): AzulGame {
-        val copy = AzulGame(players.map { it })
+        val copy = AzulGame(players.map { it.deepCopy() })
 
         copy.currentPlayerIndex = this.currentPlayerIndex
         copy.table.addAll(this.table.map {it.copy()})
-        copy.players.forEachIndexed { index, player -> this.players[index].deepCopy()}
+//        copy.players = this.players.map { it.deepCopy() }
         for ( i in this.factories.indices){
             copy.factories[i].addAll(this.factories[i].map { it.copy() })
         }

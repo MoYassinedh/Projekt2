@@ -120,7 +120,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * set up the game using [GameService.startNewGame] and send the game init message
+     * set up the game using startNewGame from the GameService and creates the game init message
      * to the guest player. [connectionState] needs to be [ConnectionState.WAITING_FOR_GUEST].
      * This method should be called from the [AzulNetworkClient] when the guest joined notification
      * arrived.
@@ -131,22 +131,37 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_GUEST]
      */
-    fun startNewHostedGame(playerNames: List<Player>, randomOrder: Boolean ) {
+    fun startNewHostedGame(playerNames: List<Player>, randomOrder: Boolean) {
         check(connectionState == ConnectionState.WAITING_FOR_GUEST)
         {"currently not prepared to start a new hosted game."}
 
         rootService.gameService.startNewGame(playerNames, randomOrder)
         val game = getCurrentGame(rootService)
-        checkNotNull(game) { "game should not be null right after starting it." }
+
         val message = InitMessage(
-            game.players.map { player -> player.name },
+            game.players.map { it.name },
             game.drawBag.map { it.tileType.toNetTile() }
+        )
+        client?.sendGameActionMessage(message)
+    }
+
+    /**
+     * Function that sends an [InitMessage] to manage the initialization of a new Azul Network game
+     *
+     * @throws IllegalStateException if it's not currently my turn.
+     */
+    fun sendInitMessage(message: InitMessage){
+        check(connectionState == ConnectionState.WAITING_FOR_GUEST ||
+            connectionState == ConnectionState.WAITING_FOR_INIT)
+        {"currently not possible to initialize a game."}
+
+        rootService.gameService.startNewGame(
+            message.playerNames.map { Player(it) },
+            randomOrder = false
         )
 
         val localName = client?.playerName
-        val myTurn = message.playerNames.firstOrNull()
-
-        if (myTurn == localName) {
+        if (message.playerNames.first() == localName) {
             updateConnectionState(ConnectionState.PLAYING_MY_TURN)
         } else {
             updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
@@ -155,14 +170,13 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
 
     /**
-     * sends a [SelectTileMessage] to manage the tiles in the factories and on the table
+     * set up the [SelectTileMessage] to manage the tiles in the factories and on the table
      *
      * @throws IllegalStateException if it's not currently my turn.
      */
     fun selectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>) {
         check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
         val game = getCurrentGame(rootService)
-        checkNotNull(game) { "game should not be null." }
 
         rootService.playerActionService.draw(drawnTile, drawPile)
 
@@ -171,14 +185,30 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             else -> game.factories.indexOf(drawPile)
         }
 
-        val message = SelectTileMessage(location, drawnTile.tileType.toNetTile() )
-
-        updateConnectionState(ConnectionState.SELECTED_TILES)
-        client?.sendGameActionMessage(message)
+        client?.sendGameActionMessage(SelectTileMessage(location, drawnTile.tileType.toNetTile()))
     }
 
     /**
-     * sends a [PlaceTilesMessage] and goes to the state [ConnectionState.END_ROUND] if every factory and the
+     * Function that sends the [SelectTileMessage] and updates the Connection State
+     */
+    fun sendSelectTilesMessage(message: SelectTileMessage) {
+        val game = getCurrentGame(rootService)
+        val drawPile = if (message.location == -1){
+            game.table
+        } else {
+            game.factories[message.location]
+        }
+        val drawn = drawPile.firstOrNull() { it.tileType == message.color.toEntityTileType() }
+        if (drawn != null) {
+            rootService.playerActionService.draw(drawn, drawPile)
+        }
+
+        updateConnectionState(ConnectionState.SELECTED_TILES)
+    }
+
+
+    /**
+     * set up the [PlaceTilesMessage] and goes to the state [ConnectionState.END_ROUND] if every factory and the
      * table is empty, otherwise the currentPlayers Turn is over and changes the state back to
      * [ConnectionState.WAITING_FOR_OPPONENT].
      *
@@ -186,35 +216,95 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun placeTilesMessage(selectedLine: Int) {
         check(connectionState == ConnectionState.SELECTED_TILES) { "No Tiles Drawn yet." }
-        val game = getCurrentGame(rootService)
         val player = getCurrentPlayer(rootService)
-        checkNotNull(game) { "game should not be null." }
 
         rootService.playerActionService.selectPatternLine(selectedLine)
 
-        val message = PlaceTilesMessage(selectedLine)
+        val row = when (selectedLine) {
+            0 -> 0
+            1 -> 1
+            2 -> 2
+            3 -> 3
+            4 -> 4
+            else -> -1
+        }
 
+        if (row == -1) { player.board.floorLine }
+
+        client?.sendGameActionMessage(PlaceTilesMessage(row))
     }
 
     /**
-     * sends a [RefillBagMessage] if every factory and the table is empty. The next state depends on whether
-     * the next player is the host or not. If the next player is the host, the state changes to
-     * [ConnectionState.PLAYING_MY_TURN] else the state changes to  [ConnectionState.WAITING_FOR_OPPONENT]
+     * Function that sends the [PlaceTilesMessage] and updates the Connection State
+     */
+    fun sendPlaceTilesMessage(message: PlaceTilesMessage) {
+        rootService.playerActionService.selectPatternLine(
+            message.row
+        )
+        val game = getCurrentGame(rootService)
+        if (game.factories.all { it.isEmpty() } && game.table.isEmpty()){
+            updateConnectionState(ConnectionState.END_ROUND)
+        } else {
+            updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
+        }
+    }
+
+    /**
+     * set up a [RefillBagMessage] if every factory and the table is empty.
      *
      * @throws IllegalStateException if it's not currently my turn.
      */
     fun refillBagMessage(bag: List<Tile>) {
-        check(connectionState == ConnectionState.END_ROUND) { "not my turn" }
+        check(connectionState == ConnectionState.END_ROUND) { "Round not finished yet." }
+        rootService.gameService.refillBag()
+
+        if (bag.isEmpty()){
+            rootService.gameService.refillBag()
+        }
+        val game = getCurrentGame(rootService)
+        val bagNet: List<NetTile> = game.drawBag.map { it.tileType.toNetTile() }
+
+        client?.sendGameActionMessage(RefillBagMessage(bagNet))
     }
 
+    /**
+     * Function that sends the [sendRefillBagMessage] and updates the Connection state. The next state depends on whether
+     * the next player is the host or not. If the next player is the host, the state changes
+     * to [ConnectionState.PLAYING_MY_TURN] else the state changes to [ConnectionState.WAITING_FOR_OPPONENT]
+     */
+    fun sendRefillBagMessage(message: RefillBagMessage) {
+        val game = getCurrentGame(rootService)
+        val player = getCurrentPlayer(rootService)
+        game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) } )
+        if (player.name == client?.playerName) {
+            updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+        } else {
+            updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
+        }
+    }
+
+    /**
+     * Private function to map the [entity.TileType] into an [edu.udo.cs.sopra.ntf.Tile]
+     */
     private fun TileType.toNetTile(): NetTile = when (this) {
         TileType.BLACK -> NetTile.BLACK
         TileType.YELLOW -> NetTile.YELLOW
         TileType.RED -> NetTile.RED
         TileType.BLUE -> NetTile.BLUE
-        TileType.WHITE -> NetTile.TURQUOISE   // <— Mapping WHITE -> TURQUOISE
+        TileType.WHITE -> NetTile.TURQUOISE
         TileType.STARTINGPLAYER ->
             error("STARTINGPLAYER darf nicht in die Netzwerknachricht/bag gemappt werden")
+    }
+
+    /**
+     * Private function to map the [edu.udo.cs.sopra.ntf.Tile] into an [entity.TileType]
+     */
+    private fun NetTile.toEntityTileType(): TileType = when (this) {
+        NetTile.BLACK     -> TileType.BLACK
+        NetTile.YELLOW    -> TileType.YELLOW
+        NetTile.RED       -> TileType.RED
+        NetTile.BLUE      -> TileType.BLUE
+        NetTile.TURQUOISE -> TileType.WHITE
     }
 
     /**
