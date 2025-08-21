@@ -117,6 +117,7 @@ class SelectPatternLineTest {
         player.drawnTiles = mutableListOf(Tile(TileType.YELLOW))
         playerActionService.selectPatternLine(0)
         assert(player.board.patternLines[0].remainingCapacity() == 0)
+        player = getCurrentPlayer(rootService)
 
         //Place 2 Tiles on patternLines[1]
         player = getCurrentPlayer(rootService)
@@ -124,6 +125,7 @@ class SelectPatternLineTest {
         player.drawnTiles = mutableListOf(Tile(TileType.WHITE), Tile(TileType.WHITE))
         playerActionService.selectPatternLine(1)
         assert(player.board.patternLines[1].remainingCapacity() == 0)
+        player = getCurrentPlayer(rootService)
 
         //Place 3 Tiles on patternLines[2]
         player = getCurrentPlayer(rootService)
@@ -131,6 +133,8 @@ class SelectPatternLineTest {
         player.drawnTiles = mutableListOf(Tile(TileType.BLACK), Tile(TileType.BLACK),Tile(TileType.BLACK))
         playerActionService.selectPatternLine(2)
         assert(player.board.patternLines[2].remainingCapacity() == 0)
+        player = getCurrentPlayer(rootService)
+
 
         //Place 4 Tiles on patternLines[3]
         player = getCurrentPlayer(rootService)
@@ -139,6 +143,8 @@ class SelectPatternLineTest {
             Tile(TileType.BLUE),Tile(TileType.BLUE))
         playerActionService.selectPatternLine(3)
         assert(player.board.patternLines[3].remainingCapacity() == 0)
+        player = getCurrentPlayer(rootService)
+
 
         //Place 5 Tiles on patternLines[4]
         player = getCurrentPlayer(rootService)
@@ -147,5 +153,6 @@ class SelectPatternLineTest {
             Tile(TileType.RED),Tile(TileType.RED),Tile(TileType.RED))
         playerActionService.selectPatternLine(4)
         assert(player.board.patternLines[4].remainingCapacity() == 0)
+        player = getCurrentPlayer(rootService)
     }
 }

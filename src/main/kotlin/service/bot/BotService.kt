@@ -39,7 +39,6 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
                 else ->  currentGame.factories[move.drawPileIndex-1]
             }
             val patternLine = move.patternLineIndex
-
             rootService.playerActionService.draw(drawTile, drawPile)
             Thread.sleep(currentGame.botSpeed)
             when (patternLine) {
@@ -48,7 +47,6 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
                 else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
             }
         } else {
-            print("hard bot move")
             //TODO: call one of the HardBots with the list
             val bestMove = botBehavior.greedyMove()
             print(bestMove)
