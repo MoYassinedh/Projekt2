@@ -99,6 +99,8 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
         check(drawPile.contains(drawnTile)) { "Pile does not contain the tile." }
 
+        val factoryIndex = game.factories.indexOf(drawPile)
+
         if (drawPile == game.table && game.table.contains(game.startingPlayerTile)) {
             game.table.remove(game.startingPlayerTile)
             pushToFloorLine(game.startingPlayerTile)
@@ -111,7 +113,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
         drawPile.removeAll { it == drawnTile }
 
-
         if (drawPile != game.table) {
             for (tile in drawPile) {
                 game.table.add(tile)
@@ -119,7 +120,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             drawPile.clear()
 
             // which factory is the drawPile?
-            val factoryIndex = game.factories.indexOf(drawPile)
+
             check(factoryIndex != -1) {
                 "The drawPile must be a factory, but was not found in the factories."
             }
