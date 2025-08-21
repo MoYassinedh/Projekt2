@@ -74,7 +74,7 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
     }
 
     // This menu scene is shown after each finished game
-    private val scoreboardScene : ScoreBoardScene = ScoreBoardScene().apply {
+    private val scoreboardScene : ScoreBoardScene = ScoreBoardScene(rootService).apply {
         quitButton.onMouseClicked = {
             exit()
         }

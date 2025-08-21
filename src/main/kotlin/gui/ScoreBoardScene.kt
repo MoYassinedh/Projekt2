@@ -1,8 +1,11 @@
 package gui
 
 import entity.Player
+import getCurrentGame
 import service.Refreshable
+import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
+import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.uicomponents.TableColumn
 import tools.aqua.bgw.components.uicomponents.TableView
 import tools.aqua.bgw.core.MenuScene
@@ -14,7 +17,7 @@ import tools.aqua.bgw.visual.ColorVisual
  * as well as the score. Also, there are three buttons: one for starting a new game , one for
  * quitting the program and one to get back to the [StartMenuScene]
  */
-class ScoreBoardScene: MenuScene(1080,1080), Refreshable {
+class ScoreBoardScene(val rootService: RootService): MenuScene(1080,1080), Refreshable {
 
 
     val quitButton = Button(
@@ -37,9 +40,12 @@ class ScoreBoardScene: MenuScene(1080,1080), Refreshable {
         visual = ColorVisual(227, 176, 66)
     }
 
-    private val scoreTable = TableView<Player>(250,50,600,800,
+    private val scoreTable = TableView<Player>(250,50,600,400,
         visual = ColorVisual(180,180,180)
     )
+
+    private val winner = Label(250,500,600,100,
+        visual = ColorVisual(160, 190, 125))
 
     /**
      * This initializes the [ScoreBoardScene].
@@ -53,5 +59,21 @@ class ScoreBoardScene: MenuScene(1080,1080), Refreshable {
             formatFunction = { player -> "${player.score}" })
         scoreTable.columns.add(playerColumn)
         scoreTable.columns.add(scoreColumn)
+    }
+
+    /**
+     * This refresh is called after the game ends.
+     */
+    override fun refreshAfterEndOfGame() {
+        val players = getCurrentGame(rootService).players
+        players.sortedBy{it.score}
+        scoreTable.items.addAll(players)
+
+        if(players[0].score>players[1].score) {
+            winner.text = "Winner: " + players.first().name
+        }
+        else{
+            winner.text = "Draw"
+        }
     }
 }
