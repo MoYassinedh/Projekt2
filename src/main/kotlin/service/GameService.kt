@@ -212,12 +212,17 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @return [Map] map from each player to the wall indices of their newly placed tiles
      */
     fun fillWalls(
-        game: AzulGame = getCurrentGame(rootService)
+        game: AzulGame = getCurrentGame(rootService), botMove: Boolean = false
     ): Map<Player, List<Pair<Int, Int>>> {
         val playerToNewTileIndices = mutableMapOf<Player, List<Pair<Int, Int>>>()
+        val players: List<Player> = if (botMove) {
+            listOf(game.players[game.currentPlayerIndex])
+        } else {
+            game.players
+        }
 
         // Fill player's walls
-        game.players.forEach { player ->
+        players.forEach { player ->
             val board = player.board
             val newTileIndices = mutableListOf<Pair<Int, Int>>()
 
