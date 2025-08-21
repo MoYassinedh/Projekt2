@@ -133,7 +133,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun startNewHostedGame(playerNames: List<Player>, randomOrder: Boolean) {
         check(connectionState == ConnectionState.WAITING_FOR_GUEST)
-        {"currently not prepared to start a new hosted game."}
+        { "currently not prepared to start a new hosted game." }
 
         rootService.gameService.startNewGame(playerNames, randomOrder)
         val game = getCurrentGame(rootService)
@@ -157,10 +157,12 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if it's not currently my turn.
      */
-    fun receiveInitMessage(message: InitMessage){
-        check(connectionState == ConnectionState.WAITING_FOR_GUEST ||
-            connectionState == ConnectionState.WAITING_FOR_INIT)
-        {"currently not possible to initialize a game."}
+    fun receiveInitMessage(message: InitMessage) {
+        check(
+            connectionState == ConnectionState.WAITING_FOR_GUEST ||
+                    connectionState == ConnectionState.WAITING_FOR_INIT
+        )
+        { "currently not possible to initialize a game." }
 
         rootService.gameService.startNewGame(
             message.playerNames.map { Player(it) },
@@ -186,7 +188,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if it's not currently my turn.
      */
-    fun sendSelectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>) {
+    fun sendSelectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>): SelectTileMessage {
         check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
         val game = getCurrentGame(rootService)
 
@@ -196,19 +198,23 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         rootService.playerActionService.draw(drawnTile, drawPile)
+        val message = SelectTileMessage(location, drawnTile.tileType.toNetTile())
 
-        client?.sendGameActionMessage(SelectTileMessage(location, drawnTile.tileType.toNetTile()))
+        client?.sendGameActionMessage(message)
         updateConnectionState(ConnectionState.SELECTED_TILES)
+        return message
     }
 
     /**
      * Function that receives the [SelectTileMessage] and updates the Connection State
      */
     fun receiveSelectTilesMessage(message: SelectTileMessage) {
-        check(connectionState == ConnectionState.WAITING_FOR_OPPONENT ||
-                connectionState == ConnectionState.SELECTED_TILES) { "Not expecting a draw now." }
+        check(
+            connectionState == ConnectionState.WAITING_FOR_OPPONENT ||
+                    connectionState == ConnectionState.SELECTED_TILES
+        ) { "Not expecting a draw now." }
         val game = getCurrentGame(rootService)
-        val drawPile = if (message.location == -1){
+        val drawPile = if (message.location == -1) {
             game.table
         } else {
             game.factories[message.location]
@@ -229,7 +235,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if it's not currently my turn.
      */
-    fun sendPlaceTilesMessage(selectedLine: Int) {
+    fun sendPlaceTilesMessage(selectedLine: Int): PlaceTilesMessage {
         check(connectionState == ConnectionState.SELECTED_TILES) { "No Tiles Drawn yet." }
         val player = getCurrentPlayer(rootService)
 
@@ -244,13 +250,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             else -> -1
         }
 
-        if (row == -1) { player.board.floorLine }
-
+        if (row == -1) {
+            player.board.floorLine
+        }
+        val message = PlaceTilesMessage(row)
         client?.sendGameActionMessage(PlaceTilesMessage(row))
 
         val game = getCurrentGame(rootService)
         val roundEnded = game.factories.all { it.isEmpty() } && game.table.isEmpty()
         updateTurnStateFromGame(roundEnded)
+        return message
     }
 
     /**
@@ -287,7 +296,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun receiveRefillBagMessage(message: RefillBagMessage) {
         val game = getCurrentGame(rootService)
-        game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) } )
+        game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) })
         updateTurnStateFromGame(roundEnded = false)
     }
 
@@ -308,10 +317,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * Private function to map the [edu.udo.cs.sopra.ntf.Tile] into an [entity.TileType]
      */
     private fun NetTile.toEntityTileType(): TileType = when (this) {
-        NetTile.BLACK     -> TileType.BLACK
-        NetTile.YELLOW    -> TileType.YELLOW
-        NetTile.RED       -> TileType.RED
-        NetTile.BLUE      -> TileType.BLUE
+        NetTile.BLACK -> TileType.BLACK
+        NetTile.YELLOW -> TileType.YELLOW
+        NetTile.RED -> TileType.RED
+        NetTile.BLUE -> TileType.BLUE
         NetTile.TURQUOISE -> TileType.WHITE
     }
 
@@ -325,10 +334,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val current = game.currentPlayerIndex
         val myTurn = game.players[current].name
         updateConnectionState(
-            if (myTurn == localName){
+            if (myTurn == localName) {
                 ConnectionState.PLAYING_MY_TURN
-            }
-            else {
+            } else {
                 ConnectionState.WAITING_FOR_OPPONENT
             }
         )
