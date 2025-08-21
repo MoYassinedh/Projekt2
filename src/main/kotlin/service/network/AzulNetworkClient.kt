@@ -104,7 +104,7 @@ class AzulNetworkClient(
     @GameActionReceiver
     fun onInitMessage(message: InitMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
-            networkService.sendInitMessage(message)
+            networkService.receiveInitMessage(message)
         }
     }
 
@@ -115,7 +115,7 @@ class AzulNetworkClient(
     @GameActionReceiver
     fun onSelectedTilesMessage(message: SelectTileMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
-            networkService.sendSelectTilesMessage(message)
+            networkService.receiveSelectTilesMessage(message)
         }
     }
 
@@ -126,7 +126,7 @@ class AzulNetworkClient(
     @GameActionReceiver
     fun onPlaceTilesMessage(message: PlaceTilesMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
-            networkService.sendPlaceTilesMessage(message)
+            networkService.receivePlaceTilesMessage(message)
         }
     }
 
@@ -137,7 +137,7 @@ class AzulNetworkClient(
     @GameActionReceiver
     fun onRefillBagMessage(message: RefillBagMessage, sender: String) {
         BoardGameApplication.runOnGUIThread {
-            networkService.sendRefillBagMessage(message)
+            networkService.receiveRefillBagMessage(message)
         }
     }
 
