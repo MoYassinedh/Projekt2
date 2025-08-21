@@ -58,7 +58,7 @@ class AzulGame (playerList: List<Player>){
      */
     private fun initializeFactory(): Array<MutableList<Tile>>{
         val numFactories = (2*this.players.size) + 1
-        return Array(numFactories) { i -> mutableListOf()}
+        return Array(numFactories) { _ -> mutableListOf()}
     }
 
     /**
@@ -68,17 +68,24 @@ class AzulGame (playerList: List<Player>){
         val copy = AzulGame(players.map { it.deepCopy() })
 
         copy.currentPlayerIndex = this.currentPlayerIndex
+        copy.gameState = this.gameState
+
+        copy.table.clear()
         copy.table.addAll(this.table.map {it.copy()})
-//        copy.players = this.players.map { it.deepCopy() }
+
         for ( i in this.factories.indices){
+            copy.factories[i].clear()
             copy.factories[i].addAll(this.factories[i].map { it.copy() })
         }
-        copy.gameState = this.gameState
+
+        copy.drawBag.clear()
         copy.drawBag.addAll(this.drawBag.map { it.copy() })
+
+        copy.discardBag.clear()
         copy.discardBag.addAll(this.discardBag.map { it.copy() })
+
         return copy
     }
-
 }
 
 
