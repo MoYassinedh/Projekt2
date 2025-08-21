@@ -51,7 +51,9 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         }
 
         if (!patternLine.isEmpty()) {
-            check(patternLine.first().tileType == drawnTiles[0].tileType)
+            check(patternLine.first().tileType == drawnTiles[0].tileType) {
+                "Tiles can not be placed in this patternLine. The tile type does not match."
+            }
         }
 
         val space = patternLine.remainingCapacity()
