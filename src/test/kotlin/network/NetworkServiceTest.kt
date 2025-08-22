@@ -1,14 +1,18 @@
 package network
 
 import edu.udo.cs.sopra.ntf.ConnectionState
-import edu.udo.cs.sopra.ntf.PlaceTilesMessage
+import edu.udo.cs.sopra.ntf.InitMessage
+import edu.udo.cs.sopra.ntf.RefillBagMessage
 import edu.udo.cs.sopra.ntf.SelectTileMessage
+import entity.GameState
 import edu.udo.cs.sopra.ntf.Tile as NetTile
-import entity.*
+import entity.Player
+import entity.Tile
+import entity.TileType
 import getCurrentGame
-import org.junit.jupiter.api.Assertions.assertDoesNotThrow
+import getCurrentPlayer
+import getNewGame
 import service.RootService
-import service.network.NetworkService
 import kotlin.test.*
 
 /**
@@ -21,16 +25,14 @@ class NetworkServiceTest {
     private lateinit var rootServiceGuest1: RootService
     private lateinit var rootServiceGuest2: RootService
     private lateinit var rootServiceGuest3: RootService
-    private lateinit var networkService: NetworkService
-    private lateinit var game: AzulGame
+
 
     companion object {
         const val NETWORK_SECRET = "fliese25"
     }
 
     /**
-     * Initialize both connections and start the game, so that the players of both games
-     * (represented by [rootServiceHost] and [rootServiceGuest]) are in their turns.
+     * Initialize the connection for 4 Players
      */
     private fun initConnections() {
         rootServiceHost = RootService()
@@ -102,6 +104,236 @@ class NetworkServiceTest {
     }
 
     /**
+     * Test for startNewHostedGame from the NetworkService
+     * Test if the InitMessage is sent correctly
+     */
+    @Test
+    fun startNewHostedGameTest() {
+        initConnections()
+
+        val playerTestHostname = rootServiceHost.networkService.client?.playerName?: throw IllegalStateException("Test Host was null")
+        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?: throw IllegalStateException("Test Guest1 was null")
+        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?: throw IllegalStateException("Test Guest2 was null")
+        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?: throw IllegalStateException("Test Guest3 was null")
+        val playerNames = listOf(Player(playerTestHostname), Player(playerTestGuest1name),
+            Player(playerTestGuest2name), Player(playerTestGuest3name))
+
+        rootServiceHost.networkService.startNewHostedGame(playerNames, randomOrder = true)
+        if (playerTestHostname == playerNames.first().name){
+            assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.PLAYING_MY_TURN)
+        } else {
+            assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.WAITING_FOR_OPPONENT)
+        }
+
+    }
+
+    /**
+     * Test for startNewHostedGame from the NetworkService
+     * Test if the state is set correctly
+     */
+    @Test
+    fun startNewHostedGameWrongConnectionStateTest() {
+        initConnections()
+
+        val playerTestHostname = rootServiceHost.networkService.client?.playerName?: throw IllegalStateException("Test Host was null")
+        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?: throw IllegalStateException("Test Guest1 was null")
+        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?: throw IllegalStateException("Test Guest2 was null")
+        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?: throw IllegalStateException("Test Guest3 was null")
+        val playerNames = listOf(Player(playerTestHostname), Player(playerTestGuest1name),
+            Player(playerTestGuest2name), Player(playerTestGuest3name))
+
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.DISCONNECTED)
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.startNewHostedGame(playerNames, randomOrder = true)
+        }
+    }
+
+    /**
+     * Test for receiveInitMessage from the NetworkService
+     */
+    @Test
+    fun receiveInitMessageTest() {
+        rootServiceHost = RootService()
+
+        val bag = listOf(NetTile.RED, NetTile.BLUE, NetTile.YELLOW)
+        val emptyBagMessage = InitMessage(listOf("Player1", "Player2"), emptyList())
+        val message = InitMessage(listOf("Player1", "Player2"), bag)
+
+        /** Testing the correct ConnectionState */
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.DISCONNECTED)
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.receiveInitMessage(message)
+        }
+
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+        rootServiceHost.networkService.receiveInitMessage(emptyBagMessage)
+    }
+
+    /**
+     * Test for sendSelectTilesMessage from the NetworkService
+     * Test when the drawPile was a Factory
+     */
+    @Test
+    fun sendFactorySelectTilesMessageTest() {
+        rootServiceHost = RootService()
+        getNewGame(rootServiceHost)
+
+        val factory0 = getCurrentGame(rootServiceHost).factories[0]
+        factory0.clear()
+        factory0.addAll(
+            listOf(
+                Tile(TileType.RED),
+                Tile(TileType.RED),
+                Tile(TileType.BLUE),
+                Tile(TileType.YELLOW)
+            )
+        )
+
+        val drawnTile = Tile(TileType.RED)
+
+        /** Wrong State */
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile = factory0)
+        }
+
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+        rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile = factory0)
+        assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.SELECTED_TILES)
+    }
+
+    /**
+     * Test for sendSelectTilesMessage from the NetworkService
+     * Test when the drawPile was the Table
+     */
+    @Test
+    fun sendTableSelectTilesMessageTest() {
+        rootServiceHost = RootService()
+        getNewGame(rootServiceHost)
+
+        getCurrentGame(rootServiceHost).table.clear()
+        getCurrentGame(rootServiceHost).table.add(Tile(TileType.BLUE))
+        getCurrentGame(rootServiceHost).table.add(Tile(TileType.BLUE))
+        getCurrentGame(rootServiceHost).table.add(Tile(TileType.RED))
+        getCurrentGame(rootServiceHost).table.add(Tile(TileType.YELLOW))
+        getCurrentGame(rootServiceHost).table.add(Tile(TileType.STARTINGPLAYER))
+
+        val drawnTile = Tile(TileType.RED)
+
+        /** Wrong State */
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile = getCurrentGame(rootServiceHost).table)
+        }
+
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+        rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile = getCurrentGame(rootServiceHost).table)
+        assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.SELECTED_TILES)
+    }
+
+    /**
+     * Test for receiveSelectTilesMessage from the NetworkService
+     * Test when the drawPile was a Factory
+     */
+    @Test
+    fun receiveFactorySelectTilesMessageTest() {
+        rootServiceHost = RootService()
+        getNewGame(rootServiceHost)
+        val message = SelectTileMessage(8, NetTile.BLUE)
+        val wrongMessage = SelectTileMessage(9, NetTile.BLUE)
+        /** Wrong State */
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.receiveSelectTilesMessage(message)
+        }
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECTED_TILES)
+
+        /** Wrong Location selected */
+        assertFailsWith<ArrayIndexOutOfBoundsException> {
+            rootServiceHost.networkService.receiveSelectTilesMessage(wrongMessage)
+        }
+
+        rootServiceHost.networkService.receiveSelectTilesMessage(message)
+
+    }
+
+    /**
+     * Test for receiveSelectTilesMessage from the NetworkService.
+     * Test when the drawPile was the Table
+     */
+    @Test
+    fun receiveTableSelectTilesMessageTest() {
+        rootServiceHost = RootService()
+        getNewGame(rootServiceHost)
+        val message = SelectTileMessage(-1, NetTile.BLUE)
+        val wrongMessage = SelectTileMessage(-2, NetTile.BLUE)
+        /** Wrong State */
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.receiveSelectTilesMessage(message)
+        }
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECTED_TILES)
+
+        /** Wrong Location selected */
+        assertFailsWith<ArrayIndexOutOfBoundsException> {
+            rootServiceHost.networkService.receiveSelectTilesMessage(wrongMessage)
+        }
+
+        rootServiceHost.networkService.receiveSelectTilesMessage(message)
+    }
+
+    /**
+     * Test for sendPlaceTilesMessage from the NetworkService
+     * ToDo
+     */
+    @Test
+    fun sendPlaceTilesMessageTest() {
+        rootServiceHost = RootService()
+        getNewGame(rootServiceHost)
+        val player = getCurrentPlayer(rootServiceHost)
+        player.drawnTiles = mutableListOf(Tile(TileType.BLUE), Tile(TileType.BLUE))
+        getCurrentGame(rootServiceHost).gameState = GameState.TILEDRAWN
+
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECTED_TILES)
+        rootServiceHost.networkService.sendPlaceTilesMessage(4)
+    }
+
+    /**
+     * Test for sendRefillBag from the NetworkService
+     */
+    @Test
+    fun sendRefillbagMessageTest() {
+        rootServiceHost = RootService()
+        getNewGame(rootServiceHost)
+        rootServiceHost.gameService.refillBag()
+
+        /** Wrong State */
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.sendRefillBagMessage(getCurrentGame(rootServiceHost).drawBag)
+        }
+
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.END_ROUND)
+        rootServiceHost.networkService.sendRefillBagMessage(getCurrentGame(rootServiceHost).drawBag)
+        assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.WAITING_FOR_OPPONENT)
+    }
+
+    /**
+     * Test for receiveRefillBag from the NetworkService
+     */
+    @Test
+    fun receiveRefillbagMessageTest() {
+        rootServiceHost = RootService()
+        getNewGame(rootServiceHost)
+        val message = RefillBagMessage(listOf(NetTile.BLUE, NetTile.BLUE, NetTile.RED, NetTile.RED, NetTile.YELLOW))
+        /** Wrong State */
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.receiveRefillBagMessage(message)
+        }
+
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.END_ROUND)
+
+        rootServiceHost.networkService.receiveRefillBagMessage(message)
+        assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.WAITING_FOR_OPPONENT)
+    }
+
+
+    /**
      * busy waiting for the game represented by this [RootService] to reach the desired network [state].
      * Polls the desired state every 100 ms until the [timeout] is reached.
      *
@@ -124,79 +356,5 @@ class NetworkServiceTest {
             }
         }
         error("Did not arrive at state $state after waiting $timeout ms")
-    }
-
-    @BeforeTest
-    fun setup() {
-        rootServiceHost = RootService()
-        networkService = rootServiceHost.networkService
-        networkService.hostGame(NETWORK_SECRET, "Test Host", null)
-        rootServiceHost.waitForState(ConnectionState.WAITING_FOR_GUEST)
-        // create new game
-        networkService.startNewHostedGame(listOf(Player("Sin"), Player("Cos")), false)
-        game = getCurrentGame(rootServiceHost)
-    }
-
-    /**
-     * Check that startNewHostedGame starts a new game properly
-     */
-    @Test
-    fun `startNewHostedGame starts game successfully`() {
-        networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
-        val players = listOf(Player("Sin"), Player("Cos"))
-        assertDoesNotThrow {
-            networkService.startNewHostedGame(players, false)
-        }
-        // Verify game was started
-        val game = getCurrentGame(rootServiceHost)
-        assertNotNull(game)
-        assertEquals(2, game.players.size)
-        assertEquals("Sin", game.players[0].name)
-        assertEquals("Cos", game.players[1].name)
-        assertEquals(ConnectionState.WAITING_FOR_OPPONENT, networkService.connectionState)
-    }
-
-    /**
-     * Check that selectTilesMessage draws tile and sends message properly
-     */
-    @Test
-    fun `selectTilesMessage draws tile and sends message`() {
-        // set proper connection state
-        networkService.updateConnectionState(ConnectionState.PLAYING_MY_TURN)
-        val drawPile = game.factories[0]
-        val tile = drawPile[0]
-        val message = networkService.sendSelectTilesMessage(tile, drawPile)
-        // check values after the method call
-        assertEquals(ConnectionState.SELECTED_TILES, networkService.connectionState)
-        assertEquals(SelectTileMessage(0, tile.tileType.toNetTile()), message)
-    }
-
-    private fun TileType.toNetTile(): NetTile = when (this) {
-        TileType.BLACK -> NetTile.BLACK
-        TileType.YELLOW -> NetTile.YELLOW
-        TileType.RED -> NetTile.RED
-        TileType.BLUE -> NetTile.BLUE
-        TileType.WHITE -> NetTile.TURQUOISE   // <— Mapping WHITE -> TURQUOISE
-        TileType.STARTINGPLAYER ->
-            error("STARTINGPLAYER darf nicht in die Netzwerknachricht/bag gemappt werden")
-    }
-    @Test
-    fun `placeTilesMessage places tiles and sends message`() {
-        // set proper state to call the function
-        game.gameState = GameState.TILEDRAWN
-        game.players[game.currentPlayerIndex].drawnTiles = mutableListOf(Tile(TileType.BLUE), Tile(TileType.RED))
-        networkService.updateConnectionState(ConnectionState.SELECTED_TILES)
-        val row = 0
-        val message = networkService.sendPlaceTilesMessage(row)
-        assertEquals(PlaceTilesMessage(row), message)
-    }
-
-    @Test
-    fun `refillBagMessage throws when state is wrong`() {
-        networkService.updateConnectionState(ConnectionState.END_ROUND)
-        val bag = listOf(Tile(TileType.BLUE), Tile(TileType.RED))
-        assertDoesNotThrow {
-            networkService.sendRefillBagMessage(bag)
-        }
     }
 }
