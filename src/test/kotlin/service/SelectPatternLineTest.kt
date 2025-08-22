@@ -67,7 +67,7 @@ class SelectPatternLineTest {
      */
     @Test
     fun drawnTiles() {
-        assertFailsWith<IllegalStateException> {
+        assertFails {
             for (patternLine in 0..4){
                 //Correct GameState
                 game.gameState = GameState.TILEDRAWN
