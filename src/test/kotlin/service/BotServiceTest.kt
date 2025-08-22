@@ -1,7 +1,6 @@
 package service
 
 import entity.*
-import getCurrentPlayer
 import getNewGame
 import org.junit.jupiter.api.assertThrows
 import service.bot.BotService
@@ -22,8 +21,8 @@ class BotServiceTest {
     @BeforeTest
     fun setup() {
         testGame = getNewGame(rootService)
-        testGame.players.forEach { player -> player.playerType = PlayerType.EASYBOT}
-        player = getCurrentPlayer(rootService)
+        testGame.players[0].playerType = PlayerType.EASYBOT
+        player = testGame.players[0]
         testGame.gameState = GameState.STARTNEWTURN
         for (factory in testGame.factories) {
             factory.clear()
@@ -68,8 +67,10 @@ class BotServiceTest {
     fun `botMove EASYBOT run successfully with easy set up`() {
         // Move one tile to Pattern Lines, the other tile is auto moved to table
         botService.botMove()
+
         assertEquals(0, testGame.factories[0].size)
-        assertEquals(1, testGame.table.size)
+        assertContains(testGame.table, Tile(TileType.STARTINGPLAYER))
+        assert(testGame.table.contains(Tile(TileType.RED)) || testGame.table.contains(Tile(TileType.BLACK)))
 
         // Check the tile is in either pattern lines or floor line
         val tilesInPattern = player.board.patternLines.sumOf { it.size }
