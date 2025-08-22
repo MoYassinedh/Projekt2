@@ -80,32 +80,31 @@ class HardBot(private val rootService: RootService) {
         }
         reward += 15 * getEndScore(wall)
 
-        // +2 for each tile in a middle-placed
+        // +3 for each tile in a middle-place
         wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
             if (tile != null && horizontally in 1..3 && vertical in 1..3) {
-                reward += 2
+                reward += 3
             }
         }}
 
         // patternLines:
 
-        // +15 for each finished line and an additional +3 if this tile will be placed in the middle
+        // +3 if the tile of a started line will be in a middle-place on the wall
         patternLines.forEach { line ->
-            if (line.remainingCapacity() == 0) {
+            if (line.isNotEmpty()) {
                 if (line.size in 2..4 && wallTemplate[line.size-1].indexOf(line.peek().tileType) in 1..3) {
                     reward += 3
                 }
-                reward += 15
             }
         }
 
-        // +5 if one of the longer lines got at least 2 tiles
+        // +2 for each longer line, which got at least 2 tiles
         patternLines.forEach { line ->
             if (line.size == 3 && line.remainingCapacity() == 1) {
-                reward += 5
+                reward += 2
             }
             if (line.size in 4..5 && line.remainingCapacity() in 1..2){
-                reward += 5
+                reward += 2
             }
         }
 
