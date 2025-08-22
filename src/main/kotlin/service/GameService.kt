@@ -195,7 +195,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
         }
     }
-
     /**
      * Method to refill the drawBag with the tiles of the discardBag
      */
