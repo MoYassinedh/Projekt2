@@ -215,9 +215,8 @@ class NetworkServiceTest {
         getCurrentGame(rootServiceHost).table.add(Tile(TileType.BLUE))
         getCurrentGame(rootServiceHost).table.add(Tile(TileType.RED))
         getCurrentGame(rootServiceHost).table.add(Tile(TileType.YELLOW))
-        getCurrentGame(rootServiceHost).table.add(Tile(TileType.STARTINGPLAYER))
 
-        val drawnTile = Tile(TileType.STARTINGPLAYER)
+        val drawnTile = Tile(TileType.BLUE)
 
         /** Wrong State */
         assertFailsWith<IllegalStateException> {
