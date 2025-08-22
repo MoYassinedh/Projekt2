@@ -24,7 +24,7 @@ class AzulNetworkClient(
     var sessionID: String? = null
 
     /** the name of the opponent player; can be null if no message from the opponent received yet */
-    private var otherPlayerName: String? = null
+    private var otherPlayerNames: MutableList<String?> = emptyList<String?>().toMutableList()
 
     /**
      * Handle a [CreateGameResponse] sent by the server. Will await the guest player when its
@@ -60,7 +60,7 @@ class AzulNetworkClient(
 
             when (response.status) {
                 JoinGameResponseStatus.SUCCESS -> {
-                    otherPlayerName = response.opponents[0]
+                    otherPlayerNames = response.opponents.toMutableList()
                     sessionID = response.sessionID
                     networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
                 }
@@ -94,6 +94,8 @@ class AzulNetworkClient(
         BoardGameApplication.runOnGUIThread {
             check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST)
             { "unexpected JoinGameResponse" }
+            otherPlayerNames.add(notification.sender)
+            networkService.onAllRefreshables { refreshJoinedOnlineGame(notification.sender) }
         }
     }
 

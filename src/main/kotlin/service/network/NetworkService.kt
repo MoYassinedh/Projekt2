@@ -8,7 +8,7 @@ import edu.udo.cs.sopra.ntf.*
 import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
-import getCurrentPlayer
+
 
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages

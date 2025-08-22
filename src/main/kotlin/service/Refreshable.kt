@@ -87,6 +87,8 @@ interface Refreshable {
      */
     fun refreshAfterEndOfRound(){}
 
+    fun refreshJoinedOnlineGame(playerName: String){}
+
     /**
      * refreshes the network connection status with the given information
      *
