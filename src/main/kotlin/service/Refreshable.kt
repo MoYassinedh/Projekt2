@@ -87,7 +87,10 @@ interface Refreshable {
      */
     fun refreshAfterEndOfRound(){}
 
-    fun refreshJoinedOnlineGame(playerName: String){}
+    /**
+     * This Refresh is called, when a new player joined the hosting session
+     */
+    fun refreshAfterJoinedOnlineGame(playerName: String){}
 
     /**
      * refreshes the network connection status with the given information

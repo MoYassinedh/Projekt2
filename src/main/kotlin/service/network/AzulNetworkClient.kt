@@ -95,7 +95,7 @@ class AzulNetworkClient(
             check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST)
             { "unexpected JoinGameResponse" }
             otherPlayerNames.add(notification.sender)
-            networkService.onAllRefreshables { refreshJoinedOnlineGame(notification.sender) }
+            networkService.onAllRefreshables { refreshAfterJoinedOnlineGame(notification.sender) }
         }
     }
 
