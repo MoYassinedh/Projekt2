@@ -54,11 +54,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         check(players.size in 2..4) {
             "Player size must be between 2 and 4! Found ${players.size}"
         }
-        if (randomOrder) {
+        val playerList: List<Player> = if (randomOrder) {
             players.shuffled()
+        }else{
+            players
         }
 
-        rootService.gameHistory = AzulHistory(players)
+        rootService.gameHistory = AzulHistory(playerList)
         val state = getCurrentGame(rootService)
 
         state.gameState = GameState.STARTGAME
