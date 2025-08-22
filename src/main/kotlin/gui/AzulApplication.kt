@@ -16,7 +16,7 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
     // the "Exit" Button in onlineMenuScene and localMenuScene,
     // the "save and exit" in pauseScene and
     // the "main Menu" in scoreboardScene
-    private val startMenuScene : StartMenuScene = StartMenuScene().apply {
+    private val startMenuScene : StartMenuScene = StartMenuScene(rootService).apply {
         playLocalButton.onMouseClicked = {
             showMenuScene(localMenuScene)
         }
@@ -61,15 +61,22 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
     }
 
     //This menu is shown after a player pause a local game
-    private val pauseMenuScene : PauseMenuScene = PauseMenuScene().apply {
+    private val pauseMenuScene : PauseMenuScene = PauseMenuScene(rootService).apply {
         continueButton.onMouseClicked = {
             hideMenuScene(0)
         }
-        saveAndExitButton.onMouseClicked = {
-            showMenuScene(startMenuScene)
-        }
         quitGameButton.onMouseClicked = {
             exit()
+        }
+        saveButton.onMouseClicked={
+            rootService.timeMaschineService.gameToJSON(gameName.text)
+            saveMode(false)
+            gameName.text=""
+            showMenuScene(startMenuScene)
+        }
+        mainMenuButton.onMouseClicked={
+            saveMode(false)
+            showMenuScene(startMenuScene)
         }
     }
 
@@ -105,6 +112,13 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
      * This refresh is called after the game starts.
      */
     override fun refreshAfterGameStart() {
+        this.hideMenuScene()
+    }
+
+    /**
+     * This Refresh is called when the game is saved to a JSON file.
+     */
+    override fun refreshAfterLoadGame() {
         this.hideMenuScene()
     }
 
