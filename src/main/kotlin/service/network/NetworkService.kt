@@ -214,7 +214,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                     connectionState == ConnectionState.SELECTED_TILES
         ) { "Not expecting a draw now." }
         val game = getCurrentGame(rootService)
-        val drawPile = if (message.location == -1) {
+        val drawPile = if (message.location == -1){
             game.table
         } else {
             game.factories[message.location]
