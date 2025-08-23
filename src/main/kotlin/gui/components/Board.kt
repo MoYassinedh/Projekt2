@@ -109,11 +109,13 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
                 onMouseClicked = {
                     getCurrentGame(rootService).let{rootService.playerActionService.selectPatternLine(i)}
                 }
+                patternLinesView[i].visual = ColorVisual(255, 255, 0, 0.0)
                 onMouseEntered = {}
                 onMouseExited = {}
             }
         }
         floorLine.apply {
+            floorLine.visual = ColorVisual(255, 255, 0, 0.0)
             onMouseEntered = {}
             onMouseExited = {}
         }

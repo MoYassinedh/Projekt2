@@ -1,6 +1,7 @@
 package gui
 
 
+import entity.GameState
 import entity.Player
 import entity.Tile
 import getCurrentGame
@@ -39,11 +40,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     private val tableView = GridPane<TokenView>(posX = 800, posY = 200, columns = 7, rows = 4, spacing = 10,
         visual = ColorVisual(45, 90, 80))
 
-    private val drawBagView = mutableListOf<TokenView>()
-
     private val drawnTilesView = LinearLayout<TokenView>(posX=375, posY=425, width=600, height=65, spacing = 10,
         visual = ColorVisual(45, 90, 80))
-
 
     //Buttons
     val pause = Button(
@@ -91,6 +89,31 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     }
 
     private val transparent = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
+
+    private fun updateDrawnTiles(){
+        drawnTilesView.clear()
+        for(token in getCurrentPlayer(rootService).drawnTiles){
+            val tokenView = when(token.tileType){
+                TileType.BLUE -> TokenView(
+                    width = 65, height = 65, visual = (ImageVisual("FlieseBlau.png"))
+                )
+                TileType.YELLOW -> TokenView(
+                    width = 65, height = 65, visual = (ImageVisual("FlieseGelb.png"))
+                )
+                TileType.RED -> TokenView(
+                    width = 65, height = 65, visual = (ImageVisual("FlieseRot.png"))
+                )
+                TileType.BLACK -> TokenView(
+                    width = 65, height = 65, visual = (ImageVisual("FlieseSchwarz.png"))
+                )
+                TileType.WHITE -> TokenView(
+                    width = 65, height = 65, visual = (ImageVisual("FlieseHellblau.png"))
+                )
+                else ->continue
+            }
+            drawnTilesView.add(tokenView)
+        }
+    }
 
     /**
      * This method is called to update the player boards.
@@ -177,7 +200,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     /**
      * Updates all views.
      */
-    private fun updateAll(){
+    fun updateAll(){
         updatePlayerBoards()
         for(board in boards){
             board.updateView(boardMap.backward(board).board)
@@ -378,4 +401,27 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      * This Refresh is called after a turn has ended.
      */
     override fun refreshAfterEndOfTurn() = updateAll()
+
+    /**
+     * This Refresh is called when the game is saved to a JSON file.
+     */
+    override fun refreshAfterLoadGame() {
+        val game = getCurrentGame(rootService)
+        when(game.players.size) {
+            2 ->  boards = mutableListOf(bigBoard, smallBoard1)
+            3 -> {boards = mutableListOf(bigBoard, smallBoard1, smallBoard2)
+                addComponents(smallBoard2)}
+            4 -> {boards = mutableListOf(bigBoard, smallBoard1, smallBoard2, smallBoard3)
+                addComponents(smallBoard2, smallBoard3)}
+        }
+        updatePlayerBoards()
+        if (getCurrentGame(rootService).gameState == GameState.TILEDRAWN){
+            boardMap[getCurrentPlayer(rootService)].addMouseHandler()
+        }
+        removeComponents(factories)
+        factories = Factory(posX=350, posY=250, numberPlayers=getCurrentGame(rootService).players.size, rootService)
+        addComponents(factories)
+        updateAll()
+        updateDrawnTiles()
+    }
 }

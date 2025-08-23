@@ -44,7 +44,7 @@ class ScoreBoardScene(val rootService: RootService): MenuScene(1080,1080), Refre
         visual = ColorVisual(180,180,180)
     )
 
-    private val winner = Label(250,500,600,100,
+    private val winner = Label(250,500,600,100, font = Font(35),
         visual = ColorVisual(160, 190, 125))
 
     /**
@@ -52,7 +52,7 @@ class ScoreBoardScene(val rootService: RootService): MenuScene(1080,1080), Refre
      */
     init {
         background = ColorVisual(42, 83, 75)
-        addComponents(quitButton, restart, mainMenuButton,scoreTable)
+        addComponents(quitButton, restart, mainMenuButton,scoreTable,winner)
         val playerColumn = TableColumn<Player>("Player", width = 300, font = Font(35),
             formatFunction = { player -> player.name })
         val scoreColumn = TableColumn<Player>("Score", width = 300, font = Font(35),
