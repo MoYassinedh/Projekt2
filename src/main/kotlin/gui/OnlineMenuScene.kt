@@ -7,6 +7,7 @@ import tools.aqua.bgw.components.uicomponents.TextField
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
+import kotlin.random.Random
 
 
 /**
@@ -22,36 +23,51 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
         width = 600, height = 100,
         posX = 200, posY = 200,
         font = Font(size = 35),
-        text = "",
-        prompt = "Enter your name:"
+        prompt = "Enter your name"
     )
+
+    private val sessionIDField: TextField = TextField(
+        width = 600, height = 100,
+        posX = 200, posY = 400,
+        font = Font(size = 35),
+        prompt = "Enter a session ID"
+    )
+
     val startNewGameButton: Button = Button(
         width = 400, height = 100,
-        posX = 50, posY = 400,
+        posX = 50, posY = 600,
         text = "Start New Game",
         font = Font(size = 50),
         visual = ColorVisual(160, 160, 160)).apply {
         onMouseEntered = { visual = ColorVisual(139, 176, 156) }
         onMouseExited = { visual = ColorVisual(160, 160, 160) }
+
+        onMouseClicked = {
+            val sessionID = Random.nextInt(0,500).toString()
+            rootService.networkService.hostGame(secret="fliese25", name=playerLabel.text.trim(), sessionID=sessionID)
+        }
     }
 
     private val joinGameButton: Button = Button(
         width = 400, height = 100,
-        posX = 550, posY = 400,
+        posX = 550, posY = 600,
         text = "Join Game",
         font = Font(size = 50),
         visual = ColorVisual(160, 160, 160)).apply {
-        onMouseEntered = { visual = ColorVisual(139, 176, 156) }
-        onMouseExited = { visual = ColorVisual(160, 160, 160) }
-    }
+            onMouseEntered = { visual = ColorVisual(139, 176, 156) }
+            onMouseExited = { visual = ColorVisual(160, 160, 160) }
+            onMouseClicked = {
+                rootService.networkService.joinGame(secret = "fliese25", name = playerLabel.text.trim(),
+                    sessionID = sessionIDField.text.trim())
+            }
+        }
 
     val quitButton = Button(
         width = 400, height = 100,
-        posX = 300, posY = 600,
+        posX = 300, posY = 800,
         text = "Exit",
         font = Font(size = 50)).apply {
         visual = ColorVisual(226, 126, 79)
-
     }
 
     /**
@@ -59,6 +75,6 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
      */
     init {
         background = ColorVisual(42, 83, 75)
-        addComponents( playerLabel, startNewGameButton, joinGameButton, quitButton)
+        addComponents( playerLabel, sessionIDField, startNewGameButton, joinGameButton, quitButton)
     }
 }
