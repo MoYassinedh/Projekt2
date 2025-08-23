@@ -28,28 +28,34 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
         val currentPlayer = getCurrentPlayer(rootService)
         check(currentPlayer.playerType in playerTypes) { "Player not a Bot." }
         check(currentGame.gameState in canDraw) { "Wrong gameState. Bot not allowed to make move" }
-
+//        for (factory in currentGame.factories){
+//            println(factory)
+//        }
+//        for (line in currentPlayer.board.patternLines){
+//            println(line)
+//        }
         val possibleMoves = getAllPossibleMoves(currentGame)
-
+        val move : Move
         if (currentPlayer.playerType == PlayerType.EASYBOT) {
-            val move = possibleMoves.random()
-            val drawTile = Tile(move.tileType)
-            val drawPile : MutableList<Tile> = when (move.drawPileIndex) {
-                0 -> currentGame.table
-                else ->  currentGame.factories[move.drawPileIndex-1]
-            }
-            val patternLine = move.patternLineIndex
-            rootService.playerActionService.draw(drawTile, drawPile)
-            Thread.sleep(currentGame.botSpeed)
-            when (patternLine) {
-                0, 1, 2, 3, 4 -> rootService.playerActionService.selectPatternLine(patternLine)
-                -1 -> rootService.playerActionService.pushAllToFloorLine()
-                else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
-            }
+            move = possibleMoves.random()
+
         } else {
             //TODO: call one of the HardBots with the list
-            val bestMove = botBehavior.greedyMove()
-            print(bestMove)
+            move = botBehavior.greedyMove()
+        }
+        println("${currentPlayer.name} $move")
+        val drawTile = Tile(move.tileType)
+        val drawPile : MutableList<Tile> = when (move.drawPileIndex) {
+            0 -> currentGame.table
+            else ->  currentGame.factories[move.drawPileIndex-1]
+        }
+        val patternLine = move.patternLineIndex
+        rootService.playerActionService.draw(drawTile, drawPile)
+        Thread.sleep(currentGame.botSpeed)
+        when (patternLine) {
+            0, 1, 2, 3, 4 -> rootService.playerActionService.selectPatternLine(patternLine)
+            -1 -> rootService.playerActionService.pushAllToFloorLine()
+            else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
         }
     }
 

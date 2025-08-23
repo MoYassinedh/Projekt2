@@ -1,7 +1,6 @@
 package service.bot
 
 import entity.AzulGame
-import entity.GameState
 import entity.Move
 import entity.TileType
 import entity.Tile
@@ -27,8 +26,7 @@ class HardBot(private val rootService: RootService) {
         val possibleMoves = rootService.botService.getAllPossibleMoves(currentClient.currentGameState)
 
         for (move in possibleMoves) {
-            //possibleMoves.map { evaluateMove(getCurrentGame(rootService), move, 0, 0.85) }
-            moveValues.add(evaluateMove(getCurrentGame(rootService), move, 3, 0.85))
+            moveValues.add(evaluateMove(getCurrentGame(rootService), move, 3,Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY))
         }
         println("score: ${moveValues.max()}, index: ${moveValues.indexOf(moveValues.max())}")
         return possibleMoves[moveValues.indexOf(moveValues.max())]
@@ -45,17 +43,37 @@ class HardBot(private val rootService: RootService) {
      *
      * @return the total reward of executing the move
      */
-    fun evaluateMove(state: AzulGame, move: Move, depth: Int, gamma: Double): Double {
+    fun evaluateMove(state: AzulGame, move: Move, depth: Int, alpha: Double, beta: Double,enemy: Boolean = false): Double {
         val copyState = state.deepCopy()
-        move.simulateMove(copyState)
+        move.simulateMove(copyState,enemy)
         val immediateReward = calculateImmediateReward(copyState)
-        if (depth == 0 || copyState.gameState == GameState.ENDOFROUND) {
+        val possibleMoves = rootService.botService.getAllPossibleMoves(copyState)
+        if (depth == 0 || possibleMoves.isEmpty()) {
             return immediateReward
         }
-        val futureValue = rootService.botService.getAllPossibleMoves(copyState).maxOf {nextMove ->
-            evaluateMove(copyState,nextMove,depth-1,gamma)
+        var a = alpha
+        var b = beta
+        var value : Double
+        if (!enemy) {
+            value = Double.NEGATIVE_INFINITY
+            for (nextMove in possibleMoves) {
+                val eval = evaluateMove(copyState, nextMove, depth - 1, a, b, true)
+                value = maxOf(value, eval)
+                a = maxOf(a, value)
+                if (a >= b) break // prune
+            }
+
+        } else {
+            value = Double.POSITIVE_INFINITY
+            for (nextMove in possibleMoves) {
+                val eval = evaluateMove(copyState, nextMove, depth - 1, a, b, false)
+                value = minOf(value, eval)
+                b = minOf(b, value)
+                if (a >= b) break // prune
+            }
+
         }
-        return immediateReward + (gamma * futureValue)
+        return value
 
     }
 
@@ -134,15 +152,20 @@ class HardBot(private val rootService: RootService) {
     private fun countNeighborsInTheWall(tileType: TileType, lineIndex: Int, wall: Array<Array<Tile?>>): Int {
         var count = 0
         val tileIndex = wallTemplate[lineIndex].indexOf(tileType)
-        check(wall[lineIndex][tileIndex] == null)
+        if (wall[lineIndex][tileIndex] != null){
+            return 0
+        }
+        else {
 
-        try {
-            if (wall[lineIndex+1][tileIndex] != null) count++
-            if (wall[lineIndex-1][tileIndex] != null) count++
-            if (wall[lineIndex][tileIndex+1] != null) count++
-            if (wall[lineIndex][tileIndex-1] != null) count++
-        } catch (_: IndexOutOfBoundsException){}
-        return count
+            try {
+                if (wall[lineIndex + 1][tileIndex] != null) count++
+                if (wall[lineIndex - 1][tileIndex] != null) count++
+                if (wall[lineIndex][tileIndex + 1] != null) count++
+                if (wall[lineIndex][tileIndex - 1] != null) count++
+            } catch (_: IndexOutOfBoundsException) {
+            }
+            return count
+        }
     }
 
 }
