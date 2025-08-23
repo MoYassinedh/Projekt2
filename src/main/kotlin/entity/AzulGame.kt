@@ -16,7 +16,7 @@ class AzulGame (playerList: List<Player>){
     val discardBag: MutableList<Tile> = mutableListOf()
     val startingPlayerTile: Tile = Tile(TileType.STARTINGPLAYER)
     val table: MutableList<Tile> = mutableListOf(startingPlayerTile)
-    val botSpeed: Long = 0 // TODO
+    var botSpeed: Long = 0
 
 
     /**
