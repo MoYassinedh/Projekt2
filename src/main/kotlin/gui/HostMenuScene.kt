@@ -8,6 +8,7 @@ import tools.aqua.bgw.components.uicomponents.ComboBox
 import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.uicomponents.TextField
 import tools.aqua.bgw.components.uicomponents.ToggleButton
+import tools.aqua.bgw.core.Color
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
@@ -22,35 +23,52 @@ import tools.aqua.bgw.visual.ColorVisual
  * */
 
 class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1000), Refreshable {
-    private val player1Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 100,
+    private var playersJoined = 0
+
+    private val client = rootService.networkService.client
+
+    private val session = Label(width = 350, height = 50, posX = 200, posY = 100,
+        font = Font(size = 35, Color(0xefc583)), visual = ColorVisual(42, 83, 75)).apply{
+            if(client != null) {
+                text = "SessionID: " + client.sessionID.toString()
+            }
+    }
+
+    private val player1Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 200,
         font = Font(size = 35), prompt = "Player 1").apply {
         onKeyPressed = {
             startButton.isDisabled = this.text.isBlank()
         }
     }
 
-    private val player2Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 200,
+    private val player2Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 300,
         font = Font(size = 35), prompt = "Player 2").apply {
-        onKeyPressed = {
+            isVisible = false
+            isDisabled = true
+            onKeyPressed = {
             startButton.isDisabled = this.text.isBlank()
         }
     }
 
-    private val player3Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 300,
+    private val player3Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 400,
         font = Font(size = 35), prompt = "Player 3").apply {
-        onKeyPressed = {
-            startButton.isDisabled = this.text.isBlank()
+            isVisible = false
+            isDisabled = true
+            onKeyPressed = {
+                startButton.isDisabled = this.text.isBlank()
         }
     }
 
-    private val player4Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 400,
+    private val player4Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 500,
         font = Font(size = 35), prompt = "Player 4").apply {
-        onKeyPressed = {
-            startButton.isDisabled = this.text.isBlank()
-        }
+            isVisible = false
+            isDisabled = true
+            onKeyPressed = {
+                startButton.isDisabled = this.text.isBlank()
+            }
     }
 
-    val player1Turn = ComboBox(width = 50, height = 50, posX = 100, posY = 100, font = Font(size = 25),
+    val player1Turn = ComboBox(width = 50, height = 50, posX = 100, posY = 200, font = Font(size = 25),
         items = mutableListOf(1, 2, 3, 4),visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 1
         onMouseEntered = {
@@ -61,41 +79,44 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         }
     }
 
-    val player2Turn = ComboBox(width = 50, height = 50, posX = 100, posY = 200, font = Font(size = 25),
+    val player2Turn = ComboBox(width = 50, height = 50, posX = 100, posY = 300, font = Font(size = 25),
         items = mutableListOf(1, 2, 3, 4),visual = ColorVisual(54, 117, 136)).apply {
-        selectedItem = 2
-        onMouseEntered = {
-            visual = ColorVisual(139, 176, 156)
-        }
-        onMouseExited ={
-            visual = ColorVisual(54, 117, 136)
-        }
+            isVisible = false
+            selectedItem = 2
+            onMouseEntered = {
+                visual = ColorVisual(139, 176, 156)
+            }
+            onMouseExited ={
+                visual = ColorVisual(54, 117, 136)
+            }
     }
 
-    val player3Turn = ComboBox(width = 50, height = 50, posX = 100, posY = 300, font = Font(size = 25),
+    val player3Turn = ComboBox(width = 50, height = 50, posX = 100, posY = 400, font = Font(size = 25),
         items = mutableListOf(1, 2, 3, 4), visual = ColorVisual(54, 117, 136)).apply {
-        selectedItem = 3
-        onMouseExited ={
-            visual = ColorVisual(54, 117, 136)
-        }
-        onMouseEntered = {
-            visual = ColorVisual(139, 176, 156)
-        }
+            isVisible = false
+            selectedItem = 3
+            onMouseExited ={
+                visual = ColorVisual(54, 117, 136)
+            }
+            onMouseEntered = {
+                visual = ColorVisual(139, 176, 156)
+            }
     }
 
-    val player4Turn = ComboBox(width = 50, height = 50, posX = 100, posY = 400, font = Font(size = 25),
+    val player4Turn = ComboBox(width = 50, height = 50, posX = 100, posY = 500, font = Font(size = 25),
         items = mutableListOf(1, 2, 3, 4),visual = ColorVisual(54, 117, 136)).apply {
-        selectedItem = 4
-        onMouseExited ={
-            visual = ColorVisual(54, 117, 136)
-        }
-        onMouseEntered = {
-            visual = ColorVisual(139, 176, 156)
-        }
+            isVisible = false
+            selectedItem = 4
+            onMouseExited ={
+                visual = ColorVisual(54, 117, 136)
+            }
+            onMouseEntered = {
+                visual = ColorVisual(139, 176, 156)
+            }
     }
 
     /** toggles to define a player as a human or a bot*/
-    val toggle1Button = ToggleButton(width = 150, height = 50, posX = 650, posY = 100, text = "OFF",
+    val toggle1Button = ToggleButton(width = 150, height = 50, posX = 650, posY = 200, text = "OFF",
         font = Font(size = 30), visual = ColorVisual(226, 126, 79)).apply {
         onSelected = {
             text = "ON"
@@ -109,7 +130,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         }
     }
 
-    val difficulty1 = ComboBox(width = 100, height = 50, posX = 850, posY = 100, font = Font(size = 25),
+    val difficulty1 = ComboBox(width = 100, height = 50, posX = 850, posY = 200, font = Font(size = 25),
         items = listOf("Easy", "Hard"), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = "Easy"
         onMouseExited ={
@@ -122,7 +143,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
 
     private val bot1Label: Label = Label(
         width = 100, height = 50,
-        posX = 550, posY = 100,
+        posX = 550, posY = 200,
         text = "Bot:",
         font = Font(size = 35)
     )
@@ -170,7 +191,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
      */
     init {
         background = ColorVisual(42, 83, 75)
-        addComponents(player1Name, player2Name, player3Name,player4Name, startButton, quitButton,
+        addComponents(session, player1Name, player2Name, player3Name,player4Name, startButton, quitButton,
             player1Turn, player2Turn, player3Turn, player4Turn,  toggle1Button, bot1Label, difficulty1, randomButton,
             botSpeedLabel,botSpeed)
     }
@@ -194,5 +215,20 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
             addedPlayers = playersTurns.map { it.first }
         }
         return addedPlayers
+    }
+
+    override fun refreshAfterJoinedOnlineGame(playerName: String) {
+        playersJoined+=1
+        when(playersJoined) {
+            1 ->    {player2Name.isVisible = true
+                     player2Name.text=playerName
+                     player2Turn.isVisible = true}
+            2 ->    {player3Name.isVisible = true
+                     player3Name.text=playerName
+                     player3Turn.isVisible = true}
+            3 ->    {player4Name.isVisible = true
+                     player4Name.text=playerName
+                     player4Turn.isVisible = true}
+        }
     }
 }
