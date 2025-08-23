@@ -38,9 +38,7 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
         val move : Move
         if (currentPlayer.playerType == PlayerType.EASYBOT) {
             move = possibleMoves.random()
-
         } else {
-            //TODO: call one of the HardBots with the list
             move = botBehavior.greedyMove()
         }
         println("${currentPlayer.name} $move")
@@ -51,7 +49,7 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
         }
         val patternLine = move.patternLineIndex
         rootService.playerActionService.draw(drawTile, drawPile)
-        Thread.sleep(currentGame.botSpeed)
+        //Thread.sleep(currentGame.botSpeed)
         when (patternLine) {
             0, 1, 2, 3, 4 -> rootService.playerActionService.selectPatternLine(patternLine)
             -1 -> rootService.playerActionService.pushAllToFloorLine()

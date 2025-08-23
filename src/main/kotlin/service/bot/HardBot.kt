@@ -26,7 +26,8 @@ class HardBot(private val rootService: RootService) {
         val possibleMoves = rootService.botService.getAllPossibleMoves(currentClient.currentGameState)
 
         for (move in possibleMoves) {
-            moveValues.add(evaluateMove(getCurrentGame(rootService), move, 3,Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY))
+            moveValues.add(evaluateMove(getCurrentGame(rootService), move,
+                3, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY))
         }
         println("score: ${moveValues.max()}, index: ${moveValues.indexOf(moveValues.max())}")
         return possibleMoves[moveValues.indexOf(moveValues.max())]
@@ -39,11 +40,11 @@ class HardBot(private val rootService: RootService) {
      * @param state the game state that the move will be executed on
      * @param move the move to be executed
      * @param depth denotes how far into the future the bot will look
-     * @param gamma the discount factor for future rewards
      *
      * @return the total reward of executing the move
      */
-    fun evaluateMove(state: AzulGame, move: Move, depth: Int, alpha: Double, beta: Double,enemy: Boolean = false): Double {
+    fun evaluateMove(state: AzulGame, move: Move, depth: Int, alpha: Double, beta: Double,
+                     enemy: Boolean = false): Double {
         val copyState = state.deepCopy()
         move.simulateMove(copyState,enemy)
         val immediateReward = calculateImmediateReward(copyState)
@@ -74,7 +75,6 @@ class HardBot(private val rootService: RootService) {
 
         }
         return value
-
     }
 
     /**
@@ -152,11 +152,9 @@ class HardBot(private val rootService: RootService) {
     private fun countNeighborsInTheWall(tileType: TileType, lineIndex: Int, wall: Array<Array<Tile?>>): Int {
         var count = 0
         val tileIndex = wallTemplate[lineIndex].indexOf(tileType)
-        if (wall[lineIndex][tileIndex] != null){
+        if (wall[lineIndex][tileIndex] != null) {
             return 0
-        }
-        else {
-
+        } else {
             try {
                 if (wall[lineIndex + 1][tileIndex] != null) count++
                 if (wall[lineIndex - 1][tileIndex] != null) count++
