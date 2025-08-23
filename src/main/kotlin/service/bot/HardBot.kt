@@ -115,12 +115,6 @@ class HardBot(private val rootService: RootService) {
             }
         }
 
-
-        // extra stuff:
-
-        //TODO: if you can finish the game, check if you will win. If yes, end the game. If no, don't.
-
-
         return reward
     }
 
