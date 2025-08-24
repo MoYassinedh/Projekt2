@@ -28,7 +28,7 @@ class Board {
 
         copy.floorLine.addAll(this.floorLine.map { it.copy() })
 
-        for (r in this.wall.indices){
+        for (r in this.wall.indices) {
             for (c in this.wall[r].indices) {
                 copy.wall[r][c] = this.wall[r][c]?.copy()
             }
