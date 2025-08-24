@@ -111,10 +111,14 @@ class NetworkServiceTest {
     fun startNewHostedGameTest() {
         initConnections()
 
-        val playerTestHostname = rootServiceHost.networkService.client?.playerName?: throw IllegalStateException("Test Host was null")
-        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?: throw IllegalStateException("Test Guest1 was null")
-        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?: throw IllegalStateException("Test Guest2 was null")
-        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?: throw IllegalStateException("Test Guest3 was null")
+        val playerTestHostname = rootServiceHost.networkService.client?.playerName?:
+            throw IllegalStateException("Test Host was null")
+        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest1 was null")
+        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest2 was null")
+        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest3 was null")
         val playerNames = listOf(Player(playerTestHostname), Player(playerTestGuest1name),
             Player(playerTestGuest2name), Player(playerTestGuest3name))
 
@@ -135,10 +139,14 @@ class NetworkServiceTest {
     fun startNewHostedGameWrongConnectionStateTest() {
         initConnections()
 
-        val playerTestHostname = rootServiceHost.networkService.client?.playerName?: throw IllegalStateException("Test Host was null")
-        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?: throw IllegalStateException("Test Guest1 was null")
-        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?: throw IllegalStateException("Test Guest2 was null")
-        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?: throw IllegalStateException("Test Guest3 was null")
+        val playerTestHostname = rootServiceHost.networkService.client?.playerName?:
+            throw IllegalStateException("Test Host was null")
+        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest1 was null")
+        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest2 was null")
+        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest3 was null")
         val playerNames = listOf(Player(playerTestHostname), Player(playerTestGuest1name),
             Player(playerTestGuest2name), Player(playerTestGuest3name))
 
