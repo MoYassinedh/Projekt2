@@ -111,7 +111,7 @@ class Move(val tileType: TileType,
      * Returns a string representation of the move.
      */
     override fun toString(): String {
-        val drawPile = when (drawPileIndex){
+        val drawPile = when (drawPileIndex) {
             0 -> "center"
             else -> "factory ${drawPileIndex-1}"
         }

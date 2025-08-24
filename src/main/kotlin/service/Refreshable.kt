@@ -85,12 +85,12 @@ interface Refreshable {
     /**
      * This Refresh is called when a player finished his turn.
      */
-    fun refreshAfterEndOfRound(){}
+    fun refreshAfterEndOfRound() {}
 
     /**
      * This Refresh is called, when a new player joined the hosting session
      */
-    fun refreshAfterJoinedOnlineGame(playerName: String){}
+    fun refreshAfterJoinedOnlineGame(playerName: String) {}
 
     /**
      * refreshes the network connection status with the given information

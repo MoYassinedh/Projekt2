@@ -84,9 +84,8 @@ class PauseMenuScene(val rootService: RootService): MenuScene(1000, 1000), Refre
          gameName.isVisible = isSaveMode
          mainMenuButton.isVisible = isSaveMode
      }
-    /**
-     * This initializes the [PauseMenuScene].
-     */
+
+    // This initializes the [PauseMenuScene].
     init {
         background = ColorVisual(42, 83, 75)
         addComponents(continueButton,saveAndExitButton,quitGameButton,saveButton,cancelButton,
