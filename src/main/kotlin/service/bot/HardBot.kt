@@ -92,10 +92,40 @@ class HardBot(private val rootService: RootService) {
         // wall + floorLine:
 
         // +15 for each roundScore and endScore (handles wall and floorLine scores)
-        val newTileIndices = rootService.gameService.fillWalls(state, true)[player]
-        if (!newTileIndices.isNullOrEmpty()) {
-            reward += 15 * getRoundScore(player.board, newTileIndices)
-        }
+//        val newTileIndices = rootService.gameService.fillWalls(state, true)[player]
+//        if (!newTileIndices.isNullOrEmpty()) {
+//            reward += 15 * getRoundScore(player.board, newTileIndices)
+//        }
+
+
+
+
+
+// nach getRoundScore wieder rausnehmen!!
+        val floorLine = player.board.floorLine
+
+        // +15 for each tile
+        wall.forEach { line -> line.forEach { tile ->
+            if (tile != null){
+                reward += 15
+            }
+        } }
+
+        // +5 for each neighbor ( "/ 2" because neighbors are counted twice)
+        reward += countNeighbors(wall) / 2
+
+
+        // -7 for each tile on the floorLine
+        floorLine.forEach { tile -> if (tile != null){ reward -= 7 }}
+
+
+
+
+
+
+
+
+
         reward += 15 * getEndScore(wall)
 
         // +3 for each tile in a middle-place
@@ -133,12 +163,6 @@ class HardBot(private val rootService: RootService) {
             }
         }
 
-
-        // extra stuff:
-
-        //TODO: if you can finish the game, check if you will win. If yes, end the game. If no, don't.
-
-
         return reward
     }
 
@@ -164,6 +188,32 @@ class HardBot(private val rootService: RootService) {
             }
             return count
         }
+    }
+
+
+
+
+
+
+
+// nach getRoundScore wieder rausnehmen!!
+    /**
+     * counts the number of tiles on the [wall], which have a neighbor
+     *
+     * @param wall is the [wall] you want to have checked
+     * @return Double - number of tiles with a neighbor
+     */
+    private fun countNeighbors(wall: Array<Array<Tile?>>): Double {
+        var count = 0.0
+        try {
+            wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
+                if (tile != null && (wall[horizontally+1][vertical] != null || wall[horizontally-1][vertical] != null
+                            || wall[horizontally][vertical+1] != null || wall[horizontally][vertical-1] != null)){
+                    count += 5
+                }
+            }}
+        } catch (_: IndexOutOfBoundsException){}
+        return count
     }
 
 }
