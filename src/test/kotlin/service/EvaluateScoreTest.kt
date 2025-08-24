@@ -157,4 +157,25 @@ class EvaluateScoreTest {
         val score = getEndScore(player.board.wall)
         assertEquals(7, score)
     }
+
+    /**
+     * Tests that getRoundScore computes score correctly when a colorType is completed.
+     */
+    @Test
+    fun `getEndScore computes score at full colorType correctly`() {
+        val indices: List<Pair<Int, Int>> = listOf(
+            Pair(0, 0),
+            Pair(1, 1),
+            Pair(2, 2),
+            Pair(3, 3),
+            Pair(4, 4)
+            )
+
+        for (pair in indices) {
+            player.board.wall[pair.first][pair.second] = Tile(TileType.BLUE)
+        }
+
+        val score = getEndScore(player.board.wall)
+        assertEquals(10, score)
+    }
 }
