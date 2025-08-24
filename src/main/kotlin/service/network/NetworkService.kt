@@ -359,4 +359,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         /** Name of the game as registered with the server */
         const val GAME_ID = "Azul"
     }
+
+    /**
+    companion object {
+        const val SERVER_ADDRESS = "localhost:8080/connect?game=Azul"
+        const val GAME_ID = "Azul"
+    }
+     */
 }
