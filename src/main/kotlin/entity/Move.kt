@@ -18,7 +18,7 @@ class Move(    val tileType: TileType,
             -1 -> simulatePushAllToFloorLine(state)
             else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
         }
-        if (!(state.factories.all { it.isNotEmpty() } || state.table.isNotEmpty())) {
+        if (state.factories.all { it.isEmpty() } && state.table.isEmpty()) {
             state.gameState = GameState.ENDOFROUND
         }
 
