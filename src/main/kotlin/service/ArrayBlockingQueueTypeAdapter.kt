@@ -45,7 +45,7 @@ class ArrayBlockingQueueTypeAdapter<T>(
         }
         reader.endObject()
 
-        checkNotNull(capacity){
+        checkNotNull(capacity) {
             "No size for ArrayBlockingQueue was stored in json"
         }
 

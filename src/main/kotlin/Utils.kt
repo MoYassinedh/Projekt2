@@ -15,7 +15,7 @@ import java.util.Objects.checkIndex
 fun getCurrentGame(rootService: RootService): AzulGame {
     val game = checkNotNull(rootService.gameHistory).currentGameState
 
-    check(game is AzulGame){
+    check(game is AzulGame) {
         "There's no valid current game"
     }
 
@@ -46,10 +46,10 @@ fun getCurrentPlayer(rootService: RootService): Player {
  * @return [Boolean] whether tile of given color already exists in wall at given index
  *
  */
-fun isInWallLine(color: TileType, wall: Array<Array<Tile?>>, index: Int): Boolean{
+fun isInWallLine(color: TileType, wall: Array<Array<Tile?>>, index: Int): Boolean {
     checkIndex(index, wall.size)
 
-    return wall[index].mapNotNull { it?.tileType }.contains(color)
+    return wall[index].mapNotNull { it?.tileType } .contains(color)
 }
 
 /**
@@ -71,8 +71,8 @@ fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
 
     val floorLineScore = board.floorLine.takeWhile {
         it != null
-    }.foldIndexed(0){ i, acc, _ ->
-        acc + when(i){
+    }.foldIndexed(0) { i, acc, _ ->
+        acc + when(i) {
             0, 1 -> 1
             2, 3, 4 -> 2
             else -> 3
@@ -91,13 +91,13 @@ fun getEndScore(wall: Array<Array<Tile?>>): Int {
         !it.contains(null)
     } * 2
 
-    val columnPoints = List(wall.size){ i ->
+    val columnPoints = List(wall.size) { i ->
         wall.map { row -> row[i] }
     }.count{
         !it.contains(null)
     } * 7
 
-    val colorPoints = TileType.playableTiles().map{ color ->
+    val colorPoints = TileType.playableTiles().map { color ->
         wall.flatten().count{ it?.tileType == color }
     }.filter{
         it == 5
@@ -116,23 +116,23 @@ fun getEndScore(wall: Array<Array<Tile?>>): Int {
 private fun scoreWallLine(line: Array<Tile?>, newTileIndex: Int) =
     line.foldIndexed(
         mutableListOf(mutableListOf<Int>())
-    ){ i, acc, tile ->
-        if(tile != null){
+    ) { i, acc, tile ->
+        if(tile != null) {
             acc.last().add(i)
-        } else if(acc.last().isNotEmpty()){
+        } else if(acc.last().isNotEmpty()) {
             acc.add(mutableListOf())
         }
         acc
-    }.find{
+    } .find {
         it.contains(newTileIndex)
-    }?.size ?: 0
+    } ?.size ?: 0
 
 
 /**
  * Stores a template of the color pattern of the wall.
  * Utility for the fillWalls method
  */
-val wallTemplate = Array(5){ index ->
+val wallTemplate = Array(5) { index ->
     listOf(
         TileType.BLUE, TileType.YELLOW, TileType.RED, TileType.BLACK, TileType.WHITE
     ).also {

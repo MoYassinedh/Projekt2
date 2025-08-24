@@ -75,7 +75,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         onAllRefreshables { refreshAfterGameStart() }
         val currentPlayer = getCurrentPlayer(rootService)
-        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT){
+        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
             rootService.botService.botMove()
         }
     }
@@ -105,7 +105,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         }
         onAllRefreshables { refreshAfterEndOfTurn() }
         val currentPlayer = getCurrentPlayer(rootService)
-        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT){
+        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
             if (game.gameState != GameState.ENDGAME)
             rootService.botService.botMove()
         }
@@ -237,7 +237,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     val tileIndex = wallTemplate[lineIndex].indexOf(line.peek().tileType)
 
                     if (board.wall[lineIndex][tileIndex] == null) {
-                        if (!botAnalyzingMove){
+                        if (!botAnalyzingMove) {
                             board.wall[lineIndex][tileIndex] = line.poll()
                             line.drainTo(game.discardBag)
                         }

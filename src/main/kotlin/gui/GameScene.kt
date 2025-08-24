@@ -374,7 +374,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                     drawnTilesView.add(tileView)
                 }
 
-                if (tileView!=transparent && checkNotNull(tile).tileType == TileType.STARTINGPLAYER){ // starting player tile moves to floor line
+                // starting player tile moves to floor line
+                if (tileView!=transparent && checkNotNull(tile).tileType == TileType.STARTINGPLAYER){
                     tableView[column, row] = null // all tiles will be removed from table
                     tableView[column, row]= transparent
                     boardMap[getCurrentPlayer(rootService)].addToFloorLine(mutableListOf(tileView))
