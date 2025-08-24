@@ -72,6 +72,18 @@ class PauseMenuScene(val rootService: RootService): MenuScene(1000, 1000), Refre
         }
     }
 
+    // This initializes the [PauseMenuScene].
+    init {
+        background = ColorVisual(42, 83, 75)
+        addComponents(continueButton,saveAndExitButton,quitGameButton,saveButton,cancelButton,
+            gameName,mainMenuButton)
+
+        saveButton.isVisible=false
+        cancelButton.isVisible=false
+        gameName.isVisible=false
+        mainMenuButton.isVisible=false
+    }
+
     /**
      * a helping method to change the visibility of the buttons
      */
@@ -84,16 +96,4 @@ class PauseMenuScene(val rootService: RootService): MenuScene(1000, 1000), Refre
          gameName.isVisible = isSaveMode
          mainMenuButton.isVisible = isSaveMode
      }
-
-    // This initializes the [PauseMenuScene].
-    init {
-        background = ColorVisual(42, 83, 75)
-        addComponents(continueButton,saveAndExitButton,quitGameButton,saveButton,cancelButton,
-            gameName,mainMenuButton)
-
-        saveButton.isVisible=false
-        cancelButton.isVisible=false
-        gameName.isVisible=false
-        mainMenuButton.isVisible=false
-    }
 }
