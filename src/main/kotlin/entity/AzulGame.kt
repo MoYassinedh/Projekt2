@@ -87,5 +87,3 @@ class AzulGame (playerList: List<Player>) {
         return copy
     }
 }
-
-
