@@ -7,7 +7,7 @@ package entity
  *
  * @param playerList List of player names to initialize the game with.
  */
-class AzulGame (playerList: List<Player>){
+class AzulGame (playerList: List<Player>) {
     var currentPlayerIndex: Int = 0
     val players: List<Player> = playerList
     val factories: Array<MutableList<Tile>> = initializeFactory()
@@ -27,9 +27,9 @@ class AzulGame (playerList: List<Player>){
      */
     private fun initializeBag() : MutableList<Tile> {
         val bag: MutableList<Tile> = mutableListOf()
-        for (i in TileType.entries){
-            if(i != TileType.STARTINGPLAYER){
-                repeat(20){
+        for (i in TileType.entries) {
+            if(i != TileType.STARTINGPLAYER) {
+                repeat(20) {
                     bag.add(Tile(i))
                 }
             }
@@ -73,7 +73,7 @@ class AzulGame (playerList: List<Player>){
         copy.table.clear()
         copy.table.addAll(this.table.map {it.copy()})
 
-        for ( i in this.factories.indices){
+        for ( i in this.factories.indices) {
             copy.factories[i].clear()
             copy.factories[i].addAll(this.factories[i].map { it.copy() })
         }
@@ -87,5 +87,3 @@ class AzulGame (playerList: List<Player>){
         return copy
     }
 }
-
-

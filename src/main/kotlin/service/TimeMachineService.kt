@@ -23,7 +23,7 @@ import java.util.concurrent.ArrayBlockingQueue
  * It's bigger on the inside
  *
  */
-class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService(){
+class TimeMachineService(private val rootService: RootService) : AbstractRefreshingService() {
 
     /**
      * Saves the current game state.
@@ -92,7 +92,7 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
             "$gameFileName.json"
         )
 
-        require(gameFile.exists()){ "Game file does not exist" }
+        require(gameFile.exists()) { "Game file does not exist" }
 
         val gson = getCustomGson()
 
@@ -117,7 +117,7 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
      * in /saved-azul-games (relative to working dir)
      * @param [String] (optional) file name for the game to be saved
      */
-    fun gameToJSON(fileName: String = "Azul Game"){
+    fun gameToJSON(fileName: String = "Azul Game") {
         val gameHistory = rootService.gameHistory
         val gson = getCustomGson()
 
@@ -143,7 +143,7 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
     private fun getSavedGamesDirectory(): File{
         val dir = File("saved-azul-games")
 
-        if(!dir.exists() || !dir.isDirectory){
+        if(!dir.exists() || !dir.isDirectory) {
             dir.mkdirs()
             println("Directory ${dir.path} created")
         }

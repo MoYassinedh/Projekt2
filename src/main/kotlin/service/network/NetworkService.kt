@@ -244,7 +244,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             4 -> 4
             else -> -1
         }
-        if (row == 0 || row == 1 || row == 2|| row == 3 || row == 4) {
+        if (row in 0..4) {
             rootService.playerActionService.selectPatternLine(row)
         } else {
             rootService.playerActionService.pushAllToFloorLine()

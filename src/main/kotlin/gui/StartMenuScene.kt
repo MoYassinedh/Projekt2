@@ -87,6 +87,15 @@ class StartMenuScene(val rootService: RootService): MenuScene(1000, 1000), Refre
         }
     }
 
+    // This initializes the [StartMenuScene].
+    init {
+        background = ColorVisual(42, 83, 75)
+        addComponents( playLocalButton, playOnlineButton,loadGameButton, quitButton,
+            gamesList, cancelButton)
+        gamesList.isVisible = false
+        cancelButton.isVisible = false
+    }
+
     /**
      * a helping method to change the visibility of the buttons
      */
@@ -112,16 +121,5 @@ class StartMenuScene(val rootService: RootService): MenuScene(1000, 1000), Refre
 
         }
 
-    }
-
-    /**
-     * This initializes the [StartMenuScene].
-     */
-    init {
-        background = ColorVisual(42, 83, 75)
-        addComponents( playLocalButton, playOnlineButton,loadGameButton, quitButton,
-            gamesList, cancelButton)
-        gamesList.isVisible = false
-        cancelButton.isVisible = false
     }
 }
