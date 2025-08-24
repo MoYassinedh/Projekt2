@@ -59,7 +59,7 @@ class Move(val tileType: TileType,
             }
             drawPile.clear()
         }
-        state.gameState = GameState.TILEDRAWN
+
     }
 
     /**
@@ -103,8 +103,6 @@ class Move(val tileType: TileType,
             }
         }
         currentPlayer.drawnTiles.clear()
-
-        state.gameState = GameState.TILEPLACED
     }
 
     /**
