@@ -1,5 +1,7 @@
 package gui
 
+import entity.Player
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -74,7 +76,7 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
         }
     }
 
-    private val joinGameButton: Button = Button(
+    val joinGameButton: Button = Button(
         width = 400, height = 100,
         posX = 550, posY = 600,
         text = "Join Game",
@@ -83,7 +85,17 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
             onMouseEntered = { visual = ColorVisual(139, 176, 156) }
             onMouseExited = { visual = ColorVisual(160, 160, 160) }
             onMouseClicked = {
-                rootService.networkService.joinGame(secret = "fliese25", name = playerLabel.text.trim(),
+                val player = Player(playerLabel.text.trim())
+                if(toggle1Button.isSelected && difficulty1.selectedItem == "Easy") {
+                    player.playerType = PlayerType.EASYBOT
+                }
+                else if(toggle1Button.isSelected && difficulty1.selectedItem == "Hard") {
+                    player.playerType = PlayerType.HARDBOT
+                }
+                else{
+                    player.playerType = PlayerType.ONLINE
+                }
+                rootService.networkService.joinGame(secret = "fliese25", player,
                     sessionID = sessionIDField.text.trim())
             }
         }
@@ -101,6 +113,14 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
      */
     init {
         background = ColorVisual(42, 83, 75)
-        addComponents( playerLabel, toggle1Button, difficulty1, sessionIDField, startNewGameButton, joinGameButton, quitButton)
+        addComponents(
+            playerLabel,
+            toggle1Button,
+            difficulty1,
+            sessionIDField,
+            startNewGameButton,
+            joinGameButton,
+            quitButton
+        )
     }
 }

@@ -10,11 +10,10 @@ package entity
  * @property drawnTiles A mutable list of tiles drawn by the [Player]
  * @property board The game board of the [Player]
  */
-data class Player(val name: String) {
+data class Player(val name: String, var playerType: PlayerType = PlayerType.LOCAL) {
     var score = 0
     var drawnTiles: MutableList<Tile> = mutableListOf()
     var board = Board()
-    var playerType: PlayerType = PlayerType.LOCAL //TODO
 
     /**
      * Creates a deep copy of the current player.

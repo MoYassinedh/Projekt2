@@ -1,6 +1,7 @@
 package gui
 
 import entity.Player
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -25,7 +26,7 @@ import tools.aqua.bgw.visual.ColorVisual
 class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1000), Refreshable {
     private var playersJoined = 0
 
-    private val players = mutableListOf<Player>()
+    val players = mutableListOf<Player>()
 
     val session = Label(width = 500, height = 50, posX = 200, posY = 100,
         font = Font(size = 35, Color(0xefc583)), visual = ColorVisual(42, 83, 75))
@@ -33,9 +34,10 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
 
     val player1Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 200,
         font = Font(size = 35), prompt = "Player 1").apply {
-        onKeyPressed = {
-            startButton.isDisabled = this.text.isBlank()
-        }
+            isDisabled = true
+            onKeyPressed = {
+                startButton.isDisabled = this.text.isBlank()
+            }
     }
 
     private val player2Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 300,
@@ -169,7 +171,18 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         text = "Start Game",
         font = Font(size = 35)).apply {
         visual = ColorVisual(139, 176, 156)
-        onMouseClicked = {rootService.networkService.startNewHostedGame(players, randomButton.isSelected) }
+        onMouseClicked = {
+            if(toggle1Button.isSelected && difficulty1.selectedItem == "Easy") {
+                players[0].playerType = PlayerType.EASYBOT
+            }
+            else if(toggle1Button.isSelected && difficulty1.selectedItem == "Hard") {
+                players[0].playerType = PlayerType.HARDBOT
+            }
+            else{
+                players[0].playerType = PlayerType.ONLINE
+            }
+            rootService.networkService.startNewHostedGame(players, randomButton.isSelected)
+        }
     }
 
     val quitButton = Button(
@@ -210,6 +223,6 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
                 player4Name.text = playerName
                 player4Turn.isVisible = true}
         }
-        players.add(Player(playerName))
+        players.add(Player(playerName, PlayerType.ONLINE))
     }
 }

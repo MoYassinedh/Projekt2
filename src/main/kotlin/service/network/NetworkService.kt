@@ -38,7 +38,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @throws IllegalStateException if already connected to another game or connection attempt fails
      */
     fun hostGame(secret: String, name: String, sessionID: String?) {
-        if (!connect(secret, playerName.name)) {
+        if (!connect(secret, name)) {
             error("Connection failed")
         }
         updateConnectionState(ConnectionState.CONNECTED)
@@ -75,7 +75,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @throws IllegalStateException if already connected to another game or connection attempt fails
      */
     fun joinGame(secret: String, player: Player, sessionID: String) {
-        if (!connect(secret, name)) {
+        if (!connect(secret, player.name)) {
             error("Connection failed")
         }
         updateConnectionState(ConnectionState.CONNECTED)

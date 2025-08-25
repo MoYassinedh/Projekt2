@@ -1,6 +1,8 @@
 package gui
 
 import edu.udo.cs.sopra.ntf.ConnectionState
+import entity.Player
+import entity.PlayerType
 import getCurrentGame
 import tools.aqua.bgw.core.BoardGameApplication
 import service.*
@@ -55,25 +57,17 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
             hostMenuScene.toggle1Button.isSelected = toggle1Button.isSelected
             hostMenuScene.difficulty1.selectedItem = difficulty1.selectedItem
             rootService.networkService.hostGame(secret="fliese25", name=playerLabel.text.trim(), sessionID=null)
+            hostMenuScene.players.add(Player(playerLabel.text.trim(), PlayerType.ONLINE))
 
             rootService.waitForState(ConnectionState.WAITING_FOR_GUEST)
 
             hostMenuScene.session.text = "SessionID: ${rootService.networkService.client?.sessionID}"
             showMenuScene(hostMenuScene)
         }
-    }
-
-    private fun RootService.waitForState(state: ConnectionState, timeout: Int = 5000) {
-        var timePassed = 0
-        while (timePassed < timeout) {
-            if (networkService.connectionState == state)
-                return
-            else {
-                Thread.sleep(100)
-                timePassed += 100
-            }
+        joinGameButton.onMouseClicked = {
+            hideMenuScene(0)
         }
-        error("Did not arrive at state $state after waiting $timeout ms")
+
     }
 
     // This menu scene is shown after the "start new game" button is clicked in the onlineMenuScene
@@ -155,5 +149,18 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
      */
     override fun refreshAfterEndOfGame() {
         this.showMenuScene(scoreboardScene)
+    }
+
+    private fun RootService.waitForState(state: ConnectionState, timeout: Int = 5000) {
+        var timePassed = 0
+        while (timePassed < timeout) {
+            if (networkService.connectionState == state)
+                return
+            else {
+                Thread.sleep(100)
+                timePassed += 100
+            }
+        }
+        error("Did not arrive at state $state after waiting $timeout ms")
     }
 }

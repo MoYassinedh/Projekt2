@@ -19,6 +19,7 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import entity.TileType
 import gui.components.Table
+import tools.aqua.bgw.animation.DelayAnimation
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.visual.ImageVisual
 
@@ -225,6 +226,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         boardMap[getCurrentPlayer(rootService)].addToPatternLine(selectedLine, list)
         drawnTilesView.clear()
         bigBoard.removeMouseHandler()
+        DelayAnimation(2000)
     }
 
     override fun refreshAfterPushAllToFloorLine(){
@@ -315,6 +317,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             board.fillWall()
         }
         factories.updateFactories()
+        DelayAnimation(2000)
     }
 
     /**

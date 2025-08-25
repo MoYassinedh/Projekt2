@@ -408,10 +408,10 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
      * it returns a list of players that will be passed as a parameter
      * */
      fun addedPlayers () : List<Player> {
-        val player1 = Player(player1Name.text)
-        val player2 = Player(player2Name.text)
-        val player3 = Player(player3Name.text)
-        val player4 = Player(player4Name.text)
+        val player1 = Player(player1Name.text, PlayerType.ONLINE)
+        val player2 = Player(player2Name.text, PlayerType.ONLINE)
+        val player3 = Player(player3Name.text, PlayerType.ONLINE)
+        val player4 = Player(player4Name.text, PlayerType.ONLINE)
         var players = mutableListOf(player1, player2, player3, player4)
         val types = listOf(toggle1Button, toggle2Button, toggle3Button, toggle4Button)
         val difficulties = listOf(difficulty1, difficulty2, difficulty3, difficulty4)
