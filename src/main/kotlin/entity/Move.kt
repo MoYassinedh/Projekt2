@@ -3,19 +3,18 @@ package entity
 /**
  * Bot Move
  */
-class Move(    val tileType: TileType,
+class Move(val tileType: TileType,
            val drawPileIndex: Int,
            val patternLineIndex: Int) {
 
     /**
      * Simulates the move on the given game state.
      */
-    fun simulateMove(state: AzulGame) {
-        //TODO implement simulation
-        simulateDraw(state)
+    fun simulateMove(state: AzulGame, enemy: Boolean) {
+        simulateDraw(state, enemy)
         when (patternLineIndex) {
-            0, 1, 2, 3, 4 -> simulateSelectPatternLine(state,patternLineIndex)
-            -1 -> simulatePushAllToFloorLine(state)
+            0, 1, 2, 3, 4 -> simulateSelectPatternLine(state,patternLineIndex, enemy)
+            -1 -> simulatePushAllToFloorLine(state, enemy)
             else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
         }
         if (state.factories.all { it.isEmpty() } && state.table.isEmpty()) {
@@ -27,9 +26,13 @@ class Move(    val tileType: TileType,
     /**
      * This method simulates the drawing of a tile from the draw pile.
      */
-    fun simulateDraw(state: AzulGame) {
+    fun simulateDraw(state: AzulGame, enemy: Boolean) {
         val drawnTile = Tile(this.tileType)
-        val currentPlayer = state.players[state.currentPlayerIndex]
+        val currentPlayer : Player = if (enemy) {
+            state.players[1-state.currentPlayerIndex]
+        } else {
+            state.players[state.currentPlayerIndex]
+        }
         val drawPile = when (drawPileIndex) {
             0 -> state.table
             else -> state.factories[drawPileIndex-1]
@@ -56,15 +59,18 @@ class Move(    val tileType: TileType,
             }
             drawPile.clear()
         }
-        state.gameState = GameState.TILEDRAWN
 
     }
 
     /**
      * This method simulates the selection of a pattern line.
      */
-    fun simulateSelectPatternLine(state: AzulGame, selectedLine:Int) {
-        val currentPlayer = state.players[state.currentPlayerIndex]
+    fun simulateSelectPatternLine(state: AzulGame, selectedLine:Int, enemy: Boolean) {
+        val currentPlayer : Player = if (enemy) {
+            state.players[1-state.currentPlayerIndex]
+        } else {
+            state.players[state.currentPlayerIndex]
+        }
         val patternLine = currentPlayer.board.patternLines[selectedLine]
         val drawnTiles = currentPlayer.drawnTiles
 
@@ -85,16 +91,18 @@ class Move(    val tileType: TileType,
     /**
      * This method simulates pushing all drawn tiles to the floor line.
      */
-    fun simulatePushAllToFloorLine(state: AzulGame) {
-        val currentPlayer = state.players[state.currentPlayerIndex]
+    fun simulatePushAllToFloorLine(state: AzulGame, enemy: Boolean) {
+        val currentPlayer : Player = if (enemy) {
+            state.players[1-state.currentPlayerIndex]
+        } else{
+            state.players[state.currentPlayerIndex]
+        }
         for (tile in currentPlayer.drawnTiles) {
             if (!currentPlayer.board.floorLine.offer(tile)) {
                 state.discardBag.add(tile)
             }
         }
         currentPlayer.drawnTiles.clear()
-
-        state.gameState = GameState.TILEPLACED
     }
 
     /**
