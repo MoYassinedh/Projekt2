@@ -27,10 +27,10 @@ class ScoreBoardScene(val rootService: RootService): MenuScene(1080,1080), Refre
         visual = ColorVisual(226, 126, 79)
     }
 
-    val restart = Button(
+    val restartButton = Button(
         width = 200, height = 75,
         posX = 50, posY = 950,
-        text = "Restart", font = Font(size = 35),).apply {
+        text = "Restart", font = Font(size = 35)).apply {
         visual = ColorVisual(139, 176, 156)
     }
     val mainMenuButton = Button(
@@ -52,7 +52,7 @@ class ScoreBoardScene(val rootService: RootService): MenuScene(1080,1080), Refre
      */
     init {
         background = ColorVisual(42, 83, 75)
-        addComponents(quitButton, restart, mainMenuButton,scoreTable,winner)
+        addComponents(quitButton, restartButton, mainMenuButton,scoreTable,winner)
         val playerColumn = TableColumn<Player>("Player", width = 300, font = Font(35),
             formatFunction = { player -> player.name })
         val scoreColumn = TableColumn<Player>("Score", width = 300, font = Font(35),

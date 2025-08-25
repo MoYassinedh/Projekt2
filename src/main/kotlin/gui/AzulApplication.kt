@@ -1,5 +1,6 @@
 package gui
 
+import getCurrentGame
 import tools.aqua.bgw.core.BoardGameApplication
 import service.*
 
@@ -87,6 +88,11 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
         }
         mainMenuButton.onMouseClicked = {
             showMenuScene(startMenuScene)
+        }
+        restartButton.onMouseClicked = {
+            getCurrentGame(rootService).players.forEach { player -> player.score = 0}
+            rootService.gameService.startNewGame(localMenuScene.addedPlayers(),
+                                                  localMenuScene.randomButton.isSelected)
         }
     }
 
