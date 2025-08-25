@@ -26,11 +26,6 @@ class NetworkServiceTest {
     private lateinit var rootServiceGuest2: RootService
     private lateinit var rootServiceGuest3: RootService
 
-
-    companion object {
-        const val NETWORK_SECRET = "fliese25"
-    }
-
     /**
      * Initialize the connection for 4 Players
      */
@@ -62,10 +57,10 @@ class NetworkServiceTest {
     fun testHostAndJoinGame() {
         initConnections()
 
-        assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.WAITING_FOR_GUEST)
-        assertEquals(rootServiceGuest1.networkService.connectionState, ConnectionState.WAITING_FOR_INIT)
-        assertEquals(rootServiceGuest2.networkService.connectionState, ConnectionState.WAITING_FOR_INIT)
-        assertEquals(rootServiceGuest3.networkService.connectionState, ConnectionState.WAITING_FOR_INIT)
+        assertEquals(rootServiceHost.networkService.connectionState,ConnectionState.WAITING_FOR_GUEST)
+        assertEquals(rootServiceGuest1.networkService.connectionState,ConnectionState.WAITING_FOR_INIT)
+        assertEquals(rootServiceGuest2.networkService.connectionState,ConnectionState.WAITING_FOR_INIT)
+        assertEquals(rootServiceGuest3.networkService.connectionState,ConnectionState.WAITING_FOR_INIT)
     }
 
     /**
@@ -111,18 +106,24 @@ class NetworkServiceTest {
     fun startNewHostedGameTest() {
         initConnections()
 
-        val playerTestHostname = rootServiceHost.networkService.client?.playerName?: throw IllegalStateException("Test Host was null")
-        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?: throw IllegalStateException("Test Guest1 was null")
-        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?: throw IllegalStateException("Test Guest2 was null")
-        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?: throw IllegalStateException("Test Guest3 was null")
+        val playerTestHostname = rootServiceHost.networkService.client?.playerName?:
+            throw IllegalStateException("Test Host was null")
+        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest1 was null")
+        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest2 was null")
+        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest3 was null")
         val playerNames = listOf(Player(playerTestHostname), Player(playerTestGuest1name),
             Player(playerTestGuest2name), Player(playerTestGuest3name))
 
         rootServiceHost.networkService.startNewHostedGame(playerNames, randomOrder = true)
         if (playerTestHostname == playerNames.first().name){
-            assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.PLAYING_MY_TURN)
+            assertEquals(rootServiceHost.networkService.connectionState,
+                ConnectionState.PLAYING_MY_TURN)
         } else {
-            assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.WAITING_FOR_OPPONENT)
+            assertEquals(rootServiceHost.networkService.connectionState,
+                ConnectionState.WAITING_FOR_OPPONENT)
         }
 
     }
@@ -135,10 +136,14 @@ class NetworkServiceTest {
     fun startNewHostedGameWrongConnectionStateTest() {
         initConnections()
 
-        val playerTestHostname = rootServiceHost.networkService.client?.playerName?: throw IllegalStateException("Test Host was null")
-        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?: throw IllegalStateException("Test Guest1 was null")
-        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?: throw IllegalStateException("Test Guest2 was null")
-        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?: throw IllegalStateException("Test Guest3 was null")
+        val playerTestHostname = rootServiceHost.networkService.client?.playerName?:
+            throw IllegalStateException("Test Host was null")
+        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest1 was null")
+        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest2 was null")
+        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?:
+            throw IllegalStateException("Test Guest3 was null")
         val playerNames = listOf(Player(playerTestHostname), Player(playerTestGuest1name),
             Player(playerTestGuest2name), Player(playerTestGuest3name))
 
@@ -220,11 +225,12 @@ class NetworkServiceTest {
 
         /** Wrong State */
         assertFailsWith<IllegalStateException> {
-            rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile = getCurrentGame(rootServiceHost).table)
+            rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile =
+                getCurrentGame(rootServiceHost).table)
         }
 
         rootServiceHost.networkService.updateConnectionState(ConnectionState.PLAYING_MY_TURN)
-        rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile = getCurrentGame(rootServiceHost).table)
+        rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile=getCurrentGame(rootServiceHost).table)
         assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.SELECTED_TILES)
     }
 
@@ -309,7 +315,8 @@ class NetworkServiceTest {
 
         rootServiceHost.networkService.updateConnectionState(ConnectionState.END_ROUND)
         rootServiceHost.networkService.sendRefillBagMessage(getCurrentGame(rootServiceHost).drawBag)
-        assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.WAITING_FOR_OPPONENT)
+        assertEquals(rootServiceHost.networkService.connectionState,
+            ConnectionState.WAITING_FOR_OPPONENT)
     }
 
     /**
@@ -319,7 +326,7 @@ class NetworkServiceTest {
     fun receiveRefillbagMessageTest() {
         rootServiceHost = RootService()
         getNewGame(rootServiceHost)
-        val message = RefillBagMessage(listOf(NetTile.BLUE, NetTile.BLUE, NetTile.RED, NetTile.RED, NetTile.YELLOW))
+        val message = RefillBagMessage(listOf(NetTile.BLUE, NetTile.BLUE, NetTile.RED,NetTile.RED,NetTile.YELLOW))
         /** Wrong State */
         assertFailsWith<IllegalStateException> {
             rootServiceHost.networkService.receiveRefillBagMessage(message)
@@ -328,7 +335,8 @@ class NetworkServiceTest {
         rootServiceHost.networkService.updateConnectionState(ConnectionState.END_ROUND)
 
         rootServiceHost.networkService.receiveRefillBagMessage(message)
-        assertEquals(rootServiceHost.networkService.connectionState, ConnectionState.WAITING_FOR_OPPONENT)
+        assertEquals(rootServiceHost.networkService.connectionState,
+            ConnectionState.WAITING_FOR_OPPONENT)
     }
 
 
@@ -355,5 +363,12 @@ class NetworkServiceTest {
             }
         }
         error("Did not arrive at state $state after waiting $timeout ms")
+    }
+
+    /**
+     * The password
+     */
+    companion object {
+        const val NETWORK_SECRET = "fliese25"
     }
 }
