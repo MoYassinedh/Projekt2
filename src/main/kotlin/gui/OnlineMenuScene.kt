@@ -22,7 +22,7 @@ import tools.aqua.bgw.visual.ColorVisual
 
 class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1000), Refreshable {
 
-    private val sessionIDField: TextField = TextField(
+    val sessionIDField: TextField = TextField(
         width = 700, height = 100,
         posX = 150, posY = 400,
         font = Font(size = 35),
@@ -84,20 +84,7 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
         visual = ColorVisual(160, 160, 160)).apply {
             onMouseEntered = { visual = ColorVisual(139, 176, 156) }
             onMouseExited = { visual = ColorVisual(160, 160, 160) }
-            onMouseClicked = {
-                val player = Player(playerLabel.text.trim())
-                if(toggle1Button.isSelected && difficulty1.selectedItem == "Easy") {
-                    player.playerType = PlayerType.EASYBOT
-                }
-                else if(toggle1Button.isSelected && difficulty1.selectedItem == "Hard") {
-                    player.playerType = PlayerType.HARDBOT
-                }
-                else{
-                    player.playerType = PlayerType.ONLINE
-                }
-                rootService.networkService.joinGame(secret = "fliese25", player,
-                    sessionID = sessionIDField.text.trim())
-            }
+
         }
 
     val quitButton = Button(

@@ -1,8 +1,10 @@
 package gui.components
 
+import entity.PlayerType
 import entity.Tile
 import entity.TileType
 import getCurrentGame
+import getCurrentPlayer
 import service.RootService
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
 import tools.aqua.bgw.components.layoutviews.GridPane
@@ -91,7 +93,13 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
                 val tokenView = findTokenView(token)
                 tokenView.onMouseClicked={
                     getCurrentGame(rootService).let {
-                        rootService.playerActionService.draw(token,listOfFactories[i])
+                        val player = getCurrentPlayer(rootService).playerType
+                        if(player == PlayerType.ONLINE || player == PlayerType.EASYBOT || player == PlayerType.HARDBOT){
+                            rootService.networkService.sendSelectTilesMessage(token, listOfFactories[i])
+                        }
+                        else {
+                            rootService.playerActionService.draw(token, listOfFactories[i])
+                        }
                     }
                 }
                 addToTokenMap(token, tokenView)

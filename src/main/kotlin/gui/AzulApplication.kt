@@ -65,9 +65,20 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
             showMenuScene(hostMenuScene)
         }
         joinGameButton.onMouseClicked = {
+            val player = Player(playerLabel.text.trim())
+            if(toggle1Button.isSelected && difficulty1.selectedItem == "Easy") {
+                player.playerType = PlayerType.EASYBOT
+            }
+            else if(toggle1Button.isSelected && difficulty1.selectedItem == "Hard") {
+                player.playerType = PlayerType.HARDBOT
+            }
+            else{
+                player.playerType = PlayerType.ONLINE
+            }
+            rootService.networkService.joinGame(secret = "fliese25", player,
+                sessionID = sessionIDField.text.trim())
             hideMenuScene(0)
         }
-
     }
 
     // This menu scene is shown after the "start new game" button is clicked in the onlineMenuScene
