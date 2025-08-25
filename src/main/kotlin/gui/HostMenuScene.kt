@@ -24,8 +24,11 @@ import tools.aqua.bgw.visual.ColorVisual
 class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1000), Refreshable {
     private var playersJoined = 0
 
+    private val players = mutableListOf<Player>()
+
     val session = Label(width = 500, height = 50, posX = 200, posY = 100,
         font = Font(size = 35, Color(0xefc583)), visual = ColorVisual(42, 83, 75))
+
 
     val player1Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 200,
         font = Font(size = 35), prompt = "Player 1").apply {
@@ -165,8 +168,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         text = "Start Game",
         font = Font(size = 35)).apply {
         visual = ColorVisual(139, 176, 156)
-
-        onMouseClicked
+        onMouseClicked = {rootService.networkService.startNewHostedGame(players, randomButton.isSelected) }
     }
 
     val quitButton = Button(
@@ -207,5 +209,6 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
                 player4Name.text = playerName
                 player4Turn.isVisible = true}
         }
+        players.add(Player(playerName))
     }
 }
