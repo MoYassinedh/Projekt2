@@ -3,7 +3,10 @@ package gui
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
+import tools.aqua.bgw.components.uicomponents.ComboBox
+import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.uicomponents.TextField
+import tools.aqua.bgw.components.uicomponents.ToggleButton
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
@@ -19,19 +22,45 @@ import kotlin.random.Random
 
 class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1000), Refreshable {
 
-    private val playerLabel: TextField = TextField(
-        width = 600, height = 100,
-        posX = 200, posY = 200,
+    private val sessionIDField: TextField = TextField(
+        width = 700, height = 100,
+        posX = 150, posY = 400,
+        font = Font(size = 35),
+        prompt = "Enter a session ID"
+    )
+
+    val playerLabel: TextField = TextField(
+        width = 350, height = 100,
+        posX = 150, posY = 200,
         font = Font(size = 35),
         prompt = "Enter your name"
     )
 
-    private val sessionIDField: TextField = TextField(
-        width = 600, height = 100,
-        posX = 200, posY = 400,
-        font = Font(size = 35),
-        prompt = "Enter a session ID"
-    )
+    /** toggles to define a player as a human or a bot*/
+    val toggle1Button = ToggleButton(width = 150, height = 100, posX = 550, posY = 200, text = "OFF",
+        font = Font(size = 30), visual = ColorVisual(226, 126, 79)).apply {
+        onSelected = {
+            text = "ON"
+            visual = ColorVisual(139, 176, 156)
+            difficulty1.isVisible = true
+        }
+        onDeselected ={
+            text = "OFF"
+            visual = ColorVisual(226, 126, 79)
+            difficulty1.isVisible = false
+        }
+    }
+
+    val difficulty1 = ComboBox(width = 100, height = 100, posX = 750, posY = 200, font = Font(size = 25),
+        items = listOf("Easy", "Hard"), visual = ColorVisual(54, 117, 136)).apply {
+        selectedItem = "Easy"
+        onMouseExited ={
+            visual = ColorVisual(54, 117, 136)
+        }
+        onMouseEntered = {
+            visual = ColorVisual(139, 176, 156)
+        }
+    }
 
     val startNewGameButton: Button = Button(
         width = 400, height = 100,
@@ -75,6 +104,6 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
      */
     init {
         background = ColorVisual(42, 83, 75)
-        addComponents( playerLabel, sessionIDField, startNewGameButton, joinGameButton, quitButton)
+        addComponents( playerLabel, toggle1Button, difficulty1, sessionIDField, startNewGameButton, joinGameButton, quitButton)
     }
 }

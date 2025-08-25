@@ -49,6 +49,9 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
             showMenuScene(startMenuScene)
         }
         startNewGameButton.onMouseClicked={
+            hostMenuScene.player1Name.text = playerLabel.text
+            hostMenuScene.toggle1Button.isSelected = toggle1Button.isSelected
+            hostMenuScene.difficulty1.selectedItem = difficulty1.selectedItem
             showMenuScene(hostMenuScene)
         }
     }
