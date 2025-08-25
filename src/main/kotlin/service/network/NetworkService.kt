@@ -159,8 +159,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val localName = client?.playerName
         if (message.playerNames.first() == localName) {
             updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+            rootService.waitForState(ConnectionState.PLAYING_MY_TURN)
         } else {
             updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
+            rootService.waitForState(ConnectionState.WAITING_FOR_OPPONENT)
         }
     }
 
@@ -192,8 +194,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val localName = client?.playerName
         if (message.playerNames.first() == localName) {
             updateConnectionState(ConnectionState.PLAYING_MY_TURN)
+            rootService.waitForState(ConnectionState.PLAYING_MY_TURN)
         } else {
             updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
+            rootService.waitForState(ConnectionState.WAITING_FOR_OPPONENT)
         }
     }
 
@@ -390,6 +394,31 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 factory.add(tile)
             }
         }
+    }
+
+    /**
+     * busy waiting for the game represented by this [RootService] to reach the desired network [state].
+     * Polls the desired state every 100 ms until the [timeout] is reached.
+     *
+     * This is a simplification hack for testing purposes, so that tests can be linearized on
+     * a single thread.
+     *
+     * @param state the desired network state to reach
+     * @param timeout maximum milliseconds to wait (default: 5000)
+     *
+     * @throws IllegalStateException if desired state is not reached within the [timeout]
+     */
+    private fun RootService.waitForState(state: ConnectionState, timeout: Int = 5000) {
+        var timePassed = 0
+        while (timePassed < timeout) {
+            if (networkService.connectionState == state)
+                return
+            else {
+                Thread.sleep(100)
+                timePassed += 100
+            }
+        }
+        error("Did not arrive at state $state after waiting $timeout ms")
     }
 
     /**
