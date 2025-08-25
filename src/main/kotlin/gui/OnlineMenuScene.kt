@@ -71,7 +71,6 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
 
         onMouseClicked = {
             rootService.networkService.hostGame(secret="fliese25", name=playerLabel.text.trim(), sessionID=null)
-            print("Starte Game")
         }
     }
 
