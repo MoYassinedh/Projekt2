@@ -155,4 +155,16 @@ class SelectPatternLineTest {
         assert(player.board.patternLines[4].remainingCapacity() == 0)
         player = getCurrentPlayer(rootService)
     }
+
+    /**
+     * Tests no tiles drawn
+     */
+    @Test
+    fun noTilesDrawnTest() {
+        game.gameState = GameState.TILEDRAWN
+        player.drawnTiles.clear()
+        assertFailsWith<IllegalStateException>{
+            rootService.playerActionService.selectPatternLine(1)
+        }
+    }
 }
