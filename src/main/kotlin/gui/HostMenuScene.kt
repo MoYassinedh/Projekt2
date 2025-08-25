@@ -1,5 +1,6 @@
 package gui
 
+import entity.Player
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
