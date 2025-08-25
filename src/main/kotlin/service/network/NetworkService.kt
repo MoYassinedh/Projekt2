@@ -213,6 +213,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         rootService.playerActionService.draw(drawnTile, drawPile)
+        if (drawPile == game.table) {
+            onAllRefreshables { refreshAfterDrawFromTable() }
+        } else {
+            onAllRefreshables { refreshAfterDrawFromFactory(location) }
+        }
         val message = SelectTileMessage(location, drawnTile.tileType.toNetTile())
 
         client?.sendGameActionMessage(message)
@@ -228,11 +233,17 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                     connectionState == ConnectionState.SELECTED_TILES
         ) { "Not expecting a draw now." }
         val game = getCurrentGame(rootService)
-        val drawPile = if (message.location == -1){
+        var drawPile = if (message.location == -1){
             game.table
         } else {
             game.factories[message.location]
         }
+        if (drawPile == game.table) {
+            onAllRefreshables { refreshAfterDrawFromTable() }
+        } else {
+            onAllRefreshables { refreshAfterDrawFromFactory(message.location) }
+        }
+
         val drawn = drawPile.firstOrNull { it.tileType == message.color.toEntityTileType() }
         if (drawn != null) {
             rootService.playerActionService.draw(drawn, drawPile)
