@@ -46,16 +46,16 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         val currentPlayer = getCurrentPlayer(rootService)
 
-        check(!isInWallLine(currentPlayer.drawnTiles[0].tileType, currentPlayer.board.wall,
-            selectedLine)) {
-            "The tile type ${currentPlayer.drawnTiles[0].tileType} is already in the wall at line $selectedLine."
-        }
-
         val patternLine = currentPlayer.board.patternLines[selectedLine]
         val drawnTiles = currentPlayer.drawnTiles
 
         check(!currentPlayer.drawnTiles.isEmpty()) {
             "No tiles selected"
+        }
+
+        check(!isInWallLine(currentPlayer.drawnTiles[0].tileType, currentPlayer.board.wall,
+            selectedLine)) {
+            "The tile type ${currentPlayer.drawnTiles[0].tileType} is already in the wall at line $selectedLine."
         }
 
         if (!patternLine.isEmpty()) {
