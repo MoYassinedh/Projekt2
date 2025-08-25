@@ -67,7 +67,8 @@ fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
 
         // column with new tiles after the current one omitted
         val filteredCol = column.mapIndexed { tileRowIndex, tile ->
-            if(Pair(tileRowIndex, colIndex) in newTileIndices.subList(currentNewTileListIndex + 1, newTileIndices.size)){
+            if(Pair(tileRowIndex, colIndex) in newTileIndices.subList(currentNewTileListIndex + 1,
+                    newTileIndices.size)){
                 null
             } else {
                 tile

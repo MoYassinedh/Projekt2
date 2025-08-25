@@ -5,6 +5,9 @@ import service.RootService
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 
+/**
+ * This class tests the Bot Simulations
+ */
 class BotSimulateTest {
     private val rootService = RootService()
     private lateinit var game: AzulGame
