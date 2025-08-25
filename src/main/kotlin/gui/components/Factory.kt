@@ -1,5 +1,6 @@
 package gui.components
 
+import edu.udo.cs.sopra.ntf.ConnectionState
 import entity.PlayerType
 import entity.Tile
 import entity.TileType
@@ -91,15 +92,14 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
             for(j in 0..listOfFactories[i].size-1){
                 val token = listOfFactories[i][j]
                 val tokenView = findTokenView(token)
-                tokenView.onMouseClicked={
-                    getCurrentGame(rootService).let {
-                        val player = getCurrentPlayer(rootService).playerType
-                        if(player == PlayerType.ONLINE || player == PlayerType.EASYBOT || player == PlayerType.HARDBOT){
-                            rootService.networkService.sendSelectTilesMessage(token, listOfFactories[i])
-                        }
-                        else {
-                            rootService.playerActionService.draw(token, listOfFactories[i])
-                        }
+                tokenView.onMouseClicked = {
+                    val onlineGame = rootService.networkService.client != null &&
+                            rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+
+                    if (onlineGame) {
+                        rootService.networkService.sendSelectTilesMessage(token, listOfFactories[i])
+                    } else {
+                        rootService.playerActionService.draw(token, listOfFactories[i])
                     }
                 }
                 addToTokenMap(token, tokenView)
