@@ -9,7 +9,6 @@ import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
 
-
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
  * in multiplayer network games. Bridges between the [AzulNetworkClient] and the other services.
@@ -38,8 +37,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if already connected to another game or connection attempt fails
      */
-    fun hostGame(secret: String, name: String, sessionID: String?) {
-        if (!connect(secret, name)) {
+    fun hostGame(secret: String, playerName: Player, sessionID: String?) {
+        if (!connect(secret, playerName.name)) {
             error("Connection failed")
         }
         updateConnectionState(ConnectionState.CONNECTED)
@@ -155,6 +154,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.sendGameActionMessage(message)
 
         fillFactory()
+        onAllRefreshables { refreshAfterGameStart() }
 
         val localName = client?.playerName
         if (message.playerNames.first() == localName) {
@@ -183,9 +183,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         val game = getCurrentGame(rootService)
         game.drawBag.clear()
+        game.factories.forEach { it.clear() }
         game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) })
         game.currentPlayerIndex = message.playerNames.indexOf(message.playerNames.first())
         fillFactory()
+        onAllRefreshables { refreshAfterGameStart() }
 
         val localName = client?.playerName
         if (message.playerNames.first() == localName) {
@@ -377,7 +379,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                         return
                     }
                 }
-                tile = game.drawBag.removeLast()
+                tile = game.drawBag.removeFirst()
                 factory.add(tile)
             }
         }
