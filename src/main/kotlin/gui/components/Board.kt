@@ -1,9 +1,11 @@
 package gui.components
 
 import entity.Board
+import entity.PlayerType
 import entity.Tile
 import entity.TileType
 import getCurrentGame
+import getCurrentPlayer
 import service.RootService
 import tools.aqua.bgw.animation.DelayAnimation
 import tools.aqua.bgw.components.ComponentView
@@ -85,7 +87,12 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         for(i in 0..patternLinesView.size-1) {
             patternLinesView[i].apply {
                 onMouseClicked = {
-                    getCurrentGame(rootService).let{rootService.playerActionService.selectPatternLine(i)}
+                    if(getCurrentPlayer(rootService).playerType == PlayerType.ONLINE){
+                        rootService.networkService.sendPlaceTilesMessage(i)
+                    }
+                    else{
+                        getCurrentGame(rootService).let{rootService.playerActionService.selectPatternLine(i)}
+                    }
                 }
                 onMouseEntered = { patternLinesView[i].visual = ColorVisual(255, 255, 255, 0.5) }
                 onMouseExited = { patternLinesView[i].visual = ColorVisual(255, 255, 0, 0.0) }
@@ -93,7 +100,13 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         }
         floorLine.apply {
             onMouseClicked = {
-                getCurrentGame(rootService).let{rootService.playerActionService.pushAllToFloorLine()}
+                val player = getCurrentPlayer(rootService).playerType
+                if(player == PlayerType.ONLINE || player == PlayerType.EASYBOT || player == PlayerType.HARDBOT) {
+                    rootService.networkService.sendPlaceTilesMessage(-1)
+                }
+                else {
+                    getCurrentGame(rootService).let { rootService.playerActionService.pushAllToFloorLine() }
+                }
             }
             onMouseEntered = { floorLine.visual = ColorVisual(255, 255, 255, 0.5) }
             onMouseExited = { floorLine.visual = ColorVisual(255, 255, 0, 0.0) }
