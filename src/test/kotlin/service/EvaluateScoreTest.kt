@@ -38,8 +38,8 @@ class EvaluateScoreTest {
      */
     @Test
     fun `getRoundScore computes score for one single tile`() {
-        val score = getRoundScore(player.board, listOf(Pair(1,1)))
         player.board.wall[1][1] = Tile(TileType.BLUE)
+        val score = getRoundScore(player.board, listOf(Pair(1,1)))
         assertEquals(1, score)
     }
 
