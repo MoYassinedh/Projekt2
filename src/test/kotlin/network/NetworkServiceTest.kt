@@ -118,10 +118,13 @@ class NetworkServiceTest {
             Player(playerTestGuest2name), Player(playerTestGuest3name))
 
         rootServiceHost.networkService.startNewHostedGame(playerNames, randomOrder = true)
-        if (playerTestHostname == playerNames.first().name){
+        val firstInList = rootServiceHost.networkService.client!!.otherPlayerNames[0]
+        if (playerTestHostname == firstInList){
+            rootServiceHost.waitForState(ConnectionState.PLAYING_MY_TURN)
             assertEquals(rootServiceHost.networkService.connectionState,
                 ConnectionState.PLAYING_MY_TURN)
         } else {
+            rootServiceHost.waitForState(ConnectionState.WAITING_FOR_OPPONENT)
             assertEquals(rootServiceHost.networkService.connectionState,
                 ConnectionState.WAITING_FOR_OPPONENT)
         }
