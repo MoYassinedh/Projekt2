@@ -40,13 +40,13 @@ class NetworkServiceTest {
         val sessionID = rootServiceHost.networkService.client?.sessionID
         assertNotNull(sessionID)
 
-        rootServiceGuest1.networkService.joinGame(NETWORK_SECRET, "Test Guest1", sessionID)
+        rootServiceGuest1.networkService.joinGame(NETWORK_SECRET, Player("Test Guest1"), sessionID)
         rootServiceGuest1.waitForState(ConnectionState.WAITING_FOR_INIT)
 
-        rootServiceGuest2.networkService.joinGame(NETWORK_SECRET, "Test Guest2", sessionID)
+        rootServiceGuest2.networkService.joinGame(NETWORK_SECRET, Player("Test Guest2"), sessionID)
         rootServiceGuest2.waitForState(ConnectionState.WAITING_FOR_INIT)
 
-        rootServiceGuest3.networkService.joinGame(NETWORK_SECRET, "Test Guest3", sessionID)
+        rootServiceGuest3.networkService.joinGame(NETWORK_SECRET, Player("Test Guest3"), sessionID)
         rootServiceGuest3.waitForState(ConnectionState.WAITING_FOR_INIT)
     }
 
@@ -106,20 +106,16 @@ class NetworkServiceTest {
     fun startNewHostedGameTest() {
         initConnections()
 
-        val playerTestHostname = rootServiceHost.networkService.client?.playerName?:
-            throw IllegalStateException("Test Host was null")
-        val playerTestGuest1name = rootServiceGuest1.networkService.client?.playerName?:
-            throw IllegalStateException("Test Guest1 was null")
-        val playerTestGuest2name = rootServiceGuest2.networkService.client?.playerName?:
-            throw IllegalStateException("Test Guest2 was null")
-        val playerTestGuest3name = rootServiceGuest3.networkService.client?.playerName?:
-            throw IllegalStateException("Test Guest3 was null")
-        val playerNames = listOf(Player(playerTestHostname), Player(playerTestGuest1name),
-            Player(playerTestGuest2name), Player(playerTestGuest3name))
+        val playerTestHostname = Player("Host Player")
+        val playerTestGuest1name = Player("Guest Player1")
+        val playerTestGuest2name = Player("Guest Player2")
+        val playerTestGuest3name = Player("Guest Player3")
+        val playerNames = listOf(playerTestHostname, playerTestGuest1name,
+            playerTestGuest2name, playerTestGuest3name)
 
         rootServiceHost.networkService.startNewHostedGame(playerNames, randomOrder = true)
         val firstInList = rootServiceHost.networkService.client!!.otherPlayerNames[0]
-        if (playerTestHostname == firstInList){
+        if (playerTestHostname.name == firstInList){
             rootServiceHost.waitForState(ConnectionState.PLAYING_MY_TURN)
             assertEquals(rootServiceHost.networkService.connectionState,
                 ConnectionState.PLAYING_MY_TURN)
