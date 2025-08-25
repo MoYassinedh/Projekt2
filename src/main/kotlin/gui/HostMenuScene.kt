@@ -34,7 +34,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
             }
     }
 
-    private val player1Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 200,
+    val player1Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 200,
         font = Font(size = 35), prompt = "Player 1").apply {
         onKeyPressed = {
             startButton.isDisabled = this.text.isBlank()
@@ -196,39 +196,21 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
             botSpeedLabel,botSpeed)
     }
 
-    /**a helping method to define the order of players*/
-    private fun addedPlayers () : List<Player> {
-        val player1 = Player(player1Name.text)
-        val player2 = Player(player2Name.text)
-        val player3 = Player(player3Name.text)
-        val player4 = Player(player4Name.text)
-        var addedPlayers = listOf(player1, player2, player3, player4)
-        val turns = listOf(player1Turn, player2Turn, player3Turn, player4Turn)
-
-        // players turns
-        if (!randomButton.isSelected) {
-            for (turn in turns) {
-                check(turns.count{it.selectedItem == turn.selectedItem} == 1)
-                { "two or more players have the same turn" }
-            }
-            val playersTurns = addedPlayers.zip(turns).sortedBy { it.second.selectedItem }
-            addedPlayers = playersTurns.map { it.first }
-        }
-        return addedPlayers
-    }
-
     override fun refreshAfterJoinedOnlineGame(playerName: String) {
-        playersJoined+=1
-        when(playersJoined) {
-            1 ->    {player2Name.isVisible = true
-                     player2Name.text=playerName
-                     player2Turn.isVisible = true}
-            2 ->    {player3Name.isVisible = true
-                     player3Name.text=playerName
-                     player3Turn.isVisible = true}
-            3 ->    {player4Name.isVisible = true
-                     player4Name.text=playerName
-                     player4Turn.isVisible = true}
+        playersJoined += 1
+        when (playersJoined) {
+            1 -> {
+                player2Name.isVisible = true
+                player2Name.text = playerName
+                player2Turn.isVisible = true}
+            2 -> {
+                player3Name.isVisible = true
+                player3Name.text = playerName
+                player3Turn.isVisible = true}
+            3 -> {
+                player4Name.isVisible = true
+                player4Name.text = playerName
+                player4Turn.isVisible = true}
         }
     }
 }
