@@ -66,6 +66,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
 
         state.gameState = GameState.STARTGAME
 
+        playerList.forEach{ player -> player.playerType = PlayerType.LOCAL }
+
         check(botSpeed >= 0) { "Bot speed must be non-negative." }
         check(botSpeed <= 5000) { "Bot speed must be less than or equal to 5 seconds." }
         state.botSpeed = botSpeed

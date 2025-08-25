@@ -5,6 +5,7 @@ import getCurrentGame
 import service.AbstractRefreshingService
 import service.RootService
 import edu.udo.cs.sopra.ntf.*
+import entity.PlayerType
 import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
@@ -139,6 +140,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         game.drawBag.clear()
         game.factories.forEach { it.clear() }
+        playerNames.forEach{ player -> player.playerType = PlayerType.ONLINE }
+        playerNames.first().playerType = PlayerType.LOCAL
 
         for (i in TileType.playableTiles()) {
             repeat(20) {
