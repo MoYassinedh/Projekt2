@@ -310,7 +310,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
     /**
      * Updates the [connectionState] to [newState] and notifies
-     * all refreshables via [Refreshable.refreshConnectionState]
      */
     fun updateConnectionState(newState: ConnectionState) {
         this.connectionState = newState
