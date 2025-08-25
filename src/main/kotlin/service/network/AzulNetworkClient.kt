@@ -92,7 +92,8 @@ class AzulNetworkClient(
      */
     override fun onPlayerJoined(notification: PlayerJoinedNotification) {
         BoardGameApplication.runOnGUIThread {
-            check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST)
+            check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST ||
+                networkService.connectionState == ConnectionState.WAITING_FOR_INIT)
             { "unexpected JoinGameResponse" }
             otherPlayerNames.add(notification.sender)
             networkService.onAllRefreshables { refreshAfterJoinedOnlineGame(notification.sender) }
