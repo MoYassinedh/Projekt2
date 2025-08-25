@@ -204,7 +204,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @throws IllegalStateException if it's not currently my turn.
      */
     fun sendSelectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>){
-        check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
+        check(connectionState == ConnectionState.PLAYING_MY_TURN ||
+                connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "not my turn" }
         val game = getCurrentGame(rootService)
 
         val location = when {
