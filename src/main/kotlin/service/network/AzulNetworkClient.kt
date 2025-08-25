@@ -23,8 +23,8 @@ class AzulNetworkClient(
     /** the identifier of this game session; can be null if no session started yet. */
     var sessionID: String? = null
 
-    /** the name of the opponent player; can be null if no message from the opponent received yet */
-    private var otherPlayerNames: MutableList<String?> = emptyList<String?>().toMutableList()
+    /** the name of the opponent players; can be null if no message from the opponent received yet */
+    var otherPlayerNames: MutableList<String?> = emptyList<String?>().toMutableList()
 
     /**
      * Handle a [CreateGameResponse] sent by the server. Will await the guest player when its

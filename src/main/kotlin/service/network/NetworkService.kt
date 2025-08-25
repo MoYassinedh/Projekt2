@@ -309,6 +309,17 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
+     * Updates the [connectionState] to [newState] and notifies
+     * all refreshables via [Refreshable.refreshConnectionState]
+     */
+    fun updateConnectionState(newState: ConnectionState) {
+        this.connectionState = newState
+        onAllRefreshables {
+            refreshConnectionState(newState)
+        }
+    }
+
+    /**
      * Private function to map the [entity.TileType] into an [edu.udo.cs.sopra.ntf.Tile]
      */
     private fun TileType.toNetTile(): NetTile = when (this) {
@@ -351,28 +362,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * Updates the [connectionState] to [newState] and notifies
-     * all refreshables via [Refreshable.refreshConnectionState]
-     */
-    fun updateConnectionState(newState: ConnectionState) {
-        this.connectionState = newState
-        onAllRefreshables {
-            refreshConnectionState(newState)
-        }
-    }
-
-    /**
-     * This companion object contains the constants: [SERVER_ADDRESS] and [GAME_ID].
-     */
-    companion object {
-        /** URL of the BGW net server hosted for SoPra participants */
-        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
-
-        /** Name of the game as registered with the server */
-        const val GAME_ID = "Azul"
-    }
-
-    /**
      * Method to refill the factories after every round
      */
     private fun fillFactory() {
@@ -393,5 +382,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 factory.add(tile)
             }
         }
+    }
+
+    /**
+     * This companion object contains the constants: [SERVER_ADDRESS] and [GAME_ID].
+     */
+    companion object {
+        /** URL of the BGW net server hosted for SoPra participants */
+        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+
+        /** Name of the game as registered with the server */
+        const val GAME_ID = "Azul"
     }
 }
