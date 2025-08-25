@@ -272,8 +272,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
         if (row in 0..4) {
             rootService.playerActionService.selectPatternLine(row)
+            onAllRefreshables { refreshAfterSelectPatternLine(row) }
         } else {
             rootService.playerActionService.pushAllToFloorLine()
+            onAllRefreshables { refreshAfterPushAllToFloorLine() }
         }
 
         client?.sendGameActionMessage(PlaceTilesMessage(row))
@@ -291,6 +293,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.playerActionService.selectPatternLine(
             message.row
         )
+        if (message.row in 0..4) {
+            onAllRefreshables { refreshAfterSelectPatternLine(message.row) }
+        } else {
+            onAllRefreshables { refreshAfterPushAllToFloorLine() }
+        }
         val game = getCurrentGame(rootService)
         val roundEnded = game.factories.all { it.isEmpty() } && game.table.isEmpty()
         updateTurnStateFromGame(roundEnded)
