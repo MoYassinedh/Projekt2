@@ -71,8 +71,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         state.botSpeed = botSpeed
 
         fillFactory()
-        rootService.timeMaschineService.saveGame()
-
         onAllRefreshables { refreshAfterGameStart() }
         val currentPlayer = getCurrentPlayer(rootService)
         if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
