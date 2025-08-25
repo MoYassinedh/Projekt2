@@ -88,28 +88,14 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
             var column=0
             for(j in 0..listOfFactories[i].size-1){
                 val token = listOfFactories[i][j]
-                val tokenView : TokenView?
-                when(token.tileType){
-                    TileType.BLUE -> tokenView = addToFactory(ImageVisual("FlieseBlau.png"))
-                    TileType.YELLOW -> tokenView = addToFactory(ImageVisual("FlieseGelb.png"))
-                    TileType.RED -> tokenView = addToFactory(ImageVisual("FlieseRot.png"))
-                    TileType.BLACK -> tokenView = addToFactory(ImageVisual("FlieseSchwarz.png"))
-                    TileType.WHITE ->  tokenView = addToFactory(ImageVisual("FlieseHellblau.png"))
-                    else -> tokenView = addToFactory(ColorVisual(255, 255, 255, 0.0))
-                }
+                val tokenView = findTokenView(token)
                 tokenView.onMouseClicked={
                     getCurrentGame(rootService).let {
                         rootService.playerActionService.draw(token,listOfFactories[i])
                     }
                 }
+                addToTokenMap(token, tokenView)
                 list[i][column, row] = tokenView
-                var index = 0
-                while(index in 0..tokenMapList.size-1) {
-                    if(tokenMapList[index].add(token, tokenView)){
-                        index = tokenMapList.size
-                    }
-                    index++
-                }
                 column++
                 if(column==list[i].columns)
                 {
@@ -122,5 +108,37 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
 
     private fun addToFactory(visual: Visual): TokenView {
         return TokenView(width = 45, height = 45, visual = visual)
+    }
+
+    /**
+     * find the corresponding token view to a specific token
+     *
+     * @param token
+     */
+    private fun findTokenView(token : Tile): TokenView {
+        return when(token.tileType){
+            TileType.BLUE -> addToFactory(ImageVisual("FlieseBlau.png"))
+            TileType.YELLOW -> addToFactory(ImageVisual("FlieseGelb.png"))
+            TileType.RED -> addToFactory(ImageVisual("FlieseRot.png"))
+            TileType.BLACK -> addToFactory(ImageVisual("FlieseSchwarz.png"))
+            TileType.WHITE -> addToFactory(ImageVisual("FlieseHellblau.png"))
+            else -> addToFactory(ColorVisual(255, 255, 255, 0.0))
+        }
+    }
+
+    /**
+     * adds a relation of a token and a token view to the token map
+     *
+     * @param token
+     * @param tokenView
+     */
+    private fun addToTokenMap(token: Tile , tokenView: TokenView){
+        var index = 0
+        while(index in 0..tokenMapList.size-1) {
+            if(tokenMapList[index].add(token, tokenView)){
+                index = tokenMapList.size
+            }
+            index++
+        }
     }
 }
