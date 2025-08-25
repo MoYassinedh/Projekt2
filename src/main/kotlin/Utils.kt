@@ -61,9 +61,27 @@ fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
         }
     }
 
-    val columnsScore = newTileIndices.sumOf {
-        scoreWallLine(board.wall.map{ row -> row[it.second] }.toTypedArray(), it.second)
-    }
+    val columnsScore = newTileIndices.mapIndexed { currentNewTileListIndex, newTileWallIndices ->
+        val (_, colIndex) = newTileWallIndices
+
+        val column = board.wall.map{ row ->
+            row[colIndex]
+        }
+
+        // column with new tiles after the current one omitted
+        val filteredCol = column.mapIndexed { tileRowIndex, tile ->
+            if(Pair(tileRowIndex, colIndex) in newTileIndices.subList(currentNewTileListIndex + 1, newTileIndices.size)){
+                null
+            } else {
+                tile
+            }
+        }
+
+        scoreWallLine(
+            filteredCol.toTypedArray(),
+            colIndex
+        )
+    }.sum()
 
     val floorLineScore = board.floorLine.takeWhile {
         it != null
