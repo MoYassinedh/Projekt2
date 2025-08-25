@@ -138,11 +138,23 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.startNewGame(playerNames, randomOrder)
         val game = getCurrentGame(rootService)
 
+        game.drawBag.clear()
+        game.factories.forEach { it.clear() }
+
+        for (i in TileType.playableTiles()) {
+            repeat(20) {
+                game.drawBag.add(Tile(i))
+            }
+        }
+        game.drawBag.shuffle()
+
         val message = InitMessage(
             game.players.map { it.name },
             game.drawBag.map { it.tileType.toNetTile() }
         )
         client?.sendGameActionMessage(message)
+
+        fillFactory()
 
         val localName = client?.playerName
         if (message.playerNames.first() == localName) {
@@ -173,6 +185,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         game.drawBag.clear()
         game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) })
         game.currentPlayerIndex = message.playerNames.indexOf(message.playerNames.first())
+        fillFactory()
 
         val localName = client?.playerName
         if (message.playerNames.first() == localName) {
@@ -278,7 +291,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     fun sendRefillBagMessage(bag: List<Tile>) {
         check(connectionState == ConnectionState.END_ROUND) { "Round not finished yet." }
         rootService.gameService.refillBag()
-
         val game = getCurrentGame(rootService)
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
         updateTurnStateFromGame(roundEnded = false)
@@ -358,5 +370,28 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         /** Name of the game as registered with the server */
         const val GAME_ID = "Azul"
+    }
+
+    /**
+     * Method to refill the factories after every round
+     */
+    private fun fillFactory() {
+        val game = getCurrentGame(rootService)
+        val factories = game.factories
+        var tile: Tile
+
+        for (factory in factories) {
+            repeat(4) {
+                if (game.drawBag.isEmpty()) {
+                    if (game.discardBag.isNotEmpty()) {
+                        rootService.gameService.refillBag()
+                    } else {
+                        return
+                    }
+                }
+                tile = game.drawBag.removeLast()
+                factory.add(tile)
+            }
+        }
     }
 }

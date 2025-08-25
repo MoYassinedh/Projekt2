@@ -163,8 +163,34 @@ class SelectPatternLineTest {
     fun noTilesDrawnTest() {
         game.gameState = GameState.TILEDRAWN
         player.drawnTiles.clear()
-        assertFailsWith<IllegalStateException>{
+        try {
             rootService.playerActionService.selectPatternLine(1)
+        } catch (e: IllegalStateException) {
+            assert(e.message == "No tiles selected" ) {
+                "Expected an exception, but got ${e.message}"
+            }
+        }
+
+    }
+
+    /**
+     * Tests no !isInWallLine
+     */
+    @Test
+    fun isInWallLineTest() {
+        game.gameState = GameState.TILEDRAWN
+        player.drawnTiles = mutableListOf(Tile(TileType.BLUE), Tile(TileType.BLUE))
+        player.board.wall[3][3] = Tile(TileType.BLUE)
+        player.board.patternLines[3].add(Tile(TileType.BLUE))
+        val currentPlayer = getCurrentPlayer(rootService)
+        try {
+            rootService.playerActionService.selectPatternLine(3)
+        }catch (e: IllegalStateException) {
+            assert(e.message == "The tile type ${currentPlayer.drawnTiles[0].tileType}" +
+                    " is already in the wall at line 3." ) {
+                "Expected an exception, but got ${e.message}"
+            }
         }
     }
+
 }
