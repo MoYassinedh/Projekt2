@@ -92,56 +92,54 @@ class HardBot(private val rootService: RootService) {
         // wall + floorLine:
 
         // +15 for each roundScore and endScore (handles wall and floorLine scores)
-//        val newTileIndices = rootService.gameService.fillWalls(state, true)[player]
-//        if (!newTileIndices.isNullOrEmpty()) {
-//            reward += 15 * getRoundScore(player.board, newTileIndices)
-//        }
-
-
-
-
-
-// nach getRoundScore wieder rausnehmen!!
-        val floorLine = player.board.floorLine
-
-        // +15 for each tile
-        wall.forEach { line -> line.forEach { tile ->
-            if (tile != null){
-                reward += 15
-            }
-        } }
-
-        // +5 for each neighbor ( "/ 2" because neighbors are counted twice)
-        reward += countNeighbors(wall) / 2
-
-
-        // -7 for each tile on the floorLine
-        floorLine.forEach { tile -> if (tile != null){ reward -= 7 }}
-
-
-
-
-
-
-
-
-
+        val newTileIndices = rootService.gameService.fillWalls(state, true)[player]
+        if (!newTileIndices.isNullOrEmpty()) {
+            reward += 15 * getRoundScore(player.board, newTileIndices)
+        }
         reward += 15 * getEndScore(wall)
 
-        // +3 for each tile in a middle-place
+
+
+// Temp: wenn getRoundScore umgehen werden soll
+//        player.board.wall.forEach { line ->
+//            line.forEach { tile ->
+//                if (tile != null){
+//                    reward += 15
+//                }
+//            }
+//        }
+//        player.board.floorLine.forEach { tile ->
+//            if (tile != null){
+//                reward -= 15
+//            }
+//        }
+// Temp end
+
+
+
+        // +3 extra for each neighbor ( "/ 2" because neighbors are counted twice)
+        reward += countNeighbors(wall) / 2
+
+        // +2 for each tile in a middle-place
         wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
             if (tile != null && horizontally in 1..3 && vertical in 1..3) {
-                reward += 3
+                reward += 2
             }
         }}
 
+        // +7 for firstPlayerTile in the floorLine (so being the first to make a good move
+        // from the table is less punishing)
+        if (player.board.floorLine.contains(Tile(TileType.STARTINGPLAYER))){
+            reward += 7
+        }
+
         // patternLines:
 
-        // +3 if the tile of a started line will be in a middle-place on the wall
+        // +1 if the tile of a started line will be in a middle-place on the wall
         patternLines.forEach { line ->
             if (line.isNotEmpty()) {
                 if (line.size in 2..4 && wallTemplate[line.size-1].indexOf(line.peek().tileType) in 1..3) {
-                    reward += 3
+                    reward += 1
                 }
             }
         }
@@ -156,12 +154,20 @@ class HardBot(private val rootService: RootService) {
             }
         }
 
-        // +8 for each neighbor the tileType in the line will have on the wall
+        // +6 for each neighbor the tileType in the line will have on the wall
         patternLines.forEach { line ->
             if (line.isNotEmpty()) {
-                reward += 8 * countNeighborsInTheWall(line.peek().tileType, line.size-1, wall)
+                reward += 6 * countNeighborsInTheWall(line.peek().tileType, line.size-1, wall)
             }
         }
+
+        // +8 for each completed patternLine
+        patternLines.forEach { line ->
+            if (!line.contains(null)){
+                reward += 8
+            }
+        }
+
 
         return reward
     }
@@ -191,12 +197,6 @@ class HardBot(private val rootService: RootService) {
     }
 
 
-
-
-
-
-
-// nach getRoundScore wieder rausnehmen!!
     /**
      * counts the number of tiles on the [wall], which have a neighbor
      *
@@ -209,7 +209,7 @@ class HardBot(private val rootService: RootService) {
             wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
                 if (tile != null && (wall[horizontally+1][vertical] != null || wall[horizontally-1][vertical] != null
                             || wall[horizontally][vertical+1] != null || wall[horizontally][vertical-1] != null)){
-                    count += 5
+                    count += 3
                 }
             }}
         } catch (_: IndexOutOfBoundsException){}
