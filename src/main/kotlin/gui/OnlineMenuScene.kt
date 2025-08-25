@@ -4,13 +4,11 @@ import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
 import tools.aqua.bgw.components.uicomponents.ComboBox
-import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.components.uicomponents.TextField
 import tools.aqua.bgw.components.uicomponents.ToggleButton
 import tools.aqua.bgw.core.MenuScene
 import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
-import kotlin.random.Random
 
 
 /**
@@ -72,8 +70,8 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
         onMouseExited = { visual = ColorVisual(160, 160, 160) }
 
         onMouseClicked = {
-            val sessionID = Random.nextInt(0,500).toString()
-            rootService.networkService.hostGame(secret="fliese25", name=playerLabel.text.trim(), sessionID=sessionID)
+            rootService.networkService.hostGame(secret="fliese25", name=playerLabel.text.trim(), sessionID=null)
+            print("Starte Game")
         }
     }
 
