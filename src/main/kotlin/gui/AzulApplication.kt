@@ -1,6 +1,8 @@
 package gui
 
 import edu.udo.cs.sopra.ntf.ConnectionState
+import entity.Player
+import entity.PlayerType
 import getCurrentGame
 import tools.aqua.bgw.core.BoardGameApplication
 import service.*
@@ -55,12 +57,17 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
             hostMenuScene.toggle1Button.isSelected = toggle1Button.isSelected
             hostMenuScene.difficulty1.selectedItem = difficulty1.selectedItem
             rootService.networkService.hostGame(secret="fliese25", name=playerLabel.text.trim(), sessionID=null)
+            hostMenuScene.players.add(Player(playerLabel.text.trim(), PlayerType.ONLINE))
 
             rootService.waitForState(ConnectionState.WAITING_FOR_GUEST)
 
             hostMenuScene.session.text = "SessionID: ${rootService.networkService.client?.sessionID}"
             showMenuScene(hostMenuScene)
         }
+        joinGameButton.onMouseClicked = {
+            hideMenuScene(0)
+        }
+
     }
 
     private fun RootService.waitForState(state: ConnectionState, timeout: Int = 5000) {

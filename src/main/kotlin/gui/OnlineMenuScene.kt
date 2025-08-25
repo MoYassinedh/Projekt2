@@ -74,7 +74,7 @@ class OnlineMenuScene ( private val rootService: RootService): MenuScene(1000, 1
         }
     }
 
-    private val joinGameButton: Button = Button(
+    val joinGameButton: Button = Button(
         width = 400, height = 100,
         posX = 550, posY = 600,
         text = "Join Game",
