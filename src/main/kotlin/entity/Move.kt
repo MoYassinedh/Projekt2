@@ -13,7 +13,7 @@ class Move(val tileType: TileType,
     fun simulateMove(state: AzulGame, enemy: Boolean) {
         simulateDraw(state, enemy)
         when (patternLineIndex) {
-            0, 1, 2, 3, 4 -> simulateSelectPatternLine(state,patternLineIndex, enemy)
+            0, 1, 2, 3, 4 -> simulateSelectPatternLine(state, enemy)
             -1 -> simulatePushAllToFloorLine(state, enemy)
             else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
         }
@@ -65,13 +65,13 @@ class Move(val tileType: TileType,
     /**
      * This method simulates the selection of a pattern line.
      */
-    fun simulateSelectPatternLine(state: AzulGame, selectedLine:Int, enemy: Boolean) {
+    fun simulateSelectPatternLine(state: AzulGame, enemy: Boolean) {
         val currentPlayer : Player = if (enemy) {
             state.players[1-state.currentPlayerIndex]
         } else {
             state.players[state.currentPlayerIndex]
         }
-        val patternLine = currentPlayer.board.patternLines[selectedLine]
+        val patternLine = currentPlayer.board.patternLines[this.patternLineIndex]
         val drawnTiles = currentPlayer.drawnTiles
 
         val space = patternLine.remainingCapacity()

@@ -34,6 +34,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      *                               the (already filled) selected pattern line
      */
     fun selectPatternLine(selectedLine: Int) {
+        rootService.timeMaschineService.saveGame()
         val game = getCurrentGame(rootService)
         check(game.gameState == GameState.TILEDRAWN) {
             "To select a pattern line, the game state must be TILEDRAWN, but was ${game.gameState}"
@@ -45,16 +46,16 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
 
         val currentPlayer = getCurrentPlayer(rootService)
 
-        check(!isInWallLine(currentPlayer.drawnTiles[0].tileType, currentPlayer.board.wall,
-            selectedLine)) {
-            "The tile type ${currentPlayer.drawnTiles[0].tileType} is already in the wall at line $selectedLine."
-        }
-
         val patternLine = currentPlayer.board.patternLines[selectedLine]
         val drawnTiles = currentPlayer.drawnTiles
 
         check(!currentPlayer.drawnTiles.isEmpty()) {
             "No tiles selected"
+        }
+
+        check(!isInWallLine(currentPlayer.drawnTiles[0].tileType, currentPlayer.board.wall,
+            selectedLine)) {
+            "The tile type ${currentPlayer.drawnTiles[0].tileType} is already in the wall at line $selectedLine."
         }
 
         if (!patternLine.isEmpty()) {
@@ -75,7 +76,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
-        rootService.timeMaschineService.saveGame()
         onAllRefreshables { refreshAfterSelectPatternLine(selectedLine) }
 
         rootService.gameService.endOfTurn()
@@ -102,6 +102,7 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
      *
      */
     fun draw(drawnTile: Tile, drawPile: MutableList<Tile>) {
+        rootService.timeMaschineService.saveGame()
         val game = getCurrentGame(rootService)
         check(game.gameState == GameState.STARTGAME || game.gameState == GameState.STARTNEWTURN ||
         game.gameState == GameState.ENDOFROUND) {
@@ -139,7 +140,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
             onAllRefreshables { refreshAfterDrawFromTable() }
         }
         game.gameState = GameState.TILEDRAWN
-        rootService.timeMaschineService.saveGame()
     }
 
     /**
@@ -163,7 +163,6 @@ class PlayerActionService(private val rootService: RootService) : AbstractRefres
         player.drawnTiles.clear()
 
         game.gameState = GameState.TILEPLACED
-        rootService.timeMaschineService.saveGame()
         onAllRefreshables { refreshAfterPushAllToFloorLine() }
 
         rootService.gameService.endOfTurn()

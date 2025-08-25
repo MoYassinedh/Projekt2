@@ -222,24 +222,35 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
      */
     private fun updateWall(board: Board){
         initializeWall()
-        for(i in 0..board.wall.size-1){
-            for(j in 0..board.wall[i].size-1){
-                var tokenView: TokenView?
-                val token = board.wall[i][j]
-                if(token != null){
-                    when(token.tileType){
-                        TileType.BLUE -> tokenView = addToken(65,65,ImageVisual("FlieseBlau.png"))
-                        TileType.YELLOW -> tokenView = addToken(65,65,ImageVisual("FlieseGelb.png"))
-                        TileType.RED -> tokenView = addToken(65,65,ImageVisual("FlieseRot.png"))
-                        TileType.BLACK -> tokenView = addToken(65,65,ImageVisual("FlieseSchwarz.png"))
-                        TileType.WHITE -> tokenView = addToken(65,65,ImageVisual("FlieseHellblau.png"))
-                        else -> continue
-                    }
-                    wall[j, i] = tokenView
-                    tokenMap.add(token, tokenView)
+        for ((i,j) in boardIndexes(board)) {
+            var tokenView: TokenView?
+            val token = board.wall[i][j]
+            if (token != null) {
+                when (token.tileType) {
+                    TileType.BLUE -> tokenView = addToken(65, 65, ImageVisual("FlieseBlau.png"))
+                    TileType.YELLOW -> tokenView = addToken(65, 65, ImageVisual("FlieseGelb.png"))
+                    TileType.RED -> tokenView = addToken(65, 65, ImageVisual("FlieseRot.png"))
+                    TileType.BLACK -> tokenView = addToken(65, 65, ImageVisual("FlieseSchwarz.png"))
+                    TileType.WHITE -> tokenView = addToken(65, 65, ImageVisual("FlieseHellblau.png"))
+                    else -> continue
                 }
+                wall[j, i] = tokenView
+                tokenMap.add(token, tokenView)
             }
         }
+    }
+
+    /**
+     * returns a list of all tokens indexes in board
+     */
+    fun boardIndexes(board:Board): MutableList<Pair<Int, Int>> {
+        val indexes = mutableListOf<Pair<Int, Int>>()
+        for(i in 0..board.wall.size-1){
+            for(j in 0..board.wall[i].size-1){
+                indexes.add(Pair(i, j))
+            }
+        }
+        return indexes
     }
 
     /**

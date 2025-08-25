@@ -66,7 +66,8 @@ class ScoreBoardScene(val rootService: RootService): MenuScene(1080,1080), Refre
      */
     override fun refreshAfterEndOfGame() {
         val players = getCurrentGame(rootService).players
-        players.sortedBy{it.score}
+        players.sortedByDescending{it.score}
+        scoreTable.items.clear()
         scoreTable.items.addAll(players)
 
         if(players[0].score>players[1].score) {
