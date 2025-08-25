@@ -1,7 +1,6 @@
 package service.bot
 
 import entity.AzulGame
-import entity.GameState
 import entity.Move
 import entity.TileType
 import entity.Tile
@@ -27,8 +26,8 @@ class HardBot(private val rootService: RootService) {
         val possibleMoves = rootService.botService.getAllPossibleMoves(currentClient.currentGameState)
 
         for (move in possibleMoves) {
-            //possibleMoves.map { evaluateMove(getCurrentGame(rootService), move, 0, 0.85) }
-            moveValues.add(evaluateMove(getCurrentGame(rootService), move, 3, 0.85))
+            moveValues.add(evaluateMove(getCurrentGame(rootService), move,
+                3, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY))
         }
         println("score: ${moveValues.max()}, index: ${moveValues.indexOf(moveValues.max())}")
         return possibleMoves[moveValues.indexOf(moveValues.max())]
@@ -41,22 +40,41 @@ class HardBot(private val rootService: RootService) {
      * @param state the game state that the move will be executed on
      * @param move the move to be executed
      * @param depth denotes how far into the future the bot will look
-     * @param gamma the discount factor for future rewards
      *
      * @return the total reward of executing the move
      */
-    fun evaluateMove(state: AzulGame, move: Move, depth: Int, gamma: Double): Double {
+    fun evaluateMove(state: AzulGame, move: Move, depth: Int, alpha: Double, beta: Double,
+                     enemy: Boolean = false): Double {
         val copyState = state.deepCopy()
-        move.simulateMove(copyState)
+        move.simulateMove(copyState,enemy)
         val immediateReward = calculateImmediateReward(copyState)
-        if (depth == 0 || copyState.gameState == GameState.ENDOFROUND) {
+        val possibleMoves = rootService.botService.getAllPossibleMoves(copyState)
+        if (depth == 0 || possibleMoves.isEmpty()) {
             return immediateReward
         }
-        val futureValue = rootService.botService.getAllPossibleMoves(copyState).maxOf {nextMove ->
-            evaluateMove(copyState,nextMove,depth-1,gamma)
-        }
-        return immediateReward + (gamma * futureValue)
+        var a = alpha
+        var b = beta
+        var value : Double
+        if (!enemy) {
+            value = Double.NEGATIVE_INFINITY
+            for (nextMove in possibleMoves) {
+                val eval = evaluateMove(copyState, nextMove, depth - 1, a, b, true)
+                value = maxOf(value, eval)
+                a = maxOf(a, value)
+                if (a >= b) break // prune
+            }
 
+        } else {
+            value = Double.POSITIVE_INFINITY
+            for (nextMove in possibleMoves) {
+                val eval = evaluateMove(copyState, nextMove, depth - 1, a, b, false)
+                value = minOf(value, eval)
+                b = minOf(b, value)
+                if (a >= b) break // prune
+            }
+
+        }
+        return value
     }
 
     /**
@@ -74,10 +92,40 @@ class HardBot(private val rootService: RootService) {
         // wall + floorLine:
 
         // +15 for each roundScore and endScore (handles wall and floorLine scores)
-        val newTileIndices = rootService.gameService.fillWalls(state, true)[player]
-        if (!newTileIndices.isNullOrEmpty()) {
-            reward += 15 * getRoundScore(player.board, newTileIndices)
-        }
+//        val newTileIndices = rootService.gameService.fillWalls(state, true)[player]
+//        if (!newTileIndices.isNullOrEmpty()) {
+//            reward += 15 * getRoundScore(player.board, newTileIndices)
+//        }
+
+
+
+
+
+// nach getRoundScore wieder rausnehmen!!
+        val floorLine = player.board.floorLine
+
+        // +15 for each tile
+        wall.forEach { line -> line.forEach { tile ->
+            if (tile != null){
+                reward += 15
+            }
+        } }
+
+        // +5 for each neighbor ( "/ 2" because neighbors are counted twice)
+        reward += countNeighbors(wall) / 2
+
+
+        // -7 for each tile on the floorLine
+        floorLine.forEach { tile -> if (tile != null){ reward -= 7 }}
+
+
+
+
+
+
+
+
+
         reward += 15 * getEndScore(wall)
 
         // +3 for each tile in a middle-place
@@ -128,13 +176,42 @@ class HardBot(private val rootService: RootService) {
     private fun countNeighborsInTheWall(tileType: TileType, lineIndex: Int, wall: Array<Array<Tile?>>): Int {
         var count = 0
         val tileIndex = wallTemplate[lineIndex].indexOf(tileType)
-        check(wall[lineIndex][tileIndex] == null)
+        if (wall[lineIndex][tileIndex] != null) {
+            return 0
+        } else {
+            try {
+                if (wall[lineIndex + 1][tileIndex] != null) count++
+                if (wall[lineIndex - 1][tileIndex] != null) count++
+                if (wall[lineIndex][tileIndex + 1] != null) count++
+                if (wall[lineIndex][tileIndex - 1] != null) count++
+            } catch (_: IndexOutOfBoundsException) {
+            }
+            return count
+        }
+    }
 
+
+
+
+
+
+
+// nach getRoundScore wieder rausnehmen!!
+    /**
+     * counts the number of tiles on the [wall], which have a neighbor
+     *
+     * @param wall is the [wall] you want to have checked
+     * @return Double - number of tiles with a neighbor
+     */
+    private fun countNeighbors(wall: Array<Array<Tile?>>): Double {
+        var count = 0.0
         try {
-            if (wall[lineIndex+1][tileIndex] != null) count++
-            if (wall[lineIndex-1][tileIndex] != null) count++
-            if (wall[lineIndex][tileIndex+1] != null) count++
-            if (wall[lineIndex][tileIndex-1] != null) count++
+            wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
+                if (tile != null && (wall[horizontally+1][vertical] != null || wall[horizontally-1][vertical] != null
+                            || wall[horizontally][vertical+1] != null || wall[horizontally][vertical-1] != null)){
+                    count += 5
+                }
+            }}
         } catch (_: IndexOutOfBoundsException){}
         return count
     }
