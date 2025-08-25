@@ -55,15 +55,38 @@ fun isInWallLine(color: TileType, wall: Array<Array<Tile?>>, index: Int): Boolea
  * @return [Int] the score for this board for this round
  */
 fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
-    val rowsScore = newTileIndices.sumOf {
-        scoreWallLine(board.wall[it.first], it.first).let{ score ->
-            if(score == 1) 0 else score // => new tile has no horizontal neighbours => Only evaluate its column
-        }
-    }
+    val wallScore = newTileIndices.mapIndexed { currentNewTileListIndex, newTileWallIndices ->
+        val (rowIndex, colIndex) = newTileWallIndices
+        // Check row
+        val rowScore = scoreWallLine(board.wall[rowIndex], colIndex)
 
-    val columnsScore = newTileIndices.sumOf {
-        scoreWallLine(board.wall.map{ row -> row[it.second] }.toTypedArray(), it.second)
-    }
+        // Check column
+        val column = board.wall.map{ row ->
+            row[colIndex]
+        }
+
+        // column with new tiles after the current one omitted
+        val filteredCol = column.mapIndexed { tileRowIndex, tile ->
+            if(Pair(tileRowIndex, colIndex) in newTileIndices.subList(currentNewTileListIndex + 1,
+                    newTileIndices.size)){
+                null
+            } else {
+                tile
+            }
+        }
+
+        val colScore = scoreWallLine(
+            filteredCol.toTypedArray(),
+            rowIndex
+        )
+
+        when {
+            rowScore > 1 && colScore > 1 -> rowScore + colScore
+            rowScore == 1 -> colScore
+            colScore == 1 -> rowScore
+            else -> 0
+        }
+    }.sum()
 
     val floorLineScore = board.floorLine.takeWhile {
         it != null
@@ -75,7 +98,7 @@ fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
         }
     }
 
-    return rowsScore + columnsScore - floorLineScore
+    return wallScore - floorLineScore
 }
 
 

@@ -9,7 +9,6 @@ import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
 
-
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
  * in multiplayer network games. Bridges between the [AzulNetworkClient] and the other services.
@@ -75,8 +74,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if already connected to another game or connection attempt fails
      */
-    fun joinGame(secret: String, name: String, sessionID: String) {
-        if (!connect(secret, name)) {
+    fun joinGame(secret: String, player: Player, sessionID: String) {
+        if (!connect(secret, player.name)) {
             error("Connection failed")
         }
         updateConnectionState(ConnectionState.CONNECTED)
@@ -155,6 +154,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.sendGameActionMessage(message)
 
         fillFactory()
+        onAllRefreshables { refreshAfterGameStart() }
 
         val localName = client?.playerName
         if (message.playerNames.first() == localName) {
@@ -183,9 +183,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         val game = getCurrentGame(rootService)
         game.drawBag.clear()
+        game.factories.forEach { it.clear() }
         game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) })
         game.currentPlayerIndex = message.playerNames.indexOf(message.playerNames.first())
         fillFactory()
+        onAllRefreshables { refreshAfterGameStart() }
 
         val localName = client?.playerName
         if (message.playerNames.first() == localName) {
@@ -309,6 +311,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
+     * Updates the [connectionState] to [newState] and notifies
+     */
+    fun updateConnectionState(newState: ConnectionState) {
+        this.connectionState = newState
+        onAllRefreshables {
+            refreshConnectionState(newState)
+        }
+    }
+
+    /**
      * Private function to map the [entity.TileType] into an [edu.udo.cs.sopra.ntf.Tile]
      */
     private fun TileType.toNetTile(): NetTile = when (this) {
@@ -351,28 +363,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     }
 
     /**
-     * Updates the [connectionState] to [newState] and notifies
-     * all refreshables via [Refreshable.refreshConnectionState]
-     */
-    fun updateConnectionState(newState: ConnectionState) {
-        this.connectionState = newState
-        onAllRefreshables {
-            refreshConnectionState(newState)
-        }
-    }
-
-    /**
-     * This companion object contains the constants: [SERVER_ADDRESS] and [GAME_ID].
-     */
-    companion object {
-        /** URL of the BGW net server hosted for SoPra participants */
-        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
-
-        /** Name of the game as registered with the server */
-        const val GAME_ID = "Azul"
-    }
-
-    /**
      * Method to refill the factories after every round
      */
     private fun fillFactory() {
@@ -389,9 +379,20 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                         return
                     }
                 }
-                tile = game.drawBag.removeLast()
+                tile = game.drawBag.removeFirst()
                 factory.add(tile)
             }
         }
+    }
+
+    /**
+     * This companion object contains the constants: [SERVER_ADDRESS] and [GAME_ID].
+     */
+    companion object {
+        /** URL of the BGW net server hosted for SoPra participants */
+        const val SERVER_ADDRESS = "sopra.cs.tu-dortmund.de:80/bgw-net/connect"
+
+        /** Name of the game as registered with the server */
+        const val GAME_ID = "Azul"
     }
 }

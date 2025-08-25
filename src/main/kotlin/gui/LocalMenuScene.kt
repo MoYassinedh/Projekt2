@@ -262,7 +262,7 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
     }
 
     //randomizing the order of the players
-    private val randomButton = ToggleButton(width = 400, height = 50, posX = 100, posY = 500, text = "random order",
+     val randomButton = ToggleButton(width = 400, height = 50, posX = 100, posY = 500, text = "random order",
         font = Font(size = 30), visual = ColorVisual(227, 176, 66)).apply {
     }
 
@@ -407,11 +407,11 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
      * a helping method to define the number of players, their type and their order.
      * it returns a list of players that will be passed as a parameter
      * */
-    private fun addedPlayers () : List<Player> {
-        val player1 = Player(player1Name.text)
-        val player2 = Player(player2Name.text)
-        val player3 = Player(player3Name.text)
-        val player4 = Player(player4Name.text)
+     fun addedPlayers () : List<Player> {
+        val player1 = Player(player1Name.text, PlayerType.ONLINE)
+        val player2 = Player(player2Name.text, PlayerType.ONLINE)
+        val player3 = Player(player3Name.text, PlayerType.ONLINE)
+        val player4 = Player(player4Name.text, PlayerType.ONLINE)
         var players = mutableListOf(player1, player2, player3, player4)
         val types = listOf(toggle1Button, toggle2Button, toggle3Button, toggle4Button)
         val difficulties = listOf(difficulty1, difficulty2, difficulty3, difficulty4)

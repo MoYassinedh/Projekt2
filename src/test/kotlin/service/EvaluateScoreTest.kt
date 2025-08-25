@@ -38,8 +38,8 @@ class EvaluateScoreTest {
      */
     @Test
     fun `getRoundScore computes score for one single tile`() {
-        val score = getRoundScore(player.board, listOf(Pair(1,1)))
         player.board.wall[1][1] = Tile(TileType.BLUE)
+        val score = getRoundScore(player.board, listOf(Pair(1,1)))
         assertEquals(1, score)
     }
 
@@ -117,7 +117,7 @@ class EvaluateScoreTest {
      * . . . . .
      */
     @Test
-    fun `getRoundScore computes score correctly mit tiles in floor line`() {
+    fun `getRoundScore computes score correctly with tiles in floor line`() {
         val indices: List<Pair<Int, Int>> = listOf(Pair(1, 2), Pair(2, 1))
         val tiles = listOf(Tile(TileType.RED), Tile(TileType.BLACK))
         for ((index, tile) in indices.zip(tiles)) {
@@ -127,6 +127,19 @@ class EvaluateScoreTest {
         val score = getRoundScore(player.board, indices)
 
         assertEquals(2-1, score)
+    }
+
+    /**
+     * Tests that getRoundScore floorLine computes score correctly
+     */
+    @Test
+    fun `getRoundScore computes score correctly with only tiles in the floor line`() {
+        player.board.floorLine.add(Tile(TileType.STARTINGPLAYER))
+        player.board.floorLine.add(Tile(TileType.BLUE))
+
+        val score = getRoundScore(player.board, listOf())
+
+        assertEquals(-2, score)
     }
 
     // Tests for getEndScore

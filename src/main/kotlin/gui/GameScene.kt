@@ -19,6 +19,7 @@ import tools.aqua.bgw.util.Font
 import tools.aqua.bgw.visual.ColorVisual
 import entity.TileType
 import gui.components.Table
+import tools.aqua.bgw.animation.DelayAnimation
 import tools.aqua.bgw.components.container.LinearLayout
 import tools.aqua.bgw.visual.ImageVisual
 
@@ -28,10 +29,10 @@ import tools.aqua.bgw.visual.ImageVisual
 class GameScene(private val rootService: RootService) : BoardGameScene(1920, 1080), Refreshable {
     private val boardMap: BidirectionalMap<Player, Board> = BidirectionalMap()
 
-    private val bigBoard = Board(posX = 80, posY = 500, size = 1.2, rootService)
-    private val smallBoard3 = Board(posX = 1450, posY = 40, size = 0.6, rootService)
-    private val smallBoard2 = Board(posX = 1450, posY = 390, size = 0.6, rootService)
-    private val smallBoard1 = Board(posX = 1450, posY = 740, size = 0.6, rootService)
+    private var bigBoard = Board(posX = 80, posY = 500, size = 1.2, rootService)
+    private var smallBoard3 = Board(posX = 1450, posY = 40, size = 0.6, rootService)
+    private var smallBoard2 = Board(posX = 1450, posY = 390, size = 0.6, rootService)
+    private var smallBoard1 = Board(posX = 1450, posY = 740, size = 0.6, rootService)
     private var boards: MutableList<Board> = mutableListOf()
 
     private var factories = Factory(posX = 350, posY = 250, numberPlayers = 3, rootService)
@@ -144,6 +145,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
     override fun refreshAfterGameStart() {
         val game = getCurrentGame(rootService)
         removeComponents(bigBoard, smallBoard1, smallBoard2, smallBoard3)
+        bigBoard = Board(posX = 80, posY = 500, size = 1.2, rootService)
+        smallBoard3 = Board(posX = 1450, posY = 40, size = 0.6, rootService)
+        smallBoard2 = Board(posX = 1450, posY = 390, size = 0.6, rootService)
+        smallBoard1 = Board(posX = 1450, posY = 740, size = 0.6, rootService)
         when(game.players.size) {
             2 -> { boards = mutableListOf(bigBoard, smallBoard1)
                 addComponents(bigBoard, smallBoard1)}
@@ -153,6 +158,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 addComponents(bigBoard, smallBoard1, smallBoard2, smallBoard3)}
         }
         updatePlayerBoards()
+        removeComponents(factories)
         factories = Factory(posX=350, posY=250, numberPlayers=getCurrentGame(rootService).players.size, rootService)
         addComponents(factories)
         factories.updateFactories()
@@ -220,6 +226,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         boardMap[getCurrentPlayer(rootService)].addToPatternLine(selectedLine, list)
         drawnTilesView.clear()
         bigBoard.removeMouseHandler()
+        DelayAnimation(2000)
     }
 
     override fun refreshAfterPushAllToFloorLine(){
@@ -310,6 +317,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             board.fillWall()
         }
         factories.updateFactories()
+        DelayAnimation(2000)
     }
 
     /**

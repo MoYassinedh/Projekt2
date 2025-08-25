@@ -1,8 +1,10 @@
 package gui.components
 
+import entity.PlayerType
 import entity.Tile
 import entity.TileType
 import getCurrentGame
+import getCurrentPlayer
 import service.RootService
 import tools.aqua.bgw.components.gamecomponentviews.TokenView
 import tools.aqua.bgw.components.layoutviews.GridPane
@@ -126,7 +128,14 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
 
             tokenView.onMouseClicked= {
                 getCurrentGame(rootService).let {
-                    rootService.playerActionService.draw(token, getCurrentGame(rootService).table)
+                    val player = getCurrentPlayer(rootService).playerType
+                    if(player == PlayerType.ONLINE || player == PlayerType.EASYBOT || player == PlayerType.HARDBOT){
+                        rootService.networkService.sendSelectTilesMessage(token,
+                            getCurrentGame(rootService).table)
+                    }
+                    else {
+                        rootService.playerActionService.draw(token, getCurrentGame(rootService).table)
+                    }
                 }
             }
 

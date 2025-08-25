@@ -1,6 +1,7 @@
 package gui
 
 import entity.Player
+import entity.PlayerType
 import service.Refreshable
 import service.RootService
 import tools.aqua.bgw.components.uicomponents.Button
@@ -25,20 +26,18 @@ import tools.aqua.bgw.visual.ColorVisual
 class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1000), Refreshable {
     private var playersJoined = 0
 
-    private val client = rootService.networkService.client
+    val players = mutableListOf<Player>()
 
-    private val session = Label(width = 350, height = 50, posX = 200, posY = 100,
-        font = Font(size = 35, Color(0xefc583)), visual = ColorVisual(42, 83, 75)).apply{
-            if(client != null) {
-                text = "SessionID: " + client.sessionID.toString()
-            }
-    }
+    val session = Label(width = 500, height = 50, posX = 200, posY = 100,
+        font = Font(size = 35, Color(0xefc583)), visual = ColorVisual(42, 83, 75))
 
-    private val player1Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 200,
+
+    val player1Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 200,
         font = Font(size = 35), prompt = "Player 1").apply {
-        onKeyPressed = {
-            startButton.isDisabled = this.text.isBlank()
-        }
+            isDisabled = true
+            onKeyPressed = {
+                startButton.isDisabled = this.text.isBlank()
+            }
     }
 
     private val player2Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 300,
@@ -172,6 +171,18 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         text = "Start Game",
         font = Font(size = 35)).apply {
         visual = ColorVisual(139, 176, 156)
+        onMouseClicked = {
+            if(toggle1Button.isSelected && difficulty1.selectedItem == "Easy") {
+                players[0].playerType = PlayerType.EASYBOT
+            }
+            else if(toggle1Button.isSelected && difficulty1.selectedItem == "Hard") {
+                players[0].playerType = PlayerType.HARDBOT
+            }
+            else{
+                players[0].playerType = PlayerType.ONLINE
+            }
+            rootService.networkService.startNewHostedGame(players, randomButton.isSelected)
+        }
     }
 
     val quitButton = Button(
@@ -196,39 +207,22 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
             botSpeedLabel,botSpeed)
     }
 
-    /**a helping method to define the order of players*/
-    private fun addedPlayers () : List<Player> {
-        val player1 = Player(player1Name.text)
-        val player2 = Player(player2Name.text)
-        val player3 = Player(player3Name.text)
-        val player4 = Player(player4Name.text)
-        var addedPlayers = listOf(player1, player2, player3, player4)
-        val turns = listOf(player1Turn, player2Turn, player3Turn, player4Turn)
-
-        // players turns
-        if (!randomButton.isSelected) {
-            for (turn in turns) {
-                check(turns.count{it.selectedItem == turn.selectedItem} == 1)
-                { "two or more players have the same turn" }
-            }
-            val playersTurns = addedPlayers.zip(turns).sortedBy { it.second.selectedItem }
-            addedPlayers = playersTurns.map { it.first }
-        }
-        return addedPlayers
-    }
-
     override fun refreshAfterJoinedOnlineGame(playerName: String) {
-        playersJoined+=1
-        when(playersJoined) {
-            1 ->    {player2Name.isVisible = true
-                     player2Name.text=playerName
-                     player2Turn.isVisible = true}
-            2 ->    {player3Name.isVisible = true
-                     player3Name.text=playerName
-                     player3Turn.isVisible = true}
-            3 ->    {player4Name.isVisible = true
-                     player4Name.text=playerName
-                     player4Turn.isVisible = true}
+        playersJoined += 1
+        when (playersJoined) {
+            1 -> {
+                player2Name.isVisible = true
+                player2Name.text = playerName
+                player2Turn.isVisible = true}
+            2 -> {
+                player3Name.isVisible = true
+                player3Name.text = playerName
+                player3Turn.isVisible = true}
+            3 -> {
+                player4Name.isVisible = true
+                player4Name.text = playerName
+                player4Turn.isVisible = true}
         }
+        players.add(Player(playerName, PlayerType.ONLINE))
     }
 }

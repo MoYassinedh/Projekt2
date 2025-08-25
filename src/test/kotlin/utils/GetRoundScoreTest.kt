@@ -42,13 +42,12 @@ class GetRoundScoreTest {
 
         board.wall.forEach { it.fill(null) }
         board.wall[0][1] = Tile(TileType.YELLOW)
-        board.wall[0][1] = Tile(TileType.RED)
         board.wall[0][2] = Tile(TileType.BLACK)
 
         val score = getRoundScore(board, newTileIndices)
 
-        assert(score == 3) {
-            "Expected score to be 3 for two tiles in the same row, but got $score."
+        assert(score == 2) {
+            "Expected score to be 2 for two tiles in the same row, but got $score."
         }
     }
 

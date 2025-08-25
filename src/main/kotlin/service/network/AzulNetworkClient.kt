@@ -5,6 +5,7 @@ import tools.aqua.bgw.net.client.BoardGameClient
 import tools.aqua.bgw.net.client.NetworkLogging
 import tools.aqua.bgw.net.common.response.*
 import edu.udo.cs.sopra.ntf.*
+import entity.Player
 import tools.aqua.bgw.net.common.annotations.GameActionReceiver
 import tools.aqua.bgw.net.common.notification.PlayerJoinedNotification
 
@@ -23,8 +24,8 @@ class AzulNetworkClient(
     /** the identifier of this game session; can be null if no session started yet. */
     var sessionID: String? = null
 
-    /** the name of the opponent player; can be null if no message from the opponent received yet */
-    private var otherPlayerNames: MutableList<String?> = emptyList<String?>().toMutableList()
+    /** the name of the opponent players; can be null if no message from the opponent received yet */
+    var otherPlayerNames: MutableList<String?> = emptyList<String?>().toMutableList()
 
     /**
      * Handle a [CreateGameResponse] sent by the server. Will await the guest player when its
@@ -92,7 +93,8 @@ class AzulNetworkClient(
      */
     override fun onPlayerJoined(notification: PlayerJoinedNotification) {
         BoardGameApplication.runOnGUIThread {
-            check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST)
+            check(networkService.connectionState == ConnectionState.WAITING_FOR_GUEST ||
+                networkService.connectionState == ConnectionState.WAITING_FOR_INIT)
             { "unexpected JoinGameResponse" }
             otherPlayerNames.add(notification.sender)
             networkService.onAllRefreshables { refreshAfterJoinedOnlineGame(notification.sender) }
