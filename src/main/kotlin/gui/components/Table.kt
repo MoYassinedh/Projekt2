@@ -1,5 +1,6 @@
 package gui.components
 
+import edu.udo.cs.sopra.ntf.ConnectionState
 import entity.PlayerType
 import entity.Tile
 import entity.TileType
@@ -126,16 +127,15 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
                 index++
             }
 
-            tokenView.onMouseClicked= {
-                getCurrentGame(rootService).let {
-                    val player = getCurrentPlayer(rootService).playerType
-                    if(player == PlayerType.ONLINE || player == PlayerType.EASYBOT || player == PlayerType.HARDBOT){
-                        rootService.networkService.sendSelectTilesMessage(token,
-                            getCurrentGame(rootService).table)
-                    }
-                    else {
-                        rootService.playerActionService.draw(token, getCurrentGame(rootService).table)
-                    }
+            tokenView.onMouseClicked = {
+
+                val onlineGame = rootService.networkService.client != null &&
+                        rootService.networkService.connectionState!= ConnectionState.DISCONNECTED
+
+                if (onlineGame) {
+                    rootService.networkService.sendSelectTilesMessage(token, getCurrentGame(rootService).table)
+                } else {
+                    rootService.playerActionService.draw(token, getCurrentGame(rootService).table)
                 }
             }
 

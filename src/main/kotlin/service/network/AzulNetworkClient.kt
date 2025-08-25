@@ -77,10 +77,6 @@ class AzulNetworkClient(
      */
     override fun onGameActionResponse(response: GameActionResponse) {
         BoardGameApplication.runOnGUIThread {
-            check(networkService.connectionState == ConnectionState.PLAYING_MY_TURN ||
-                    networkService.connectionState == ConnectionState.WAITING_FOR_OPPONENT)
-            { "not currently playing in a network game."}
-
             when (response.status) {
                 GameActionResponseStatus.SUCCESS -> {} // do nothing in this case
                 else -> disconnectAndError(response.status)

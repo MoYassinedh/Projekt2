@@ -1,5 +1,6 @@
 package gui.components
 
+import edu.udo.cs.sopra.ntf.ConnectionState
 import entity.Board
 import entity.PlayerType
 import entity.Tile
@@ -87,11 +88,13 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         for(i in 0..patternLinesView.size-1) {
             patternLinesView[i].apply {
                 onMouseClicked = {
-                    if(getCurrentPlayer(rootService).playerType == PlayerType.ONLINE){
+                    val onlineGame = rootService.networkService.client != null
+                            && rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+
+                    if (onlineGame) {
                         rootService.networkService.sendPlaceTilesMessage(i)
-                    }
-                    else{
-                        getCurrentGame(rootService).let{rootService.playerActionService.selectPatternLine(i)}
+                    } else {
+                        rootService.playerActionService.selectPatternLine(i)
                     }
                 }
                 onMouseEntered = { patternLinesView[i].visual = ColorVisual(255, 255, 255, 0.5) }
@@ -100,12 +103,13 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         }
         floorLine.apply {
             onMouseClicked = {
-                val player = getCurrentPlayer(rootService).playerType
-                if(player == PlayerType.ONLINE || player == PlayerType.EASYBOT || player == PlayerType.HARDBOT) {
+                val onlineGame = rootService.networkService.client != null &&
+                        rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+
+                if (onlineGame) {
                     rootService.networkService.sendPlaceTilesMessage(-1)
-                }
-                else {
-                    getCurrentGame(rootService).let { rootService.playerActionService.pushAllToFloorLine() }
+                } else {
+                    rootService.playerActionService.pushAllToFloorLine()
                 }
             }
             onMouseEntered = { floorLine.visual = ColorVisual(255, 255, 255, 0.5) }
