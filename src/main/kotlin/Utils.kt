@@ -15,10 +15,6 @@ import java.util.Objects.checkIndex
 fun getCurrentGame(rootService: RootService): AzulGame {
     val game = checkNotNull(rootService.gameHistory).currentGameState
 
-    check(game is AzulGame) {
-        "There's no valid current game"
-    }
-
     return game
 }
 
@@ -55,7 +51,7 @@ fun isInWallLine(color: TileType, wall: Array<Array<Tile?>>, index: Int): Boolea
 /**
  * Evaluates the score for a player after a round has ended (but not after a game over)
  * @param [Board] the player's board
- * @param [MutableList] list of the indices (as Pair) of the newly placed tiles from this round
+ * @param [newTileIndices] list of the indices (as Pair) of the newly placed tiles from this round
  * @return [Int] the score for this board for this round
  */
 fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
@@ -81,6 +77,7 @@ fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
 
     return rowsScore + columnsScore - floorLineScore
 }
+
 
 /**
  * Counts all complete rows, columns and colors to evaluate the additional end score for a given wall
