@@ -214,11 +214,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         rootService.playerActionService.draw(drawnTile, drawPile)
-        if (drawPile == game.table) {
-            onAllRefreshables { refreshAfterDrawFromTable() }
-        } else {
-            onAllRefreshables { refreshAfterDrawFromFactory(location) }
-        }
         val message = SelectTileMessage(location, drawnTile.tileType.toNetTile())
 
         client?.sendGameActionMessage(message)
@@ -238,11 +233,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             game.table
         } else {
             game.factories[message.location]
-        }
-        if (drawPile == game.table) {
-            onAllRefreshables { refreshAfterDrawFromTable() }
-        } else {
-            onAllRefreshables { refreshAfterDrawFromFactory(message.location) }
         }
 
         val drawn = drawPile.firstOrNull { it.tileType == message.color.toEntityTileType() }
@@ -273,10 +263,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
         if (row in 0..4) {
             rootService.playerActionService.selectPatternLine(row)
-            onAllRefreshables { refreshAfterSelectPatternLine(row) }
         } else {
             rootService.playerActionService.pushAllToFloorLine()
-            onAllRefreshables { refreshAfterPushAllToFloorLine() }
         }
 
         client?.sendGameActionMessage(PlaceTilesMessage(row))
