@@ -10,8 +10,12 @@ import tools.aqua.bgw.util.BidirectionalMap
 import tools.aqua.bgw.visual.ColorVisual
 import tools.aqua.bgw.visual.ImageVisual
 
-class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenView> (posX = posX, posY = posY, columns = 7, rows = 4, spacing = 10,
-    visual = ColorVisual(45, 90, 80)){
+/**
+ * This class represents the Table in Azul
+ * Tiles can be either drawn from table or thrown into it
+ */
+class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenView>
+    (posX = posX, posY = posY, columns = 7, rows = 4, spacing = 10, visual = ColorVisual(45, 90, 80)){
 
      val tokenMapList: MutableList<BidirectionalMap<Tile, TokenView>> = mutableListOf()
 
