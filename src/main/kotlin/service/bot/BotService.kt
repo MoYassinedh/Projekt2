@@ -19,9 +19,10 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
     private val canDraw = listOf(GameState.STARTNEWTURN, GameState.STARTGAME, GameState.ENDOFROUND)
     private val playerTypes = listOf(PlayerType.EASYBOT, PlayerType.HARDBOT)
     private val botBehavior = HardBot(rootService)
+    private lateinit var move: Move
 
     /**
-     * Controls bot move and checks for state
+     * chooses the best bot move and does the draw action
      */
     fun botMove() {
         val currentGame = getCurrentGame(rootService)
@@ -29,7 +30,7 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
         check(currentPlayer.playerType in playerTypes) { "Player not a Bot." }
         check(currentGame.gameState in canDraw) { "Wrong gameState. Bot not allowed to make move" }
         val possibleMoves = getAllPossibleMoves(currentGame)
-        val move : Move = if (currentPlayer.playerType == PlayerType.EASYBOT) {
+        move = if (currentPlayer.playerType == PlayerType.EASYBOT) {
             possibleMoves.random()
         } else {
             possibleMoves.shuffle()
@@ -41,10 +42,15 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
             0 -> currentGame.table
             else ->  currentGame.factories[move.drawPileIndex-1]
         }
-        val patternLine = move.patternLineIndex
         rootService.playerActionService.draw(drawTile, drawPile)
-        //Thread.sleep(currentGame.botSpeed)
-        when (patternLine) {
+    }
+
+    /**
+     * does the selectPatternLine action of the bot
+     */
+    fun botSelect() {
+        check(getCurrentGame(rootService).gameState == GameState.TILEDRAWN)
+        when (val patternLine = move.patternLineIndex) {
             0, 1, 2, 3, 4 -> rootService.playerActionService.selectPatternLine(patternLine)
             -1 -> rootService.playerActionService.pushAllToFloorLine()
             else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")

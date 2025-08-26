@@ -56,7 +56,7 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
                 override fun run() {
                     rootService.botService.botMove()
                 }
-            }, 20) // 10 ms delay to let UI render and table initialize
+            }, 20) // 20 ms delay to let UI render and table initialize
         }
         return history.currentGameState
     }
@@ -79,7 +79,7 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
                 override fun run() {
                     rootService.botService.botMove()
                 }
-            }, 20) // 10 ms delay to let UI render and table initialize
+            }, 20) // 20 ms delay to let UI render and table initialize
         }
         return history.currentGameState
     }
