@@ -47,7 +47,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      * @throws IllegalStateException if the player size is not between 2 and 4
      * @throws IllegalStateException if the game history is not initialized
      */
-    fun startNewGame(players: List<Player>, randomOrder: Boolean = false, botSpeed : Long = 0) {
+    fun startNewGame(players: List<Player>, randomOrder: Boolean = false, botSpeed : Int = 0) {
         require(players.all { it.name.isNotBlank() }) { "Player names cannot be blank" }
         require(players.map { it.name }.size == players.map { it.name }.distinct().size) {
             "Player names must be unique."
@@ -67,7 +67,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         state.gameState = GameState.STARTGAME
 
         check(botSpeed >= 0) { "Bot speed must be non-negative." }
-        check(botSpeed <= 5000) { "Bot speed must be less than or equal to 5 seconds." }
+        check(botSpeed <= 5) { "Bot speed must be less than or equal to 5 seconds." }
         state.botSpeed = botSpeed
 
         fillFactory()

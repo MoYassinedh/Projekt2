@@ -56,7 +56,8 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
             hostMenuScene.player1Name.text = playerLabel.text
             hostMenuScene.toggle1Button.isSelected = toggle1Button.isSelected
             hostMenuScene.difficulty1.selectedItem = difficulty1.selectedItem
-            rootService.networkService.hostGame(secret="fliese25", name=playerLabel.text.trim(), sessionID=null)
+            val sessionID = sessionIDField.text
+            rootService.networkService.hostGame(secret="fliese25", name=playerLabel.text.trim(), sessionID=sessionID)
             hostMenuScene.players.add(Player(playerLabel.text.trim(), PlayerType.ONLINE))
 
             rootService.waitForState(ConnectionState.WAITING_FOR_GUEST)
@@ -105,6 +106,9 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
         mainMenuButton.onMouseClicked={
             saveMode(false)
             showMenuScene(startMenuScene)
+        }
+        cancelButton.onMouseClicked={
+            saveMode(false)
         }
     }
 
