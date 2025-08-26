@@ -23,6 +23,7 @@ import entity.TileType
 import gui.components.Table
 import tools.aqua.bgw.animation.DelayAnimation
 import tools.aqua.bgw.components.container.LinearLayout
+import tools.aqua.bgw.components.uicomponents.Label
 import tools.aqua.bgw.visual.ImageVisual
 
 /**
@@ -80,6 +81,16 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         }
         isVisible = false}
 
+    private val waiting = Label(
+        posX = 510,
+        posY = 290,
+        width = 900,
+        height = 100,
+        visual = ColorVisual(42, 83, 75),
+        text = "Waiting for other Players...",
+        font = Font(70.0),
+
+    )
     /**
      * Constructor for the GameScene.
      */
@@ -92,7 +103,8 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             drawnTilesView,
             pause,
             undo,
-            redo
+            redo,
+            waiting
         )
         tableView.initializeTable()
     }
@@ -146,7 +158,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      */
     override fun refreshAfterGameStart() {
         val game = getCurrentGame(rootService)
-        removeComponents(bigBoard, smallBoard1, smallBoard2, smallBoard3)
+        removeComponents(bigBoard, smallBoard1, smallBoard2, smallBoard3, waiting)
         bigBoard = Board(posX = 80, posY = 500, size = 1.2, rootService)
         smallBoard3 = Board(posX = 1450, posY = 40, size = 0.6, rootService)
         smallBoard2 = Board(posX = 1450, posY = 390, size = 0.6, rootService)
@@ -319,7 +331,9 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 tableView[index.first, index.second] = tileView
             }
         }
-        bigBoard.addMouseHandler()
+        if(player.playerType == PlayerType.ONLINE || player.playerType == PlayerType.LOCAL) {
+            bigBoard.addMouseHandler()
+        }
 
         var animation = DelayAnimation(900)
         val playerType = getCurrentPlayer(rootService).playerType
@@ -333,6 +347,16 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 5 -> animation = DelayAnimation(0)
             }
             this.playAnimation(animation)
+            if(playerType == PlayerType.EASYBOT){
+                animation.onFinished = {
+                    //TODO
+                }
+            }else{
+                animation.onFinished = {
+                    //TODO
+                }
+
+            }
         }
     }
 
@@ -364,12 +388,14 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 boardMap[getCurrentPlayer(rootService)].addToFloorLine(mutableListOf(tileView))
             }
         }
-        bigBoard.addMouseHandler()
+        if(player.playerType == PlayerType.ONLINE || player.playerType == PlayerType.LOCAL) {
+            bigBoard.addMouseHandler()
+        }
 
         var animation = DelayAnimation(900)
         val playerType = getCurrentPlayer(rootService).playerType
-        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT){
-            when(getCurrentGame(rootService).botSpeed) {
+        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT) {
+            when (getCurrentGame(rootService).botSpeed) {
                 0 -> animation = DelayAnimation(900)
                 1 -> animation = DelayAnimation(700)
                 2 -> animation = DelayAnimation(500)
@@ -378,6 +404,16 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 5 -> animation = DelayAnimation(0)
             }
             this.playAnimation(animation)
+            if(playerType == PlayerType.EASYBOT){
+                animation.onFinished = {
+                    //TODO
+                }
+            }else{
+                animation.onFinished = {
+                    //TODO
+                }
+
+            }
         }
     }
 
@@ -391,12 +427,6 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             board.fillWall()
         }
         factories.updateFactories()
-
-        val playerType = getCurrentPlayer(rootService).playerType
-        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT) {
-            bigBoard.removeMouseHandler()
-        }
-
     }
 
     /**

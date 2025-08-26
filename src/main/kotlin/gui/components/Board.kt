@@ -2,11 +2,9 @@ package gui.components
 
 import edu.udo.cs.sopra.ntf.ConnectionState
 import entity.Board
-import entity.PlayerType
 import entity.Tile
 import entity.TileType
 import getCurrentGame
-import getCurrentPlayer
 import service.RootService
 import tools.aqua.bgw.animation.DelayAnimation
 import tools.aqua.bgw.components.ComponentView
@@ -53,16 +51,14 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         posY = 20*size,
         width = 100*size,
         height = 40*size,
-        font = Font(30.0*size),
-        text = "Player"
+        font = Font(30.0*size)
     )
     val scoreLabel = Label(
         posX = 25*size,
         posY = 50*size,
         width = 80*size,
         height = 40*size,
-        font = Font(30.0*size),
-        text = "Score"
+        font = Font(30.0*size)
     )
 
     /**
