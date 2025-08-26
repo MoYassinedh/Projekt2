@@ -149,6 +149,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             }
         }
 
+        // Check if score negative
+        game.players.forEach { player ->
+            if(player.score < 0){
+                player.score = 0
+            }
+        }
+
         // Check if game is over
         if (game.players.any { player -> player.board.wall.any { row -> !row.contains(null) } }) {
             // Add end scores
