@@ -28,18 +28,12 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
         val currentPlayer = getCurrentPlayer(rootService)
         check(currentPlayer.playerType in playerTypes) { "Player not a Bot." }
         check(currentGame.gameState in canDraw) { "Wrong gameState. Bot not allowed to make move" }
-//        for (factory in currentGame.factories){
-//            println(factory)
-//        }
-//        for (line in currentPlayer.board.patternLines){
-//            println(line)
-//        }
         val possibleMoves = getAllPossibleMoves(currentGame)
-        val move : Move
-        if (currentPlayer.playerType == PlayerType.EASYBOT) {
-            move = possibleMoves.random()
+        val move : Move = if (currentPlayer.playerType == PlayerType.EASYBOT) {
+            possibleMoves.random()
         } else {
-            move = botBehavior.greedyMove()
+            possibleMoves.shuffle()
+            botBehavior.greedyMove(possibleMoves)
         }
         println("${currentPlayer.name} $move")
         val drawTile = Tile(move.tileType)
@@ -62,19 +56,23 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
      *
      * @return list of all possibilities as [Move] objects
      */
-    fun getAllPossibleMoves(gameState: AzulGame): MutableList<Move> {
+    fun getAllPossibleMoves(gameState: AzulGame, enemy: Boolean = false): MutableList<Move> {
         val allPossibleMoves = mutableListOf<Move>()
 
         val allDrawPileInfos = getAllDrawPileInfos(gameState)
 
         for (drawPileInfos in allDrawPileInfos) {
-            val lineMoves = getAllPossibleLineIndexes(drawPileInfos.first,gameState)
+            val lineMoves = getAllPossibleLineIndexes(drawPileInfos.first, gameState, enemy)
             for (lineMove in lineMoves) {
-                val moveInfos = Move(drawPileInfos.first, drawPileInfos.second,lineMove)
-                allPossibleMoves.add(moveInfos)
+                val moveInfos = Move(
+                    drawPileInfos.first,
+                    drawPileInfos.second,
+                    lineMove
+                )
+                 allPossibleMoves.add(moveInfos)
             }
         }
-        return allPossibleMoves
+            return allPossibleMoves
     }
 
     /**
@@ -121,8 +119,13 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
      * Returns all possible lines includes floor line, which can be selected with the given tileType.
      * The int -1 is the floorLine.
      */
-    fun getAllPossibleLineIndexes(tileType: TileType, state: AzulGame): List<Int> {
-        val currentPlayer = state.players[state.currentPlayerIndex]
+    fun getAllPossibleLineIndexes(tileType: TileType, state: AzulGame,enemy: Boolean): List<Int> {
+        val currentPlayer = if (!enemy) {
+            state.players[state.currentPlayerIndex]
+        }
+        else{
+            state.players[1-state.currentPlayerIndex]
+        }
 
         val possibleLines: MutableList<Int> = mutableListOf()
 
