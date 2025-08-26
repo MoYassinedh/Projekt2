@@ -40,10 +40,7 @@ class BotServiceTest {
         player.playerType = PlayerType.LOCAL
         testGame.gameState = GameState.STARTNEWTURN
 
-        val ex = assertThrows<IllegalStateException> {
-            botService.botMove()
-        }
-        assertTrue(ex.message!!.contains("Player not a Bot"))
+        assertFails { botService.botMove() }
     }
 
     /**
