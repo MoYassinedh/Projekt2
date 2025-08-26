@@ -7,6 +7,7 @@ import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
 import entity.AzulGame
 import entity.AzulHistory
+import entity.PlayerType
 import getCurrentGame
 import entity.Tile
 import java.io.File
@@ -15,6 +16,8 @@ import java.nio.file.Files.readAttributes
 import java.nio.file.attribute.BasicFileAttributes
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Timer
+import java.util.TimerTask
 import java.util.concurrent.ArrayBlockingQueue
 /**
  * This class provides the logic for saving and loading game states.
@@ -46,6 +49,15 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
         history.currentGameState = history.undoStack.pop()
 
         onAllRefreshables { refreshAfterUndo() }
+        val game = history.currentGameState
+        val currentPlayer = game.players[game.currentPlayerIndex]
+        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
+            Timer().schedule(object : TimerTask() {
+                override fun run() {
+                    rootService.botService.botMove()
+                }
+            }, 20) // 10 ms delay to let UI render and table initialize
+        }
         return history.currentGameState
     }
 
@@ -60,6 +72,15 @@ class TimeMachineService(private val rootService: RootService) : AbstractRefresh
         history.currentGameState = history.redoStack.pop()
 
         onAllRefreshables { refreshAfterRedo() }
+        val game = history.currentGameState
+        val currentPlayer = game.players[game.currentPlayerIndex]
+        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
+            Timer().schedule(object : TimerTask() {
+                override fun run() {
+                    rootService.botService.botMove()
+                }
+            }, 20) // 10 ms delay to let UI render and table initialize
+        }
         return history.currentGameState
     }
 

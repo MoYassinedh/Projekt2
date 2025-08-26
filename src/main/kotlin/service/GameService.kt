@@ -12,6 +12,8 @@ import getCurrentPlayer
 import getEndScore
 import getRoundScore
 import wallTemplate
+import java.util.Timer
+import java.util.TimerTask
 
 /**
  * Service layer class that provides the logic for actions not directly
@@ -74,7 +76,11 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         onAllRefreshables { refreshAfterGameStart() }
         val currentPlayer = getCurrentPlayer(rootService)
         if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
-            rootService.botService.botMove()
+            Timer().schedule(object : TimerTask() {
+                override fun run() {
+                    rootService.botService.botMove()
+                }
+            }, 20) // 10 ms delay to let UI render and table initialize
         }
     }
 
@@ -104,8 +110,13 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         onAllRefreshables { refreshAfterEndOfTurn() }
         val currentPlayer = getCurrentPlayer(rootService)
         if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
-            if (game.gameState != GameState.ENDGAME)
-            rootService.botService.botMove()
+            if (game.gameState != GameState.ENDGAME) {
+                Timer().schedule(object : TimerTask() {
+                    override fun run() {
+                        rootService.botService.botMove()
+                    }
+                }, 20) // 10 ms delay to let UI render and table initialize
+            }
         }
 
     }
@@ -144,9 +155,8 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         game.players.forEach { player ->
             val newTileIndices: List<Pair<Int, Int>>? = playerToNewTileIndices[player]
 
-            if (!newTileIndices.isNullOrEmpty()) {
-                player.score += getRoundScore(player.board, newTileIndices)
-            }
+            player.score += getRoundScore(player.board, newTileIndices)
+
         }
 
         // Check if score negative
@@ -226,11 +236,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         game: AzulGame = getCurrentGame(rootService), botAnalyzingMove: Boolean = false
     ): Map<Player, List<Pair<Int, Int>>> {
         val playerToNewTileIndices = mutableMapOf<Player, List<Pair<Int, Int>>>()
-        val players: List<Player> = if (botAnalyzingMove) {
-            listOf(game.players[game.currentPlayerIndex])
-        } else {
-            game.players
-        }
+        val players: List<Player> = game.players
 
         // Fill player's walls
         players.forEach { player ->

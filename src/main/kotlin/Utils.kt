@@ -54,41 +54,50 @@ fun isInWallLine(color: TileType, wall: Array<Array<Tile?>>, index: Int): Boolea
  * @param [newTileIndices] list of the indices (as Pair) of the newly placed tiles from this round
  * @return [Int] the score for this board for this round
  */
-fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>): Int{
-    val wallScore = newTileIndices.mapIndexed { currentNewTileListIndex, newTileWallIndices ->
-        val (rowIndex, colIndex) = newTileWallIndices
-        // Check row
-        val rowScore = scoreWallLine(board.wall[rowIndex], colIndex)
+fun getRoundScore(board: Board, newTileIndices: List<Pair<Int,Int>>?): Int{
+    var wallScore: Int
+    var floorLineScore: Int
+    if(!newTileIndices.isNullOrEmpty()) {
+        wallScore = newTileIndices.mapIndexed { currentNewTileListIndex, newTileWallIndices ->
+            val (rowIndex, colIndex) = newTileWallIndices
+            // Check row
+            val rowScore = scoreWallLine(board.wall[rowIndex], colIndex)
 
-        // Check column
-        val column = board.wall.map{ row ->
-            row[colIndex]
-        }
-
-        // column with new tiles after the current one omitted
-        val filteredCol = column.mapIndexed { tileRowIndex, tile ->
-            if(Pair(tileRowIndex, colIndex) in newTileIndices.subList(currentNewTileListIndex + 1,
-                    newTileIndices.size)){
-                null
-            } else {
-                tile
+            // Check column
+            val column = board.wall.map { row ->
+                row[colIndex]
             }
-        }
 
-        val colScore = scoreWallLine(
-            filteredCol.toTypedArray(),
-            rowIndex
-        )
+            // column with new tiles after the current one omitted
+            val filteredCol = column.mapIndexed { tileRowIndex, tile ->
+                if (Pair(tileRowIndex, colIndex) in newTileIndices.subList(
+                        currentNewTileListIndex + 1,
+                        newTileIndices.size
+                    )
+                ) {
+                    null
+                } else {
+                    tile
+                }
+            }
 
-        when {
-            rowScore > 1 && colScore > 1 -> rowScore + colScore
-            rowScore == 1 -> colScore
-            colScore == 1 -> rowScore
-            else -> 0
-        }
-    }.sum()
+            val colScore = scoreWallLine(
+                filteredCol.toTypedArray(),
+                rowIndex
+            )
 
-    val floorLineScore = board.floorLine.takeWhile {
+            when {
+                rowScore > 1 && colScore > 1 -> rowScore + colScore
+                rowScore == 1 -> colScore
+                colScore == 1 -> rowScore
+                else -> 0
+            }
+        }.sum()
+    }else{
+        wallScore = 0
+    }
+
+    floorLineScore = board.floorLine.takeWhile {
         it != null
     }.foldIndexed(0) { i, acc, _ ->
         acc + when(i) {

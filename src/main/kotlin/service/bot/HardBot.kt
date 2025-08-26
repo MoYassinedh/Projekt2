@@ -18,12 +18,11 @@ class HardBot(private val rootService: RootService) {
      * driver function to execute greedy moves.
      * evaluates all possible moves and executes the move with the highest reward.
      */
-    fun greedyMove(): Move {
+    fun greedyMove(possibleMoves:  MutableList<Move>): Move {
         val currentClient = rootService.gameHistory
         val moveValues = mutableListOf<Double>()
 
         checkNotNull(currentClient)
-        val possibleMoves = rootService.botService.getAllPossibleMoves(currentClient.currentGameState)
 
         for (move in possibleMoves) {
             moveValues.add(evaluateMove(getCurrentGame(rootService), move,
@@ -34,8 +33,8 @@ class HardBot(private val rootService: RootService) {
     }
 
     /**
-     * Evaluates a move that the bot can take. To optimize performance, possible future rewards also taken into account
-     * with a discount factor.
+     * Evaluates a move that the bot can take. To optimize performance, possible future rewards also taken
+     * into account with a discount factor.
      *
      * @param state the game state that the move will be executed on
      * @param move the move to be executed
@@ -43,36 +42,38 @@ class HardBot(private val rootService: RootService) {
      *
      * @return the total reward of executing the move
      */
-    fun evaluateMove(state: AzulGame, move: Move, depth: Int, alpha: Double, beta: Double,
+    fun evaluateMove(state: AzulGame,
+                     move: Move, depth: Int,
+                     alpha: Double = Double.NEGATIVE_INFINITY,
+                     beta : Double = Double.POSITIVE_INFINITY,
                      enemy: Boolean = false): Double {
         val copyState = state.deepCopy()
         move.simulateMove(copyState,enemy)
-        val immediateReward = calculateImmediateReward(copyState)
-        val possibleMoves = rootService.botService.getAllPossibleMoves(copyState)
+        val possibleMoves = rootService.botService.getAllPossibleMoves(copyState,!enemy)
         if (depth == 0 || possibleMoves.isEmpty()) {
-            return immediateReward
+            return calculateImmediateReward(copyState)
         }
         var a = alpha
         var b = beta
         var value : Double
         if (!enemy) {
-            value = Double.NEGATIVE_INFINITY
-            for (nextMove in possibleMoves) {
-                val eval = evaluateMove(copyState, nextMove, depth - 1, a, b, true)
-                value = maxOf(value, eval)
-                a = maxOf(a, value)
-                if (a >= b) break // prune
-            }
-
-        } else {
             value = Double.POSITIVE_INFINITY
             for (nextMove in possibleMoves) {
-                val eval = evaluateMove(copyState, nextMove, depth - 1, a, b, false)
+                // next is opponent
+                val eval = evaluateMove(copyState, nextMove, depth - 1, a, b, true)
                 value = minOf(value, eval)
-                b = minOf(b, value)
-                if (a >= b) break // prune
+                b = minOf(b, value)  // update beta
+                if (b <= a) break     // prune
             }
-
+        } else {
+            value = Double.NEGATIVE_INFINITY
+            for (nextMove in possibleMoves) {
+                // next is current player
+                val eval = evaluateMove(copyState, nextMove, depth - 1, a, b, false)
+                value = maxOf(value, eval)
+                a = maxOf(a, value)  // update alpha
+                if (a >= b) break     // prune
+            }
         }
         return value
     }
@@ -85,85 +86,114 @@ class HardBot(private val rootService: RootService) {
      */
     fun calculateImmediateReward(state: AzulGame): Double {
         val player = state.players[state.currentPlayerIndex]
+        val otherPlayer = state.players[1-state.currentPlayerIndex]
         val wall = player.board.wall
+        val otherWall = otherPlayer.board.wall
+
         val patternLines = player.board.patternLines
         var reward = 0.0
 
-        // wall + floorLine:
+        val tileIndices = rootService.gameService.fillWalls(state, true)
+        val newTileIndices = tileIndices[player]
+        val playerRoundScore = getRoundScore(player.board,newTileIndices)
+        val opponentIndices = tileIndices[otherPlayer]
+        val opponentRoundScore = getRoundScore(otherPlayer.board,opponentIndices)
 
-        // +15 for each roundScore and endScore (handles wall and floorLine scores)
-//        val newTileIndices = rootService.gameService.fillWalls(state, true)[player]
-//        if (!newTileIndices.isNullOrEmpty()) {
-//            reward += 15 * getRoundScore(player.board, newTileIndices)
-//        }
+        reward += (1.5*playerRoundScore) - (0.5*opponentRoundScore)
 
-
-
-
-
-// nach getRoundScore wieder rausnehmen!!
-        val floorLine = player.board.floorLine
-
-        // +15 for each tile
-        wall.forEach { line -> line.forEach { tile ->
-            if (tile != null){
-                reward += 15
-            }
-        } }
-
-        // +5 for each neighbor ( "/ 2" because neighbors are counted twice)
-        reward += countNeighbors(wall) / 2
-
-
-        // -7 for each tile on the floorLine
-        floorLine.forEach { tile -> if (tile != null){ reward -= 7 }}
-
-
-
-
-
-
-
-
-
-        reward += 15 * getEndScore(wall)
+        reward += (0.8 * getEndScore(wall)) - (0.2*getEndScore(otherWall))
 
         // +3 for each tile in a middle-place
-        wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
-            if (tile != null && horizontally in 1..3 && vertical in 1..3) {
-                reward += 3
-            }
-        }}
+//        wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
+//            if (tile != null && horizontally in 1..3 && vertical in 1..3) {
+//                reward += 0.1*3
+//            }
+//        }}
+//
+//        // patternLines:
+//
+//        // +3 if the tile of a started line will be in a middle-place on the wall
+//        patternLines.forEach { line ->
+//            if (line.isNotEmpty()) {
+//                if (line.size in 2..4 && wallTemplate[line.size-1].indexOf(line.peek().tileType) in 1..3) {
+//                    reward += 0.1*3
+//                }
+//            }
+//        }
 
-        // patternLines:
+//        // +2 for each longer line, which got at least 2 tiles
+//        patternLines.forEach { line ->
+//            if (line.size == 3 && line.remainingCapacity() == 1) {
+//                reward += 2
+//            }
+//            if (line.size in 4..5 && line.remainingCapacity() in 1..2) {
+//                reward += 2
+//            }
+//        }
 
-        // +3 if the tile of a started line will be in a middle-place on the wall
+        // bonus for each neighbor the tileType in the line will have on the wall
         patternLines.forEach { line ->
             if (line.isNotEmpty()) {
-                if (line.size in 2..4 && wallTemplate[line.size-1].indexOf(line.peek().tileType) in 1..3) {
-                    reward += 3
+                reward += 0.5 * countNeighborsInTheWall(line.peek().tileType, line.size-1, wall)
+            }
+        }
+
+        // bonus for number of tiles of same type in wall
+        patternLines.forEach { line ->
+            if (line.isNotEmpty()) {
+                reward += 0.2 * countSameTileInTheWall(line.peek(), wall)
+            }
+        }
+
+        // bonus for vertical line
+        patternLines.forEach { line ->
+            if (line.isNotEmpty()) {
+                reward += 0.35 * countColumn(line.peek(), wall,line.size-1)
+            }
+        }
+
+        // bonus for nearly completed pattern lines
+        for (i in 0 until patternLines.size) {
+            reward += patternLines[i].size.toDouble() /(i+1)
+        }
+        return reward
+    }
+
+    /**
+     * count number of tiles of same type in the wall
+     * @param tile Tile to be counted
+     * @param wall Wall of player in which the tiles will be searched
+     * @return number of tiles of same type in the wall
+     */
+    private fun countSameTileInTheWall(tile: Tile,wall: Array<Array<Tile?>>): Int{
+        var count = 0
+        for (line in wall) {
+            for (wallTile in line) {
+                if (wallTile == tile) {
+                    count += 1
                 }
             }
         }
+        return count
+    }
 
-        // +2 for each longer line, which got at least 2 tiles
-        patternLines.forEach { line ->
-            if (line.size == 3 && line.remainingCapacity() == 1) {
-                reward += 2
-            }
-            if (line.size in 4..5 && line.remainingCapacity() in 1..2){
-                reward += 2
+    /**
+     * count how many tiles in vertical line of to-be-placed tile.
+     * @param tile tile to be placed
+     * @param wall player wall
+     * @param row row in which tile is to be placed
+     * @return how many tiles are in column of tile to be placed
+     */
+    private fun countColumn(tile: Tile, wall: Array<Array<Tile?>>, row: Int): Int {
+        var count = 0
+        val tileIndex = wallTemplate[row].indexOf(tile.tileType)
+        for (i in 0 until 5) {
+            if (wall[i][tileIndex] != null) {
+                count += 1
             }
         }
+        return count
 
-        // +8 for each neighbor the tileType in the line will have on the wall
-        patternLines.forEach { line ->
-            if (line.isNotEmpty()) {
-                reward += 8 * countNeighborsInTheWall(line.peek().tileType, line.size-1, wall)
-            }
-        }
-
-        return reward
     }
 
     /**
@@ -188,32 +218,6 @@ class HardBot(private val rootService: RootService) {
             }
             return count
         }
-    }
-
-
-
-
-
-
-
-// nach getRoundScore wieder rausnehmen!!
-    /**
-     * counts the number of tiles on the [wall], which have a neighbor
-     *
-     * @param wall is the [wall] you want to have checked
-     * @return Double - number of tiles with a neighbor
-     */
-    private fun countNeighbors(wall: Array<Array<Tile?>>): Double {
-        var count = 0.0
-        try {
-            wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
-                if (tile != null && (wall[horizontally+1][vertical] != null || wall[horizontally-1][vertical] != null
-                            || wall[horizontally][vertical+1] != null || wall[horizontally][vertical-1] != null)){
-                    count += 5
-                }
-            }}
-        } catch (_: IndexOutOfBoundsException){}
-        return count
     }
 
 }
