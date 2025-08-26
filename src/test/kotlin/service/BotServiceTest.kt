@@ -2,7 +2,6 @@ package service
 
 import entity.*
 import getNewGame
-import org.junit.jupiter.api.assertThrows
 import service.bot.BotService
 import kotlin.test.*
 
