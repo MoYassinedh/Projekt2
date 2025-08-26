@@ -291,7 +291,8 @@ class LocalMenuScene ( private val rootService: RootService): MenuScene(1000, 10
         font = Font(size = 35),).apply {
         visual = ColorVisual(139, 176, 156)
         onMouseClicked = {
-            rootService.gameService.startNewGame(addedPlayers(),randomButton.isSelected)
+            rootService.gameService.startNewGame(addedPlayers(),randomButton.isSelected,
+                checkNotNull(botSpeed.selectedItem))
         }
     }
 
