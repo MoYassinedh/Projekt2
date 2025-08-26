@@ -80,7 +80,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 override fun run() {
                     rootService.botService.botMove()
                 }
-            }, 20) // 10 ms delay to let UI render and table initialize
+            }, 20) // 20 ms delay to let UI render and table initialize
         }
     }
 
@@ -115,7 +115,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                     override fun run() {
                         rootService.botService.botMove()
                     }
-                }, 20) // 10 ms delay to let UI render and table initialize
+                }, 20) // 20 ms delay to let UI render and table initialize
             }
         }
 

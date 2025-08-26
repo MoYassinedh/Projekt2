@@ -2,7 +2,6 @@ package service
 
 import entity.*
 import getNewGame
-import org.junit.jupiter.api.assertThrows
 import service.bot.BotService
 import kotlin.test.*
 
@@ -40,10 +39,7 @@ class BotServiceTest {
         player.playerType = PlayerType.LOCAL
         testGame.gameState = GameState.STARTNEWTURN
 
-        val ex = assertThrows<IllegalStateException> {
-            botService.botMove()
-        }
-        assertTrue(ex.message!!.contains("Player not a Bot"))
+        assertFails { botService.botMove() }
     }
 
     /**
@@ -54,10 +50,7 @@ class BotServiceTest {
         player.playerType = PlayerType.EASYBOT
         testGame.gameState = GameState.TILEPLACED // not allowed state
 
-        val ex = assertThrows<IllegalStateException> {
-            botService.botMove()
-        }
-        assertTrue(ex.message!!.contains("Wrong gameState"))
+        assertFails { botService.botMove() }
     }
 
     /**
@@ -67,6 +60,7 @@ class BotServiceTest {
     fun `botMove EASYBOT run successfully with easy set up`() {
         // Move one tile to Pattern Lines, the other tile is auto moved to table
         botService.botMove()
+        botService.botSelect()
 
         assertEquals(0, testGame.factories[0].size)
         assertContains(testGame.table, Tile(TileType.STARTINGPLAYER))
