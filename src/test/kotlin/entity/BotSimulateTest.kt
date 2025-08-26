@@ -23,6 +23,25 @@ class BotSimulateTest {
         game.table.clear()
         game.factories.forEach { it.clear() }
     }
+    /**
+     * testing the simulateMovemethod
+     */
+    @Test
+    fun testSimulateMove() {
+        val tiles = listOf(
+            Tile(TileType.BLUE),
+            Tile(TileType.YELLOW),
+            Tile(TileType.RED),
+            Tile(TileType.BLUE)
+        )
+        player = game.players[0]
+        game.factories[0].addAll(tiles)
+        val move = Move(TileType.BLUE, 1, 1)
+        move.simulateMove(game, false)
+        assert(game.factories[0].isEmpty())
+        assert(player.drawnTiles.isEmpty())
+        assert(player.board.patternLines[1].remainingCapacity() == 0)
+    }
 
     /**
      * testing the simulateDraw method
