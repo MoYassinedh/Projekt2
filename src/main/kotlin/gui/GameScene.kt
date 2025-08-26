@@ -333,6 +333,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 5 -> animation = DelayAnimation(0)
             }
             this.playAnimation(animation)
+            animation.onFinished = {rootService.botService.botSelect()}
         }
     }
 
@@ -378,6 +379,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
                 5 -> animation = DelayAnimation(0)
             }
             this.playAnimation(animation)
+            animation.onFinished = {rootService.botService.botSelect()}
         }
     }
 
