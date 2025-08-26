@@ -212,7 +212,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                         return
                     }
                 }
-                tile = game.drawBag.removeLast()
+                tile = game.drawBag.removeFirst()
                 factory.add(tile)
             }
         }
