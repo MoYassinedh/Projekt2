@@ -131,13 +131,13 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if [connectionState] != [ConnectionState.WAITING_FOR_GUEST]
      */
-    fun startNewHostedGame(playerNames: List<Player>, randomOrder: Boolean) {
+    fun startNewHostedGame(playerNames: List<Player>, randomOrder: Boolean, botSpeed : Int = 0) {
         check(connectionState == ConnectionState.WAITING_FOR_GUEST)
         { "currently not prepared to start a new hosted game." }
 
         rootService.gameService.startNewGame(playerNames, randomOrder)
         val game = getCurrentGame(rootService)
-
+        game.botSpeed = botSpeed
         game.drawBag.clear()
         game.factories.forEach { it.clear() }
         playerNames.forEach{ player -> player.playerType = PlayerType.ONLINE }

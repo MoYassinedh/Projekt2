@@ -181,7 +181,8 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
             else{
                 players[0].playerType = PlayerType.ONLINE
             }
-            rootService.networkService.startNewHostedGame(players, randomButton.isSelected)
+            rootService.networkService.startNewHostedGame(players, randomButton.isSelected,
+                checkNotNull(botSpeed.selectedItem))
         }
     }
 
