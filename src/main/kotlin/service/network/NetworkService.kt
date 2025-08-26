@@ -207,15 +207,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @throws IllegalStateException if it's not currently my turn.
      */
     fun sendSelectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>){
-        check(connectionState == ConnectionState.PLAYING_MY_TURN ||
-                connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "not my turn" }
+        check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
+        requireMyTurn()
         val game = getCurrentGame(rootService)
 
         val location = when {
             drawPile === game.table -> -1
             else -> game.factories.indexOf(drawPile)
         }
-
         rootService.playerActionService.draw(drawnTile, drawPile)
         val message = SelectTileMessage(location, drawnTile.tileType.toNetTile())
 
@@ -255,7 +254,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun sendPlaceTilesMessage(selectedLine: Int){
         check(connectionState == ConnectionState.SELECTED_TILES) { "No Tiles Drawn yet." }
-
+        requireMyTurn()
         val row = when (selectedLine) {
             0 -> 0
             1 -> 1
@@ -297,7 +296,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      *
      * @throws IllegalStateException if it's not currently my turn.
      */
-    fun sendRefillBagMessage(bag: List<Tile>) {
+    fun sendRefillBagMessage() {
         check(connectionState == ConnectionState.END_ROUND) { "Round not finished yet." }
         rootService.gameService.refillBag()
         val game = getCurrentGame(rootService)
@@ -389,6 +388,22 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 tile = game.drawBag.removeFirst()
                 factory.add(tile)
             }
+        }
+    }
+
+    /**
+     * Private function to handle the states
+     */
+    private fun requireMyTurn() {
+        val me = client?.playerName ?: return
+
+        val game = getCurrentGame(rootService)
+        val modelSaysMyTurn = game.players[game.currentPlayerIndex].name == me
+        val stateSaysMyTurn = connectionState == ConnectionState.PLAYING_MY_TURN
+        val stateInMyTurn = connectionState == ConnectionState.SELECTED_TILES
+
+        require(stateSaysMyTurn && modelSaysMyTurn || stateInMyTurn && modelSaysMyTurn) {
+            "Not your turn (${if (!stateSaysMyTurn) "state" else "model"} mismatch)"
         }
     }
 

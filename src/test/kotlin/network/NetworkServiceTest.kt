@@ -309,11 +309,11 @@ class NetworkServiceTest {
 
         /** Wrong State */
         assertFailsWith<IllegalStateException> {
-            rootServiceHost.networkService.sendRefillBagMessage(getCurrentGame(rootServiceHost).drawBag)
+            rootServiceHost.networkService.sendRefillBagMessage()
         }
 
         rootServiceHost.networkService.updateConnectionState(ConnectionState.END_ROUND)
-        rootServiceHost.networkService.sendRefillBagMessage(getCurrentGame(rootServiceHost).drawBag)
+        rootServiceHost.networkService.sendRefillBagMessage()
         assertEquals(rootServiceHost.networkService.connectionState,
             ConnectionState.WAITING_FOR_OPPONENT)
     }
