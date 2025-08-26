@@ -1,8 +1,10 @@
 package gui
 
 
+import edu.udo.cs.sopra.ntf.ConnectionState
 import entity.GameState
 import entity.Player
+import entity.PlayerType
 import entity.Tile
 import getCurrentGame
 import getCurrentPlayer
@@ -164,6 +166,15 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         factories.updateFactories()
         tableView.initializeTable()
         updateAll()
+
+        val onlineGame = rootService.networkService.client != null &&
+                rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+
+        if (onlineGame) {
+            pause.isVisible = false
+            undo.isVisible = false
+            redo.isVisible = false
+        }
     }
 
     /**
@@ -226,7 +237,24 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         boardMap[getCurrentPlayer(rootService)].addToPatternLine(selectedLine, list)
         drawnTilesView.clear()
         bigBoard.removeMouseHandler()
-        DelayAnimation(2000)
+
+        var animation = DelayAnimation(900)
+        val playerType = getCurrentPlayer(rootService).playerType
+        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT){
+            when(getCurrentGame(rootService).botSpeed) {
+                0 -> animation = DelayAnimation(900)
+                1 -> animation = DelayAnimation(700)
+                2 -> animation = DelayAnimation(500)
+                3 -> animation = DelayAnimation(300)
+                4 -> animation = DelayAnimation(150)
+                5 -> animation = DelayAnimation(0)
+
+            }
+        }
+
+        animation.onFinished = {rootService.gameService.endOfTurn()}
+        this.playAnimation(animation)
+
     }
 
     override fun refreshAfterPushAllToFloorLine(){
@@ -243,6 +271,24 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         boardMap[getCurrentPlayer(rootService)].addToFloorLine(list)
         drawnTilesView.clear()
         bigBoard.removeMouseHandler()
+
+        var animation = DelayAnimation(900)
+        val playerType = getCurrentPlayer(rootService).playerType
+        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT){
+            when(getCurrentGame(rootService).botSpeed) {
+                0 -> animation = DelayAnimation(900)
+                1 -> animation = DelayAnimation(700)
+                2 -> animation = DelayAnimation(500)
+                3 -> animation = DelayAnimation(300)
+                4 -> animation = DelayAnimation(150)
+                5 -> animation = DelayAnimation(0)
+
+            }
+        }
+
+        animation.onFinished = {rootService.gameService.endOfTurn()}
+        this.playAnimation(animation)
+
     }
 
     /**
@@ -274,6 +320,20 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             }
         }
         bigBoard.addMouseHandler()
+
+        var animation = DelayAnimation(900)
+        val playerType = getCurrentPlayer(rootService).playerType
+        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT){
+            when(getCurrentGame(rootService).botSpeed) {
+                0 -> animation = DelayAnimation(900)
+                1 -> animation = DelayAnimation(700)
+                2 -> animation = DelayAnimation(500)
+                3 -> animation = DelayAnimation(300)
+                4 -> animation = DelayAnimation(150)
+                5 -> animation = DelayAnimation(0)
+            }
+            this.playAnimation(animation)
+        }
     }
 
     /**
@@ -305,6 +365,20 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             }
         }
         bigBoard.addMouseHandler()
+
+        var animation = DelayAnimation(900)
+        val playerType = getCurrentPlayer(rootService).playerType
+        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT){
+            when(getCurrentGame(rootService).botSpeed) {
+                0 -> animation = DelayAnimation(900)
+                1 -> animation = DelayAnimation(700)
+                2 -> animation = DelayAnimation(500)
+                3 -> animation = DelayAnimation(300)
+                4 -> animation = DelayAnimation(150)
+                5 -> animation = DelayAnimation(0)
+            }
+            this.playAnimation(animation)
+        }
     }
 
     /**
@@ -317,7 +391,12 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             board.fillWall()
         }
         factories.updateFactories()
-        DelayAnimation(2000)
+
+        val playerType = getCurrentPlayer(rootService).playerType
+        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT) {
+            bigBoard.removeMouseHandler()
+        }
+
     }
 
     /**

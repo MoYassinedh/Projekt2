@@ -49,7 +49,7 @@ class PauseMenuScene(val rootService: RootService): MenuScene(1000, 1000), Refre
         visual = ColorVisual(139, 176, 156)).apply {
      }
 
-    private val cancelButton = Button(
+    val cancelButton = Button(
         width = 200, height = 75,
         posX = 700, posY = 400,
         text = "cancel",
