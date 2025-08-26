@@ -20,9 +20,9 @@ import tools.aqua.bgw.visual.ImageVisual
 class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenView>
     (posX = posX, posY = posY, columns = 7, rows = 4, spacing = 10, visual = ColorVisual(45, 90, 80)){
 
-     val tokenMapList: MutableList<BidirectionalMap<Tile, TokenView>> = mutableListOf()
+    val tokenMapList: MutableList<BidirectionalMap<Tile, TokenView>> = mutableListOf()
 
-     val transparent = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
+    val transparent = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
 
 
 
@@ -46,7 +46,7 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
     /**
      * determines the index of the first empty token in table
      */
-     fun availableTokenInTable ():  Pair<Int, Int>? {
+    fun availableTokenInTable ():  Pair<Int, Int>? {
         for (column in 0..6){
             for (row in 0..3) {
                 if (checkNotNull(this[column, row]) == transparent) {
@@ -60,7 +60,7 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
     /**
      * returns a list of all tokens indexes in table
      */
-     fun tableIndexes(): MutableList<Pair<Int, Int>> {
+    fun tableIndexes(): MutableList<Pair<Int, Int>> {
         val indexes = mutableListOf<Pair<Int, Int>>()
         for (column in 0..6) {
             for (row in 0..3) {
@@ -85,10 +85,7 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
                 this[i,j] = transparent
             }
         }
-
-
         val table = getCurrentGame(rootService).table
-
         var row=0
         var column=0
         for(i in 0..table.size-1) {
@@ -126,19 +123,19 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
                 }
                 index++
             }
-
             tokenView.onMouseClicked = {
-
-                val onlineGame = rootService.networkService.client != null &&
-                        rootService.networkService.connectionState!= ConnectionState.DISCONNECTED
-
-                if (onlineGame) {
-                    rootService.networkService.sendSelectTilesMessage(token, getCurrentGame(rootService).table)
-                } else {
-                    rootService.playerActionService.draw(token, getCurrentGame(rootService).table)
+                if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+                    val onlineGame = rootService.networkService.client != null &&
+                            rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+                    if (onlineGame) {
+                        rootService.networkService.sendSelectTilesMessage(token,
+                            getCurrentGame(rootService).table)
+                    } else {
+                        rootService.playerActionService.draw(token,
+                            getCurrentGame(rootService).table)
+                    }
                 }
             }
-
             row++
             if(row==this.rows)
             {

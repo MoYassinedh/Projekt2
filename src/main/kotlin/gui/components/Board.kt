@@ -2,9 +2,11 @@ package gui.components
 
 import edu.udo.cs.sopra.ntf.ConnectionState
 import entity.Board
+import entity.PlayerType
 import entity.Tile
 import entity.TileType
 import getCurrentGame
+import getCurrentPlayer
 import service.RootService
 import tools.aqua.bgw.animation.DelayAnimation
 import tools.aqua.bgw.components.ComponentView
@@ -84,13 +86,15 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         for(i in 0..patternLinesView.size-1) {
             patternLinesView[i].apply {
                 onMouseClicked = {
-                    val onlineGame = rootService.networkService.client != null
-                            && rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+                    if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+                        val onlineGame = rootService.networkService.client != null
+                                && rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
-                    if (onlineGame) {
-                        rootService.networkService.sendPlaceTilesMessage(i)
-                    } else {
-                        rootService.playerActionService.selectPatternLine(i)
+                        if (onlineGame) {
+                            rootService.networkService.sendPlaceTilesMessage(i)
+                        } else {
+                            rootService.playerActionService.selectPatternLine(i)
+                        }
                     }
                 }
                 onMouseEntered = { patternLinesView[i].visual = ColorVisual(255, 255, 255, 0.5) }
@@ -99,13 +103,15 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         }
         floorLine.apply {
             onMouseClicked = {
-                val onlineGame = rootService.networkService.client != null &&
-                        rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+                if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+                    val onlineGame = rootService.networkService.client != null &&
+                            rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
-                if (onlineGame) {
-                    rootService.networkService.sendPlaceTilesMessage(-1)
-                } else {
-                    rootService.playerActionService.pushAllToFloorLine()
+                    if (onlineGame) {
+                        rootService.networkService.sendPlaceTilesMessage(-1)
+                    } else {
+                        rootService.playerActionService.pushAllToFloorLine()
+                    }
                 }
             }
             onMouseEntered = { floorLine.visual = ColorVisual(255, 255, 255, 0.5) }
@@ -120,7 +126,10 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         for(i in 0..patternLinesView.size-1) {
             patternLinesView[i].apply {
                 onMouseClicked = {
-                    getCurrentGame(rootService).let{rootService.playerActionService.selectPatternLine(i)}
+                    if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+                        getCurrentGame(rootService).let {
+                            rootService.playerActionService.selectPatternLine(i) }
+                    }
                 }
                 patternLinesView[i].visual = ColorVisual(255, 255, 0, 0.0)
                 onMouseEntered = {}
