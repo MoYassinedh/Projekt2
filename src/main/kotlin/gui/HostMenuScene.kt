@@ -148,7 +148,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
     )
 
     private val botSpeed = ComboBox(width = 50, height = 50, posX = 850, posY = 600, font = Font(size = 25),
-        items = mutableListOf(0,1,2,3,4,5,6,7,8,9,10), visual = ColorVisual(54, 117, 136)).apply {
+        items = mutableListOf(0,1,2,3,4,5), visual = ColorVisual(54, 117, 136)).apply {
         selectedItem = 0
         onMouseExited = {
             visual = ColorVisual(54, 117, 136)

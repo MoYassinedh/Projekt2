@@ -66,12 +66,12 @@ class ScoreBoardScene(val rootService: RootService): MenuScene(1080,1080), Refre
      */
     override fun refreshAfterEndOfGame() {
         val players = getCurrentGame(rootService).players
-        players.sortedByDescending{it.score}
+        val sortedList = players.sortedByDescending{it.score}
         scoreTable.items.clear()
-        scoreTable.items.addAll(players)
+        scoreTable.items.addAll(sortedList)
 
-        if(players[0].score>players[1].score) {
-            winner.text = "Winner: " + players.first().name
+        if(sortedList[0].score>sortedList[1].score) {
+            winner.text = "Winner: " + sortedList.first().name
         }
         else{
             winner.text = "Draw"

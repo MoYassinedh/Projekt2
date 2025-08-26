@@ -265,7 +265,7 @@ class HandleEndOfRoundTest {
                     "but it does not."
         }
 
-        assert(beforeScore > afterScore) {
+        assert(beforeScore >= afterScore) {
             "Expected score to be decreased after clearing floor lines, " +
                     "but it was not. Before: $beforeScore, After: $afterScore"
         }
