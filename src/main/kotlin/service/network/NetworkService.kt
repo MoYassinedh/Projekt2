@@ -70,7 +70,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * Connects to server and joins a game session as guest player.
      *
      * @param secret Server secret.
-     * @param name Player name.
+     * @param player Player.
      * @param sessionID identifier of the joined session (as defined by host on create)
      *
      * @throws IllegalStateException if already connected to another game or connection attempt fails
@@ -231,7 +231,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                     connectionState == ConnectionState.SELECTED_TILES
         ) { "Not expecting a draw now." }
         val game = getCurrentGame(rootService)
-        var drawPile = if (message.location == -1){
+        val drawPile = if (message.location == -1){
             game.table
         } else {
             game.factories[message.location]
@@ -350,6 +350,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         NetTile.TURQUOISE -> TileType.WHITE
     }
 
+    /**
+     * Private function to handle the states that have to be updated
+     */
     private fun updateTurnStateFromGame(roundEnded: Boolean = false) {
         if (roundEnded) {
             updateConnectionState(ConnectionState.END_ROUND)
