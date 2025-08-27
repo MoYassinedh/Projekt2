@@ -265,8 +265,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.sendGameActionMessage(PlaceTilesMessage(row))
 
         val game = getCurrentGame(rootService)
-        val roundEnded = (game.gameState == entity.GameState.ENDOFROUND)
-        updateTurnStateFromGame(roundEnded)
+        updateTurnStateFromGame(game.drawBag.isEmpty())
     }
 
     /**
@@ -283,8 +282,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.endOfTurn()
 
         val game = getCurrentGame(rootService)
-        val roundEnded = (game.gameState == entity.GameState.ENDOFROUND)
-        updateTurnStateFromGame(roundEnded)
+        updateTurnStateFromGame(game.drawBag.isEmpty())
         resyncStateWithModel()
     }
 
