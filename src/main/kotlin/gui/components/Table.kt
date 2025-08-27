@@ -18,12 +18,11 @@ import tools.aqua.bgw.visual.ImageVisual
  * Tiles can be either drawn from table or thrown into it
  */
 class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenView>
-    (posX = posX, posY = posY, columns = 7, rows = 4, spacing = 10, visual = ColorVisual(45, 90, 80)){
+    (posX = posX, posY = posY, columns = 7, rows = 4, spacing = 10, visual = ColorVisual(45, 90, 80)) {
 
     val tokenMapList: MutableList<BidirectionalMap<Tile, TokenView>> = mutableListOf()
 
     val transparent = TokenView(width = 45, height = 45, visual = ColorVisual(255, 255, 255, 0.0))
-
 
 
     /**
@@ -31,12 +30,12 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
      */
     fun initializeTable() {
         tokenMapList.clear()
-        repeat(20){
+        repeat(20) {
             tokenMapList.add(BidirectionalMap())
         }
 
-        for (i in 0..this.rows-1) {
-            for (j in 0..this.columns-1) {
+        for (i in 0..this.rows - 1) {
+            for (j in 0..this.columns - 1) {
                 this[j, i] = transparent
             }
         }
@@ -46,11 +45,11 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
     /**
      * determines the index of the first empty token in table
      */
-    fun availableTokenInTable ():  Pair<Int, Int>? {
-        for (column in 0..6){
+    fun availableTokenInTable(): Pair<Int, Int>? {
+        for (column in 0..6) {
             for (row in 0..3) {
                 if (checkNotNull(this[column, row]) == transparent) {
-                    return Pair(column,row)
+                    return Pair(column, row)
                 }
             }
         }
@@ -73,29 +72,28 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
     /**
      * update tableView
      */
-    fun updateTable(){
+    fun updateTable() {
         tokenMapList.clear()
-        repeat(20){
+        repeat(20) {
             tokenMapList.add(BidirectionalMap())
         }
-        for(i in 0..columns-1){
-            for(j in 0..rows-1){
-                this[i,j] = transparent
+        for (i in 0..columns - 1) {
+            for (j in 0..rows - 1) {
+                this[i, j] = transparent
             }
         }
         val table = getCurrentGame(rootService).table
-        var row=0
-        var column=0
-        for(i in 0..table.size-1) {
+        var row = 0
+        var column = 0
+        for (i in 0..table.size - 1) {
             val token = table[i]
-            val tokenView =findTokenView(token)
+            val tokenView = findTokenView(token)
             this[column, row] = tokenView
-            addToTokenMap(token , tokenView)
+            addToTokenMap(token, tokenView)
             checkMouseHandler(token, tokenView)
             row++
-            if(row==this.rows)
-            {
-                row=0
+            if (row == this.rows) {
+                row = 0
                 column++
             }
         }
@@ -104,17 +102,21 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
     /**
      * calls the corresponding method for a tile selected from table
      */
-    private fun checkMouseHandler(token: Tile, tokenView:TokenView){
+    private fun checkMouseHandler(token: Tile, tokenView: TokenView) {
         tokenView.onMouseClicked = {
-                val onlineGame = rootService.networkService.client != null &&
-                        rootService.networkService.connectionState != ConnectionState.DISCONNECTED
-                if (onlineGame) {
-                    rootService.networkService.sendSelectTilesMessage(token,
-                        getCurrentGame(rootService).table)
-                } else {
-                    rootService.playerActionService.draw(token,
-                        getCurrentGame(rootService).table)
-                }
+            val onlineGame = rootService.networkService.client != null &&
+                    rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+            if (onlineGame) {
+                rootService.networkService.sendSelectTilesMessage(
+                    token,
+                    getCurrentGame(rootService).table
+                )
+            } else {
+                rootService.playerActionService.draw(
+                    token,
+                    getCurrentGame(rootService).table
+                )
+            }
         }
     }
 
@@ -123,8 +125,8 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
      *
      * @param token
      */
-    private fun findTokenView(token : Tile): TokenView {
-        return when(token.tileType) {
+    private fun findTokenView(token: Tile): TokenView {
+        return when (token.tileType) {
             TileType.BLUE -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseBlau.png")))
             TileType.YELLOW -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseGelb.png")))
             TileType.RED -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseRot.png")))
@@ -140,10 +142,10 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
      * @param token
      * @param tokenView
      */
-    private fun addToTokenMap(token: Tile , tokenView: TokenView){
-        var index=0
-        while(index < tokenMapList.size-1) {
-            if(tokenMapList[index].add(token, tokenView)){
+    private fun addToTokenMap(token: Tile, tokenView: TokenView) {
+        var index = 0
+        while (index < tokenMapList.size - 1) {
+            if (tokenMapList[index].add(token, tokenView)) {
                 index = tokenMapList.size
             }
             index++
