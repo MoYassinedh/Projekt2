@@ -266,9 +266,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.sendGameActionMessage(PlaceTilesMessage(row))
 
         val game = getCurrentGame(rootService)
-        var bool = false
-        game.factories.forEach { if (it.isNotEmpty()) {bool = true }}
-        val roundEnded = game.drawBag.isEmpty() && !bool && game.table.isEmpty()
+        val roundEnded = game.drawBag.isEmpty() && game.factories.all { it.isEmpty() } && game.table.isEmpty()
         if (roundEnded) {
             updateConnectionState(ConnectionState.END_ROUND)
             sendRefillBagMessage()
@@ -292,9 +290,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.endOfTurn()
 
         val game = getCurrentGame(rootService)
-        var bool = false
-        game.factories.forEach { if (it.isNotEmpty()) {bool = true }}
-        val roundEnded = game.drawBag.isEmpty() && !bool && game.table.isEmpty()
+        val roundEnded = game.drawBag.isEmpty() && game.factories.all { it.isEmpty() } && game.table.isEmpty()
         if (roundEnded) {
             updateConnectionState(ConnectionState.END_ROUND)
             sendRefillBagMessage()
@@ -313,11 +309,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         check(connectionState == ConnectionState.END_ROUND||
                 connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "Round not finished yet." }
         val game = getCurrentGame(rootService)
-        game.drawBag.clear()
-        game.factories.forEach { it.clear() }
+
         rootService.gameService.refillBag()
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
         fillFactory()
+        onAllRefreshables { refreshAfterEndOfRound() }
         updateTurnStateFromGame()
     }
 
@@ -331,11 +327,10 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = getCurrentGame(rootService)
 
         game.drawBag.clear()
-        game.factories.forEach { it.clear() }
         game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) })
 
         fillFactory()
-
+        onAllRefreshables { refreshAfterEndOfRound() }
         updateTurnStateFromGame()
     }
 
@@ -395,10 +390,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     private fun fillFactory() {
         val game = getCurrentGame(rootService)
-        val factories = game.factories
-        var tile: Tile
 
-        for (factory in factories) {
+        for (factory in game.factories) {
             repeat(4) {
                 if (game.drawBag.isEmpty()) {
                     if (game.discardBag.isNotEmpty()) {
@@ -407,8 +400,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                         return
                     }
                 }
-                tile = game.drawBag.removeFirst()
-                factory.add(tile)
+                factory.add(game.drawBag.removeFirst())
             }
         }
     }
