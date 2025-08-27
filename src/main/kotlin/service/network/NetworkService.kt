@@ -358,11 +358,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = getCurrentGame(rootService)
         if (roundEnded) {
             updateConnectionState(ConnectionState.END_ROUND)
-            val me = client?.playerName ?: return
-            val nextStarter = game.players[game.currentPlayerIndex].name
-            if (me == nextStarter) {
-                sendRefillBagMessage()
-            }
+            sendRefillBagMessage()
             return
         }
         val localName = client?.playerName
