@@ -3,7 +3,7 @@ import gui.AzulApplication
 /**
  * Main entry point that starts the [AzulApplication]
  *
- * Once the application  -is closed, it prints a message indicating the end of the application.
+ * Once the application is closed, it prints a message indicating the end of the application.
  */
 fun main() {
     AzulApplication().show()
