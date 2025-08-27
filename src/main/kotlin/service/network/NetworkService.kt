@@ -8,7 +8,6 @@ import edu.udo.cs.sopra.ntf.*
 import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
-import kotlin.math.round
 
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
@@ -262,18 +261,15 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } else {
             rootService.playerActionService.pushAllToFloorLine()
         }
-        rootService.gameService.endOfTurn()
+
         client?.sendGameActionMessage(PlaceTilesMessage(row))
-
         val game = getCurrentGame(rootService)
-        val roundEnded = game.drawBag.isEmpty() && game.factories.all { it.isEmpty() } && game.table.isEmpty()
-        if (roundEnded) {
-            updateConnectionState(ConnectionState.END_ROUND)
-            sendRefillBagMessage()
-        } else {
-            updateTurnStateFromGame()
-        }
 
+        if (game.factories.all { it.isEmpty() } && game.table.isEmpty()){
+            updateConnectionState(ConnectionState.END_ROUND)
+        } else {
+            updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
+        }
     }
 
     /**
@@ -290,12 +286,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.endOfTurn()
 
         val game = getCurrentGame(rootService)
-        val roundEnded = game.drawBag.isEmpty() && game.factories.all { it.isEmpty() } && game.table.isEmpty()
-        if (roundEnded) {
+
+        if (game.factories.all { it.isEmpty() } && game.table.isEmpty()){
             updateConnectionState(ConnectionState.END_ROUND)
-            sendRefillBagMessage()
         } else {
-            updateTurnStateFromGame()
+            updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
         }
         resyncStateWithModel()
     }
@@ -306,11 +301,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @throws IllegalStateException if it's not currently my turn.
      */
     fun sendRefillBagMessage() {
-        check(connectionState == ConnectionState.END_ROUND||
-                connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "Round not finished yet." }
+        check(connectionState == ConnectionState.END_ROUND) { "Round not finished yet." }
         val game = getCurrentGame(rootService)
 
-        rootService.gameService.refillBag()
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
         fillFactory()
         onAllRefreshables { refreshAfterEndOfRound() }

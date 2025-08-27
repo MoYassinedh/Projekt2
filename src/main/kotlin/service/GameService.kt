@@ -1,5 +1,6 @@
 package service
 
+import edu.udo.cs.sopra.ntf.ConnectionState
 import entity.AzulGame
 import entity.AzulHistory
 import entity.GameState
@@ -199,20 +200,30 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
      */
     private fun fillFactory() {
         val game = getCurrentGame(rootService)
-        val factories = game.factories
-        var tile: Tile
+        val onlineGame = rootService.networkService.client != null &&
+                rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
-        for (factory in factories) {
-            repeat(4) {
-                if (game.drawBag.isEmpty()) {
-                    if (game.discardBag.isNotEmpty()) {
-                        refillBag()
-                    } else {
-                        return
+        if (onlineGame) {
+            if (game.drawBag.size < game.factories.size*4) {
+                val addDiscardBag = game.discardBag.shuffled()
+                game.discardBag.clear()
+                game.drawBag.addAll(addDiscardBag)
+                rootService.networkService.sendRefillBagMessage()
+            } else {
+                rootService.networkService.sendRefillBagMessage()
+            }
+        } else {
+            for (factory in game.factories) {
+                repeat(4) {
+                    if (game.drawBag.isEmpty()) {
+                        if (game.discardBag.isNotEmpty()) {
+                            refillBag()
+                        } else {
+                            return
+                        }
                     }
+                    factory.add(game.drawBag.removeFirst())
                 }
-                tile = game.drawBag.removeFirst()
-                factory.add(tile)
             }
         }
     }
