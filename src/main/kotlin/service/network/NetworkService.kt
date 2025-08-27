@@ -282,7 +282,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } else {
             rootService.playerActionService.pushAllToFloorLine()
         }
-
+        rootService.gameService.endOfTurn()
         val game = getCurrentGame(rootService)
 
         if (game.factories.all { it.isEmpty() } && game.table.isEmpty()){
