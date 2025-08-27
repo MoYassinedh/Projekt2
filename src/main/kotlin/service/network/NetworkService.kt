@@ -273,7 +273,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             updateConnectionState(ConnectionState.END_ROUND)
             sendRefillBagMessage()
         } else {
-            updateTurnStateFromGame(false)
+            updateTurnStateFromGame()
         }
 
     }
