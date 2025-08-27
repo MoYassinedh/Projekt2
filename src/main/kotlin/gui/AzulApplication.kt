@@ -84,6 +84,7 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
             else{
                 player.playerType = PlayerType.ONLINE
             }
+            hostMenuScene.players.add(player)
             rootService.networkService.joinGame(secret = "fliese25", player,
                 sessionID = sessionIDField.text.trim())
             hideMenuScene(0)
@@ -202,15 +203,6 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
                 hostMenuScene.player4Name.isVisible = true
                 hostMenuScene.player4Name.text = playerName
                 hostMenuScene.player4Turn.isVisible = true}
-        }
-        if(onlineMenuScene.toggle1Button.isSelected && onlineMenuScene.difficulty1.selectedItem == "Easy") {
-            hostMenuScene.players.add(Player(playerName, PlayerType.EASYBOT))
-        }
-        else if(onlineMenuScene.toggle1Button.isSelected && onlineMenuScene.difficulty1.selectedItem == "Hard") {
-            hostMenuScene.players.add(Player(playerName, PlayerType.HARDBOT))
-        }
-        else{
-            hostMenuScene.players.add(Player(playerName, PlayerType.ONLINE))
         }
     }
 }
