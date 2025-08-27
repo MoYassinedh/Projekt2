@@ -178,10 +178,7 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         } else {
             game.gameState = GameState.ENDOFROUND
             clearFloorLines()
-            val isOnline = rootService.networkService.client != null
-            if (!isOnline) {
-                fillFactory()
-            }
+            fillFactory()
             onAllRefreshables { refreshAfterEndOfRound() }
         }
     }
