@@ -266,21 +266,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.sendGameActionMessage(PlaceTilesMessage(row))
 
         val game = getCurrentGame(rootService)
-        val roundEnded = (game.gameState == entity.GameState.ENDOFROUND)
-
-        if (!roundEnded) {
-            updateTurnStateFromGame()
-            return
-        }
-        onAllRefreshables { refreshAfterEndOfRound() }
-
-        updateConnectionState(ConnectionState.END_ROUND)
-
-        val me = client?.playerName
-        val nextStarter = game.players[game.currentPlayerIndex].name
-        if (me == nextStarter) {
+        val roundEnded = game.drawBag.isEmpty() && game.factories.all { it.isEmpty() } && game.table.isEmpty()
+        if (roundEnded) {
+            updateConnectionState(ConnectionState.END_ROUND)
             sendRefillBagMessage()
+        } else {
+            updateTurnStateFromGame()
         }
+
     }
 
     /**
@@ -295,21 +288,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         rootService.gameService.endOfTurn()
+
         val game = getCurrentGame(rootService)
-        val roundEnded = (game.gameState == entity.GameState.ENDOFROUND)
-
-        if (!roundEnded) {
-            updateTurnStateFromGame()
-            return
-        }
-        onAllRefreshables { refreshAfterEndOfRound() }
-
-        updateConnectionState(ConnectionState.END_ROUND)
-
-        val me = client?.playerName
-        val nextStarter = game.players[game.currentPlayerIndex].name
-        if (me == nextStarter) {
+        val roundEnded = game.drawBag.isEmpty() && game.factories.all { it.isEmpty() } && game.table.isEmpty()
+        if (roundEnded) {
+            updateConnectionState(ConnectionState.END_ROUND)
             sendRefillBagMessage()
+        } else {
+            updateTurnStateFromGame()
         }
         resyncStateWithModel()
     }
@@ -320,7 +306,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @throws IllegalStateException if it's not currently my turn.
      */
     fun sendRefillBagMessage() {
-        check(connectionState == ConnectionState.END_ROUND) { "Round not finished yet." }
+        check(connectionState == ConnectionState.END_ROUND||
+                connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "Round not finished yet." }
         val game = getCurrentGame(rootService)
 
         rootService.gameService.refillBag()
