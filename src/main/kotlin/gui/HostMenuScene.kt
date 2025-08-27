@@ -206,6 +206,13 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         addComponents(session, player1Name, player2Name, player3Name,player4Name, startButton, quitButton,
             player1Turn, player2Turn, player3Turn, player4Turn,  toggle1Button, bot1Label, difficulty1, randomButton,
             botSpeedLabel,botSpeed)
+
+        toggle1Button.isDisabled = true
+        difficulty1.isDisabled = true
+        player1Name.isDisabled = true
+        player2Name.isDisabled = true
+        player3Name.isDisabled = true
+        player4Name.isDisabled = true
     }
 
     override fun refreshAfterJoinedOnlineGame(playerName: String) {
