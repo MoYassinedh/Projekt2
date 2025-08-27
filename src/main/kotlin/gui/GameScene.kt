@@ -264,11 +264,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             }
         }
 
-        animation.onFinished = {
-            if (!isOnline()) {
-                rootService.gameService.endOfTurn()
-            }
-        }
+        animation.onFinished = { rootService.gameService.endOfTurn() }
         this.playAnimation(animation)
 
     }
@@ -302,11 +298,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             }
         }
 
-        animation.onFinished = {
-            if (!isOnline()) {
-                rootService.gameService.endOfTurn()
-            }
-        }
+        animation.onFinished = { rootService.gameService.endOfTurn() }
         this.playAnimation(animation)
 
     }
