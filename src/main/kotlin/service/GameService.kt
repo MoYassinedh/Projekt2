@@ -72,8 +72,12 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
         check(botSpeed >= 0) { "Bot speed must be non-negative." }
         check(botSpeed <= 5) { "Bot speed must be less than or equal to 5 seconds." }
         state.botSpeed = botSpeed
+        val onlineGame = rootService.networkService.client != null &&
+                rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
-        fillFactory()
+        if (!onlineGame) {
+            fillFactory()
+        }
         onAllRefreshables { refreshAfterGameStart() }
         val currentPlayer = getCurrentPlayer(rootService)
         if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
@@ -208,8 +212,6 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
                 val addDiscardBag = game.discardBag.shuffled()
                 game.discardBag.clear()
                 game.drawBag.addAll(addDiscardBag)
-                rootService.networkService.sendRefillBagMessage()
-            } else {
                 rootService.networkService.sendRefillBagMessage()
             }
         } else {
