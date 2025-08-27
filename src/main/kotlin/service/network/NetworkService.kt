@@ -295,8 +295,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         check(connectionState == ConnectionState.END_ROUND||
                 connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "Round not finished yet." }
         val game = getCurrentGame(rootService)
-        rootService.gameService.refillBag()
         game.drawBag.clear()
+        rootService.gameService.refillBag()
         game.factories.forEach { it.clear() }
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
         fillFactory()
