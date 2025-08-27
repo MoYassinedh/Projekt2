@@ -188,7 +188,7 @@ class HardBot(private val rootService: RootService) {
      * @param wall Wall of player in which the tiles will be searched
      * @return number of tiles of same type in the wall
      */
-    private fun countSameTileInTheWall(tileType: TileType, wall: Array<Array<Tile?>>): Int{
+    private fun countSameTileInTheWall(tileType: TileType, wall: Array<Array<Tile?>>): Int {
         var count = 0
         for (line in wall) {
             for (wallTile in line) {
