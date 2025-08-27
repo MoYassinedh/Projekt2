@@ -360,10 +360,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     private fun updateTurnStateFromGame(roundEnded: Boolean = false) {
         val game = getCurrentGame(rootService)
-        if (roundEnded) {
+        if (roundEnded && game.factories.isEmpty() && game.table.isEmpty()) {
             updateConnectionState(ConnectionState.END_ROUND)
             sendRefillBagMessage()
-            return
         }
         val localName = client?.playerName
         val current = game.currentPlayerIndex
