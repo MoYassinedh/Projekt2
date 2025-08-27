@@ -101,9 +101,9 @@ class HardBot(private val rootService: RootService) {
 
         // wall + floorLine:
 
-        reward += (1.5*playerRoundScore) - (0.5*opponentRoundScore)
+        reward += (1.5 * playerRoundScore) - (0.5 * opponentRoundScore)
 
-        reward += (0.8 * getEndScore(wall)) - (0.2*getEndScore(otherWall))
+        reward += (0.8 * getEndScore(wall)) - (0.2 * getEndScore(otherWall))
 
         // +0.1 for each tile in a middle-place
         wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
@@ -115,7 +115,7 @@ class HardBot(private val rootService: RootService) {
         // +1 for firstPlayerTile in the floorLine (so being the first to make a good move from the table
         // is less punishing, and you can be the first to make a good move in the coming round)
         // the reward for getting the firstPlayerTile is still reduced by 0,5 but not 1,5 anymore
-        if (player.board.floorLine.contains(Tile(TileType.STARTINGPLAYER))){
+        if (player.board.floorLine.contains(Tile(TileType.STARTINGPLAYER))) {
             reward += 1
         }
 
@@ -140,7 +140,7 @@ class HardBot(private val rootService: RootService) {
         // bonus for number of tiles of same type in wall
         patternLines.forEach { line ->
             if (line.isNotEmpty()) {
-                when (countSameTileInTheWall(line.peek().tileType, wall)){
+                when (countSameTileInTheWall(line.peek().tileType, wall)) {
                     1 -> reward += 0.2
                     2 -> reward += 0.6
                     3 -> reward += 1
@@ -150,7 +150,7 @@ class HardBot(private val rootService: RootService) {
         }
         TileType.entries.forEach { tileType ->
             if (tileType != TileType.STARTINGPLAYER) {
-                when (countSameTileInTheWall(tileType, wall)){
+                when (countSameTileInTheWall(tileType, wall)) {
                     2 -> reward += 0.4
                     3 -> reward += 1.3
                     4 -> reward += 2
@@ -168,7 +168,7 @@ class HardBot(private val rootService: RootService) {
 
         // bonus for nearly completed pattern lines
         for (i in 0 until patternLines.size) {
-            reward += patternLines[i].size.toDouble() / (i+1)
+            reward += patternLines[i].size.toDouble() / (i + 1)
         }
 
         // bonus for completed pattern lines
