@@ -269,8 +269,13 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         var bool = false
         game.factories.forEach { if (it.isNotEmpty()) {bool = true }}
         val roundEnded = game.drawBag.isEmpty() && !bool && game.table.isEmpty()
-        updateTurnStateFromGame(roundEnded)
-        updateTurnStateFromGame(roundEnded)
+        if (roundEnded) {
+            updateConnectionState(ConnectionState.END_ROUND)
+            sendRefillBagMessage()
+        } else {
+            updateTurnStateFromGame(false)
+        }
+
     }
 
     /**
@@ -290,7 +295,12 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         var bool = false
         game.factories.forEach { if (it.isNotEmpty()) {bool = true }}
         val roundEnded = game.drawBag.isEmpty() && !bool && game.table.isEmpty()
-        updateTurnStateFromGame(roundEnded)
+        if (roundEnded) {
+            updateConnectionState(ConnectionState.END_ROUND)
+            sendRefillBagMessage()
+        } else {
+            updateTurnStateFromGame()
+        }
         resyncStateWithModel()
     }
 
@@ -308,7 +318,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.refillBag()
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
         fillFactory()
-        updateTurnStateFromGame(roundEnded = false)
+        updateTurnStateFromGame()
     }
 
     /**
@@ -326,7 +336,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         fillFactory()
 
-        updateTurnStateFromGame(roundEnded = false)
+        updateTurnStateFromGame()
     }
 
     /**
@@ -366,12 +376,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     /**
      * Private function to handle the states that have to be updated
      */
-    private fun updateTurnStateFromGame(roundEnded: Boolean = false) {
+    private fun updateTurnStateFromGame() {
         val game = getCurrentGame(rootService)
-        if (roundEnded) {
-            updateConnectionState(ConnectionState.END_ROUND)
-            sendRefillBagMessage()
-        }
         val localName = client?.playerName
         val current = game.currentPlayerIndex
         val myTurn = game.players[current].name
