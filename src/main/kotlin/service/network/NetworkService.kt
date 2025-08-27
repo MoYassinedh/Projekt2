@@ -270,6 +270,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         if (!roundEnded) {
             updateTurnStateFromGame()
+            onAllRefreshables { refreshAfterEndOfRound() }
             return
         }
 
@@ -294,12 +295,12 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
 
         rootService.gameService.endOfTurn()
-
         val game = getCurrentGame(rootService)
         val roundEnded = (game.gameState == entity.GameState.ENDOFROUND)
 
         if (!roundEnded) {
             updateTurnStateFromGame()
+            onAllRefreshables { refreshAfterEndOfRound() }
             return
         }
 
