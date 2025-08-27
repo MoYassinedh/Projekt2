@@ -334,21 +334,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         if(player.playerType == PlayerType.ONLINE || player.playerType == PlayerType.LOCAL) {
             bigBoard.addMouseHandler()
         }
-
-        var animation = DelayAnimation(900)
-        val playerType = getCurrentPlayer(rootService).playerType
-        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT){
-            when(getCurrentGame(rootService).botSpeed) {
-                0 -> animation = DelayAnimation(900)
-                1 -> animation = DelayAnimation(700)
-                2 -> animation = DelayAnimation(500)
-                3 -> animation = DelayAnimation(300)
-                4 -> animation = DelayAnimation(150)
-                5 -> animation = DelayAnimation(0)
-            }
-            this.playAnimation(animation)
-            animation.onFinished = {rootService.botService.botSelect()}
-        }
+        animationAfterBotDraw()
     }
 
     /**
@@ -382,11 +368,17 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
         if(player.playerType == PlayerType.ONLINE || player.playerType == PlayerType.LOCAL) {
             bigBoard.addMouseHandler()
         }
+        animationAfterBotDraw()
+    }
 
+    /**
+     * a helping method for animation after a bot draws a tile
+     */
+    private fun animationAfterBotDraw(){
         var animation = DelayAnimation(900)
         val playerType = getCurrentPlayer(rootService).playerType
-        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT) {
-            when (getCurrentGame(rootService).botSpeed) {
+        if(playerType == PlayerType.EASYBOT || playerType == PlayerType.HARDBOT){
+            when(getCurrentGame(rootService).botSpeed) {
                 0 -> animation = DelayAnimation(900)
                 1 -> animation = DelayAnimation(700)
                 2 -> animation = DelayAnimation(500)
