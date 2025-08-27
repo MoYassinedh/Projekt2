@@ -262,7 +262,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } else {
             rootService.playerActionService.pushAllToFloorLine()
         }
-        rootService.gameService.endOfTurn()
+
         client?.sendGameActionMessage(PlaceTilesMessage(row))
 
         val game = getCurrentGame(rootService)
@@ -286,8 +286,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } else {
             rootService.playerActionService.pushAllToFloorLine()
         }
-
-        rootService.gameService.endOfTurn()
 
         val game = getCurrentGame(rootService)
         val roundEnded = game.drawBag.isEmpty() && game.factories.all { it.isEmpty() } && game.table.isEmpty()
@@ -383,6 +381,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                 ConnectionState.WAITING_FOR_OPPONENT
             }
         )
+        game.currentPlayerIndex = ((game.currentPlayerIndex + 1) % game.players.size)
     }
 
     /**
