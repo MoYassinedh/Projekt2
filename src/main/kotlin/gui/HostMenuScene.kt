@@ -24,7 +24,7 @@ import tools.aqua.bgw.visual.ColorVisual
  * */
 
 class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1000), Refreshable {
-    private var playersJoined = 0
+     var playersJoined = 0
 
     val players = mutableListOf<Player>()
 
@@ -40,7 +40,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
             }
     }
 
-    private val player2Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 300,
+     val player2Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 300,
         font = Font(size = 35), prompt = "Player 2").apply {
             isVisible = false
             isDisabled = true
@@ -49,7 +49,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         }
     }
 
-    private val player3Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 400,
+     val player3Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 400,
         font = Font(size = 35), prompt = "Player 3").apply {
             isVisible = false
             isDisabled = true
@@ -58,7 +58,7 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         }
     }
 
-    private val player4Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 500,
+     val player4Name: TextField = TextField(width = 350, height = 50, posX = 200, posY = 500,
         font = Font(size = 35), prompt = "Player 4").apply {
             isVisible = false
             isDisabled = true
@@ -213,24 +213,5 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         player2Name.isDisabled = true
         player3Name.isDisabled = true
         player4Name.isDisabled = true
-    }
-
-    override fun refreshAfterJoinedOnlineGame(playerName: String) {
-        playersJoined += 1
-        when (playersJoined) {
-            1 -> {
-                player2Name.isVisible = true
-                player2Name.text = playerName
-                player2Turn.isVisible = true}
-            2 -> {
-                player3Name.isVisible = true
-                player3Name.text = playerName
-                player3Turn.isVisible = true}
-            3 -> {
-                player4Name.isVisible = true
-                player4Name.text = playerName
-                player4Turn.isVisible = true}
-        }
-        players.add(Player(playerName, PlayerType.ONLINE))
     }
 }

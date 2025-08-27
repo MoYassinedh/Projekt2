@@ -186,4 +186,31 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
         }
         error("Did not arrive at state $state after waiting $timeout ms")
     }
+
+    override fun refreshAfterJoinedOnlineGame(playerName: String) {
+        hostMenuScene.playersJoined += 1
+        when (hostMenuScene.playersJoined) {
+            1 -> {
+                hostMenuScene.player2Name.isVisible = true
+                hostMenuScene.player2Name.text = playerName
+                hostMenuScene.player2Turn.isVisible = true}
+            2 -> {
+                hostMenuScene.player3Name.isVisible = true
+                hostMenuScene.player3Name.text = playerName
+                hostMenuScene.player3Turn.isVisible = true}
+            3 -> {
+                hostMenuScene.player4Name.isVisible = true
+                hostMenuScene.player4Name.text = playerName
+                hostMenuScene.player4Turn.isVisible = true}
+        }
+        if(onlineMenuScene.toggle1Button.isSelected && onlineMenuScene.difficulty1.selectedItem == "Easy") {
+            hostMenuScene.players.add(Player(playerName, PlayerType.EASYBOT))
+        }
+        else if(onlineMenuScene.toggle1Button.isSelected && onlineMenuScene.difficulty1.selectedItem == "Hard") {
+            hostMenuScene.players.add(Player(playerName, PlayerType.HARDBOT))
+        }
+        else{
+            hostMenuScene.players.add(Player(playerName, PlayerType.ONLINE))
+        }
+    }
 }
