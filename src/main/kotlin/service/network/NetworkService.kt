@@ -309,8 +309,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * to [ConnectionState.PLAYING_MY_TURN] else the state changes to [ConnectionState.WAITING_FOR_OPPONENT]
      */
     fun receiveRefillBagMessage(message: RefillBagMessage) {
-        check(connectionState == ConnectionState.END_ROUND ||
-                connectionState == ConnectionState.WAITING_FOR_OPPONENT)
+        check(connectionState == ConnectionState.END_ROUND)
         val game = getCurrentGame(rootService)
 
         game.drawBag.clear()
@@ -364,6 +363,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (roundEnded) {
             updateConnectionState(ConnectionState.END_ROUND)
             sendRefillBagMessage()
+            return
         }
         val localName = client?.playerName
         val current = game.currentPlayerIndex
