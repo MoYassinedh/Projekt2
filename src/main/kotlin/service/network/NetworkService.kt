@@ -140,8 +140,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         game.botSpeed = botSpeed
         game.drawBag.clear()
         game.factories.forEach { it.clear() }
-        playerNames.forEach{ player -> player.playerType = PlayerType.ONLINE }
-        playerNames.first().playerType = PlayerType.LOCAL
 
         for (i in TileType.playableTiles()) {
             repeat(20) {
@@ -207,7 +205,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @throws IllegalStateException if it's not currently my turn.
      */
     fun sendSelectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>){
-        check(connectionState == ConnectionState.PLAYING_MY_TURN) { "not my turn" }
         requireMyTurn()
         val game = getCurrentGame(rootService)
 
@@ -226,10 +223,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * Function that receives the [SelectTileMessage] and updates the Connection State
      */
     fun receiveSelectTilesMessage(message: SelectTileMessage) {
-        check(
-            connectionState == ConnectionState.WAITING_FOR_OPPONENT ||
-                    connectionState == ConnectionState.SELECTED_TILES
-        ) { "Not expecting a draw now." }
+        resyncStateWithModel()
+        check(connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "Not expecting a draw now." }
         val game = getCurrentGame(rootService)
         val drawPile = if (message.location == -1){
             game.table
@@ -242,7 +237,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             rootService.playerActionService.draw(drawn, drawPile)
         }
 
-        updateConnectionState(ConnectionState.SELECTED_TILES)
+        updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
     }
 
 
@@ -254,7 +249,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun sendPlaceTilesMessage(selectedLine: Int){
         check(connectionState == ConnectionState.SELECTED_TILES) { "No Tiles Drawn yet." }
-        requireMyTurn()
         val row = when (selectedLine) {
             0 -> 0
             1 -> 1
@@ -280,7 +274,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * Function that receives the [PlaceTilesMessage] and updates the Connection State
      */
     fun receivePlaceTilesMessage(message: PlaceTilesMessage) {
-        check(connectionState == ConnectionState.SELECTED_TILES) { "Opponent hasn't selected tiles." }
+        check(connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "Opponent hasn't selected tiles." }
         if (message.row in 0..4) {
             rootService.playerActionService.selectPatternLine(message.row)
         } else {
@@ -289,6 +283,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = getCurrentGame(rootService)
         val roundEnded = game.factories.all { it.isEmpty() } && game.table.isEmpty()
         updateTurnStateFromGame(roundEnded)
+        resyncStateWithModel()
     }
 
     /**
@@ -400,6 +395,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     private fun requireMyTurn() {
         val me = client?.playerName ?: return
 
+        resyncStateWithModel()
+
         val game = getCurrentGame(rootService)
         val modelSaysMyTurn = game.players[game.currentPlayerIndex].name == me
         val stateSaysMyTurn = connectionState == ConnectionState.PLAYING_MY_TURN
@@ -407,6 +404,27 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         require(stateSaysMyTurn && modelSaysMyTurn || stateInMyTurn && modelSaysMyTurn) {
             "Not your turn (${if (!stateSaysMyTurn) "state" else "model"} mismatch)"
+        }
+    }
+
+    /**
+     * Private function to prevent bugs from Animations
+     */
+    private fun resyncStateWithModel() {
+        val me = client?.playerName ?: return
+        val game = getCurrentGame(rootService)
+        val currentName = game.players[game.currentPlayerIndex].name
+
+        val expected = when (connectionState) {
+            ConnectionState.END_ROUND, ConnectionState.SELECTED_TILES ->
+                return
+            else ->
+                if (currentName == me) ConnectionState.PLAYING_MY_TURN
+                else ConnectionState.WAITING_FOR_OPPONENT
+        }
+
+        if (connectionState != expected) {
+            updateConnectionState(expected)
         }
     }
 

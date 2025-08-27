@@ -106,7 +106,6 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
      */
     private fun checkMouseHandler(token: Tile, tokenView:TokenView){
         tokenView.onMouseClicked = {
-            if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
                 val onlineGame = rootService.networkService.client != null &&
                         rootService.networkService.connectionState != ConnectionState.DISCONNECTED
                 if (onlineGame) {
@@ -116,7 +115,6 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
                     rootService.playerActionService.draw(token,
                         getCurrentGame(rootService).table)
                 }
-            }
         }
     }
 
