@@ -107,6 +107,7 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
                 }
                 addToTokenMap(token, tokenView)
                 list[i][column, row] = tokenView
+
                 column++
                 if(column==list[i].columns)
                 {

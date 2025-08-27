@@ -85,8 +85,8 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
     fun addMouseHandler(){
         for(i in 0..patternLinesView.size-1) {
             patternLinesView[i].apply {
-                onMouseClicked = {
-                    if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+                if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+                    onMouseClicked = {
                         val onlineGame = rootService.networkService.client != null
                                 && rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
@@ -96,14 +96,14 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
                             rootService.playerActionService.selectPatternLine(i)
                         }
                     }
+                    onMouseEntered = { patternLinesView[i].visual = ColorVisual(255, 255, 255, 0.5) }
+                    onMouseExited = { patternLinesView[i].visual = ColorVisual(255, 255, 0, 0.0) }
                 }
-                onMouseEntered = { patternLinesView[i].visual = ColorVisual(255, 255, 255, 0.5) }
-                onMouseExited = { patternLinesView[i].visual = ColorVisual(255, 255, 0, 0.0) }
             }
         }
         floorLine.apply {
-            onMouseClicked = {
-                if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+            if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+                onMouseClicked = {
                     val onlineGame = rootService.networkService.client != null &&
                             rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
@@ -113,9 +113,9 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
                         rootService.playerActionService.pushAllToFloorLine()
                     }
                 }
+                onMouseEntered = { floorLine.visual = ColorVisual(255, 255, 255, 0.5) }
+                onMouseExited = { floorLine.visual = ColorVisual(255, 255, 0, 0.0) }
             }
-            onMouseEntered = { floorLine.visual = ColorVisual(255, 255, 255, 0.5) }
-            onMouseExited = { floorLine.visual = ColorVisual(255, 255, 0, 0.0) }
         }
     }
 

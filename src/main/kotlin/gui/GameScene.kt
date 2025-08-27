@@ -421,7 +421,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
      */
     override fun refreshAfterLoadGame() {
         val game = getCurrentGame(rootService)
-        removeComponents(bigBoard, smallBoard1, smallBoard2, smallBoard3)
+        removeComponents(bigBoard, smallBoard1, smallBoard2, smallBoard3, waiting)
         when(game.players.size) {
             2 -> { boards = mutableListOf(bigBoard, smallBoard1)
                 addComponents(bigBoard, smallBoard1)}
