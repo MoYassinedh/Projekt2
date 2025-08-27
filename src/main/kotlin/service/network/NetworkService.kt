@@ -5,7 +5,6 @@ import getCurrentGame
 import service.AbstractRefreshingService
 import service.RootService
 import edu.udo.cs.sopra.ntf.*
-import entity.PlayerType
 import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
@@ -296,6 +295,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.refillBag()
         val game = getCurrentGame(rootService)
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
+        fillFactory()
         updateTurnStateFromGame(roundEnded = false)
     }
 
@@ -308,6 +308,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         check(connectionState == ConnectionState.END_ROUND)
         val game = getCurrentGame(rootService)
         game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) })
+        fillFactory()
         updateTurnStateFromGame(roundEnded = false)
     }
 
@@ -349,11 +350,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * Private function to handle the states that have to be updated
      */
     private fun updateTurnStateFromGame(roundEnded: Boolean = false) {
+        val game = getCurrentGame(rootService)
         if (roundEnded) {
             updateConnectionState(ConnectionState.END_ROUND)
+            val me = client?.playerName ?: return
+            val nextStarter = game.players[game.currentPlayerIndex].name
+            if (me == nextStarter && connectionState == ConnectionState.END_ROUND) {
+                sendRefillBagMessage()
+            }
             return
         }
-        val game = getCurrentGame(rootService)
         val localName = client?.playerName
         val current = game.currentPlayerIndex
         val myTurn = game.players[current].name
