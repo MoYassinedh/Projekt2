@@ -376,10 +376,9 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val myTurn = game.players[current].name
         updateConnectionState(
             if (myTurn == localName) {
-                ConnectionState.WAITING_FOR_OPPONENT
-            } else {
-
                 ConnectionState.PLAYING_MY_TURN
+            } else {
+                ConnectionState.WAITING_FOR_OPPONENT
             }
         )
     }
