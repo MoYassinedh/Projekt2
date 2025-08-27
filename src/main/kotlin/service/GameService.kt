@@ -1,5 +1,6 @@
 package service
 
+import edu.udo.cs.sopra.ntf.ConnectionState
 import entity.AzulGame
 import entity.AzulHistory
 import entity.GameState
@@ -176,10 +177,14 @@ class GameService(private val rootService: RootService) : AbstractRefreshingServ
             game.gameState = GameState.ENDGAME
             onAllRefreshables { refreshAfterEndOfGame() }
         } else {
-            game.gameState = GameState.ENDOFROUND
-            clearFloorLines()
-            fillFactory()
-            onAllRefreshables { refreshAfterEndOfRound() }
+            val online = rootService.networkService.client != null &&
+                    rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+            if (online) {
+                onAllRefreshables { refreshAfterEndOfRound() }
+            } else {
+                fillFactory()
+                onAllRefreshables { refreshAfterEndOfRound() }
+            }
         }
     }
 
