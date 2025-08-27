@@ -297,7 +297,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.refillBag()
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
         fillFactory()
-        onAllRefreshables { refreshAfterEndOfRound() }
         updateTurnStateFromGame(roundEnded = false)
     }
 
@@ -315,7 +314,6 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         fillFactory()
 
-        onAllRefreshables { refreshAfterEndOfRound() }
         updateTurnStateFromGame(roundEnded = false)
     }
 
