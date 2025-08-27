@@ -264,7 +264,11 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             }
         }
 
-        animation.onFinished = {rootService.gameService.endOfTurn()}
+        animation.onFinished = {
+            if (!isOnline()) {
+                rootService.gameService.endOfTurn()
+            }
+        }
         this.playAnimation(animation)
 
     }
@@ -298,7 +302,11 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             }
         }
 
-        animation.onFinished = {rootService.gameService.endOfTurn()}
+        animation.onFinished = {
+            if (!isOnline()) {
+                rootService.gameService.endOfTurn()
+            }
+        }
         this.playAnimation(animation)
 
     }
@@ -390,6 +398,10 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             animation.onFinished = {rootService.botService.botSelect()}
         }
     }
+
+    private fun isOnline(): Boolean =
+        rootService.networkService.client != null &&
+        rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
     /**
      * This Refresh is called when one round has ended and
