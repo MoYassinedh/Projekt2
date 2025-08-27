@@ -56,7 +56,7 @@ class HardBot(private val rootService: RootService) {
         val copyState = state.deepCopy()
         move.simulateMove(copyState, enemy)
         val possibleMoves = rootService.botService.getAllPossibleMoves(copyState, !enemy)
-        if (depth == 0 || possibleMoves.isEmpty()) {
+        if (depth == 0 || possibleMoves.isEmpty() || move.patternLineIndex==-1) {
             return calculateImmediateReward(copyState)
         }
         var a = alpha
@@ -99,43 +99,42 @@ class HardBot(private val rootService: RootService) {
         val patternLines = player.board.patternLines
         var reward = 0.0
 
-        val tileIndices = rootService.gameService.fillWalls(state, true)
+        val tileIndices = rootService.gameService.fillWalls(state)
         val newTileIndices = tileIndices[player]
         val playerRoundScore = getRoundScore(player.board, newTileIndices)
         val opponentIndices = tileIndices[otherPlayer]
         val opponentRoundScore = getRoundScore(otherPlayer.board, opponentIndices)
 
+        // wall + floorLine:
+
         reward += (1.5 * playerRoundScore) - (0.5 * opponentRoundScore)
 
         reward += (0.8 * getEndScore(wall)) - (0.2 * getEndScore(otherWall))
 
-        // +3 for each tile in a middle-place
-//        wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
-//            if (tile != null && horizontally in 1..3 && vertical in 1..3) {
-//                reward += 0.1*3
-//            }
-//        }}
-//
-//        // patternLines:
-//
-//        // +3 if the tile of a started line will be in a middle-place on the wall
-//        patternLines.forEach { line ->
-//            if (line.isNotEmpty()) {
-//                if (line.size in 2..4 && wallTemplate[line.size-1].indexOf(line.peek().tileType) in 1..3) {
-//                    reward += 0.1*3
-//                }
-//            }
-//        }
+        // +0.1 for each tile in a middle-place
+        wall.forEachIndexed { horizontally, line -> line.forEachIndexed { vertical, tile ->
+            if (tile != null && horizontally in 1..3 && vertical in 1..3) {
+                reward += 0.1
+            }
+        }}
 
-//        // +2 for each longer line, which got at least 2 tiles
-//        patternLines.forEach { line ->
-//            if (line.size == 3 && line.remainingCapacity() == 1) {
-//                reward += 2
-//            }
-//            if (line.size in 4..5 && line.remainingCapacity() in 1..2) {
-//                reward += 2
-//            }
-//        }
+        // +1 for firstPlayerTile in the floorLine (so being the first to make a good move from the table
+        // is less punishing, and you can be the first to make a good move in the coming round)
+        // the reward for getting the firstPlayerTile is still reduced by 0,5 but not 1,5 anymore
+        if (player.board.floorLine.contains(Tile(TileType.STARTINGPLAYER))) {
+            reward += 1
+        }
+
+        // patternLines:
+
+        // +0.1 if the tile of a started line will be in a middle-place on the wall
+        patternLines.forEach { line ->
+            if (line.isNotEmpty()) {
+                if (line.size in 2..4 && wallTemplate[line.size-1].indexOf(line.peek().tileType) in 1..3) {
+                    reward += 0.1
+                }
+            }
+        }
 
         // bonus for each neighbor the tileType in the line will have on the wall
         patternLines.forEach { line ->
@@ -147,7 +146,22 @@ class HardBot(private val rootService: RootService) {
         // bonus for number of tiles of same type in wall
         patternLines.forEach { line ->
             if (line.isNotEmpty()) {
-                reward += 0.2 * countSameTileInTheWall(line.peek(), wall)
+                when (countSameTileInTheWall(line.peek().tileType, wall)) {
+                    1 -> reward += 0.2
+                    2 -> reward += 0.6
+                    3 -> reward += 1
+                    4 -> reward += 1.4
+                }
+            }
+        }
+        TileType.entries.forEach { tileType ->
+            if (tileType != TileType.STARTINGPLAYER) {
+                when (countSameTileInTheWall(tileType, wall)) {
+                    2 -> reward += 0.4
+                    3 -> reward += 1.3
+                    4 -> reward += 2
+                    5 -> reward += 4
+                }
             }
         }
 
@@ -162,20 +176,29 @@ class HardBot(private val rootService: RootService) {
         for (i in 0 until patternLines.size) {
             reward += patternLines[i].size.toDouble() / (i + 1)
         }
+
+        // bonus for completed pattern lines
+        // ( .isEmpty() because each completed line will be empty after fillWalls() )
+        patternLines.forEach { line ->
+            if (line.isEmpty()) {
+                reward += 0.6
+            }
+        }
+
         return reward
     }
 
     /**
      * count number of tiles of same type in the wall
-     * @param tile Tile to be counted
+     * @param tileType TileType to be counted
      * @param wall Wall of player in which the tiles will be searched
      * @return number of tiles of same type in the wall
      */
-    private fun countSameTileInTheWall(tile: Tile, wall: Array<Array<Tile?>>): Int {
+    private fun countSameTileInTheWall(tileType: TileType, wall: Array<Array<Tile?>>): Int {
         var count = 0
         for (line in wall) {
             for (wallTile in line) {
-                if (wallTile == tile) {
+                if (wallTile != null && wallTile.tileType == tileType) {
                     count += 1
                 }
             }
