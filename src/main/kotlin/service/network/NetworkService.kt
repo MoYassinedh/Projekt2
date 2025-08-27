@@ -292,7 +292,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * @throws IllegalStateException if it's not currently my turn.
      */
     fun sendRefillBagMessage() {
-        check(connectionState == ConnectionState.END_ROUND) { "Round not finished yet." }
+        check(connectionState == ConnectionState.END_ROUND||
+                connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "Round not finished yet." }
         val game = getCurrentGame(rootService)
         rootService.gameService.refillBag()
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
@@ -306,8 +307,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * to [ConnectionState.PLAYING_MY_TURN] else the state changes to [ConnectionState.WAITING_FOR_OPPONENT]
      */
     fun receiveRefillBagMessage(message: RefillBagMessage) {
-        check(connectionState == ConnectionState.END_ROUND ||
-                connectionState == ConnectionState.WAITING_FOR_OPPONENT)
+        check(connectionState == ConnectionState.END_ROUND)
         val game = getCurrentGame(rootService)
 
         game.drawBag.clear()
