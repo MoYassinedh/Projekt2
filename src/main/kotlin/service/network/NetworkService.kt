@@ -5,7 +5,6 @@ import getCurrentGame
 import service.AbstractRefreshingService
 import service.RootService
 import edu.udo.cs.sopra.ntf.*
-import entity.PlayerType
 import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
@@ -262,11 +261,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } else {
             rootService.playerActionService.pushAllToFloorLine()
         }
-
+        rootService.gameService.endOfTurn()
         client?.sendGameActionMessage(PlaceTilesMessage(row))
 
         val game = getCurrentGame(rootService)
-        val roundEnded = game.factories.all { it.isEmpty() } && game.table.isEmpty()
+        val roundEnded = (game.gameState == entity.GameState.ENDOFROUND)
         updateTurnStateFromGame(roundEnded)
     }
 
@@ -280,8 +279,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } else {
             rootService.playerActionService.pushAllToFloorLine()
         }
+
+        rootService.gameService.endOfTurn()
+
         val game = getCurrentGame(rootService)
-        val roundEnded = game.factories.all { it.isEmpty() } && game.table.isEmpty()
+        val roundEnded = (game.gameState == entity.GameState.ENDOFROUND)
         updateTurnStateFromGame(roundEnded)
         resyncStateWithModel()
     }
@@ -293,9 +295,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun sendRefillBagMessage() {
         check(connectionState == ConnectionState.END_ROUND) { "Round not finished yet." }
-        rootService.gameService.refillBag()
         val game = getCurrentGame(rootService)
+        rootService.gameService.refillBag()
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
+        fillFactory()
+        onAllRefreshables { refreshAfterEndOfRound() }
         updateTurnStateFromGame(roundEnded = false)
     }
 
@@ -307,7 +311,13 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     fun receiveRefillBagMessage(message: RefillBagMessage) {
         check(connectionState == ConnectionState.END_ROUND)
         val game = getCurrentGame(rootService)
+
+        game.drawBag.clear()
         game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) })
+
+        fillFactory()
+
+        onAllRefreshables { refreshAfterEndOfRound() }
         updateTurnStateFromGame(roundEnded = false)
     }
 
@@ -349,11 +359,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      * Private function to handle the states that have to be updated
      */
     private fun updateTurnStateFromGame(roundEnded: Boolean = false) {
+        val game = getCurrentGame(rootService)
         if (roundEnded) {
             updateConnectionState(ConnectionState.END_ROUND)
+            val me = client?.playerName ?: return
+            val nextStarter = game.players[game.currentPlayerIndex].name
+            if (me == nextStarter) {
+                sendRefillBagMessage()
+            }
             return
         }
-        val game = getCurrentGame(rootService)
         val localName = client?.playerName
         val current = game.currentPlayerIndex
         val myTurn = game.players[current].name
