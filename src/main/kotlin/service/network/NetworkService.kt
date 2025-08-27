@@ -8,6 +8,7 @@ import edu.udo.cs.sopra.ntf.*
 import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
+import kotlin.math.round
 
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
@@ -265,7 +266,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         client?.sendGameActionMessage(PlaceTilesMessage(row))
 
         val game = getCurrentGame(rootService)
-        updateTurnStateFromGame(game.drawBag.isEmpty())
+        val roundEnded = game.drawBag.isEmpty() && game.factories.isEmpty() && game.table.isEmpty()
+        updateTurnStateFromGame(roundEnded)
     }
 
     /**
@@ -282,7 +284,8 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         rootService.gameService.endOfTurn()
 
         val game = getCurrentGame(rootService)
-        updateTurnStateFromGame(game.drawBag.isEmpty())
+        val roundEnded = game.drawBag.isEmpty() && game.factories.isEmpty() && game.table.isEmpty()
+        updateTurnStateFromGame(roundEnded)
         resyncStateWithModel()
     }
 
@@ -360,7 +363,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     private fun updateTurnStateFromGame(roundEnded: Boolean = false) {
         val game = getCurrentGame(rootService)
-        if (game.drawBag.isEmpty() && game.factories.isEmpty() && game.table.isEmpty()) {
+        if (roundEnded) {
             updateConnectionState(ConnectionState.END_ROUND)
             sendRefillBagMessage()
         }
