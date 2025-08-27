@@ -362,7 +362,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     private fun updateTurnStateFromGame(roundEnded: Boolean = false) {
         val game = getCurrentGame(rootService)
         if (roundEnded) {
-            ConnectionState.END_ROUND
+            updateConnectionState(ConnectionState.END_ROUND)
             sendRefillBagMessage()
         }
         val localName = client?.playerName
