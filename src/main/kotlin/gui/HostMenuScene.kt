@@ -214,4 +214,22 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
         player3Name.isDisabled = true
         player4Name.isDisabled = true
     }
+
+    override fun refreshAfterJoinedOnlineGame(playerName: String) {
+        playersJoined += 1
+        when (playersJoined) {
+            1 -> {
+                player2Name.isVisible = true
+                player2Name.text = playerName
+                player2Turn.isVisible = true}
+            2 -> {
+                player3Name.isVisible = true
+                player3Name.text = playerName
+                player3Turn.isVisible = true}
+            3 -> {
+                player4Name.isVisible = true
+                player4Name.text = playerName
+                player4Turn.isVisible = true}
+        }
+    }
 }
