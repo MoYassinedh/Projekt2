@@ -223,7 +223,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun receiveSelectTilesMessage(message: SelectTileMessage) {
         resyncStateWithModel()
-        check(connectionState == ConnectionState.WAITING_FOR_OPPONENT) { "Not expecting a draw now." }
+        requireMyTurn()
         val game = getCurrentGame(rootService)
         val drawPile = if (message.location == -1){
             game.table
