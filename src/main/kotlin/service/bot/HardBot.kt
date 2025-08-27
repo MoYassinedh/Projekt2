@@ -56,7 +56,7 @@ class HardBot(private val rootService: RootService) {
         val copyState = state.deepCopy()
         move.simulateMove(copyState, enemy)
         val possibleMoves = rootService.botService.getAllPossibleMoves(copyState, !enemy)
-        if (depth == 0 || possibleMoves.isEmpty()) {
+        if (depth == 0 || possibleMoves.isEmpty() || move.patternLineIndex==-1) {
             return calculateImmediateReward(copyState)
         }
         var a = alpha
