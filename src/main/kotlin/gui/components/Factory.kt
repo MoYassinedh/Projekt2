@@ -93,7 +93,15 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
                 val token = listOfFactories[i][j]
                 val tokenView = findTokenView(token)
                 tokenView.onMouseClicked = {
-                    checkMouseHandler(token,listOfFactories[i])
+                    val onlineGame = rootService.networkService.client != null &&
+                            rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+
+                    if (onlineGame) {
+                        rootService.networkService.sendSelectTilesMessage(token,
+                            listOfFactories[i])
+                    } else {
+                        rootService.playerActionService.draw(token, listOfFactories[i])
+                    }
                 }
                 addToTokenMap(token, tokenView)
                 list[i][column, row] = tokenView
