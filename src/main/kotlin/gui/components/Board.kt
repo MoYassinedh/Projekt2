@@ -5,7 +5,6 @@ import entity.Board
 import entity.PlayerType
 import entity.Tile
 import entity.TileType
-import getCurrentGame
 import getCurrentPlayer
 import service.RootService
 import tools.aqua.bgw.animation.DelayAnimation
@@ -86,38 +85,54 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         for(i in 0..patternLinesView.size-1) {
             patternLinesView[i].apply {
                 onMouseClicked = {
-                    if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
-                        val onlineGame = rootService.networkService.client != null
-                                && rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+                    val onlineGame = rootService.networkService.client != null
+                            && rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
-                        if (onlineGame) {
-                            rootService.networkService.sendPlaceTilesMessage(i)
-                        } else {
-                            rootService.playerActionService.selectPatternLine(i)
-                        }
+                    if (onlineGame) {
+                        rootService.networkService.sendPlaceTilesMessage(i)
+                    } else {
+                        rootService.playerActionService.selectPatternLine(i)
                     }
                 }
                 onMouseEntered = { patternLinesView[i].visual = ColorVisual(255, 255, 255, 0.5) }
                 onMouseExited = { patternLinesView[i].visual = ColorVisual(255, 255, 0, 0.0) }
+
             }
         }
         floorLine.apply {
             onMouseClicked = {
-                if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
-                    val onlineGame = rootService.networkService.client != null &&
-                            rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+                val onlineGame = rootService.networkService.client != null &&
+                        rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
-                    if (onlineGame) {
-                        rootService.networkService.sendPlaceTilesMessage(-1)
-                    } else {
-                        rootService.playerActionService.pushAllToFloorLine()
-                    }
+                if (onlineGame) {
+                    rootService.networkService.sendPlaceTilesMessage(-1)
+                } else {
+                    rootService.playerActionService.pushAllToFloorLine()
                 }
             }
             onMouseEntered = { floorLine.visual = ColorVisual(255, 255, 255, 0.5) }
             onMouseExited = { floorLine.visual = ColorVisual(255, 255, 0, 0.0) }
         }
+
     }
+
+    /**
+     * calls the corresponding method for a patter line with index [i] or a floor line with index -1
+     */
+    private fun selected(i : Int){
+        val onlineGame = rootService.networkService.client != null
+                && rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+
+        if (onlineGame) {
+            rootService.networkService.sendPlaceTilesMessage(i)
+        } else if (i in 0..4){
+            rootService.playerActionService.selectPatternLine(i)
+        }
+        else{
+            rootService.playerActionService.pushAllToFloorLine()
+        }
+    }
+
 
     /**
      * Removes Mouse-Events from all patternLines and floorLine
@@ -126,10 +141,6 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
         for(i in 0..patternLinesView.size-1) {
             patternLinesView[i].apply {
                 onMouseClicked = {
-                    if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
-                        getCurrentGame(rootService).let {
-                            rootService.playerActionService.selectPatternLine(i) }
-                    }
                 }
                 patternLinesView[i].visual = ColorVisual(255, 255, 0, 0.0)
                 onMouseEntered = {}

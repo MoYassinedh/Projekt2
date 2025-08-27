@@ -93,20 +93,19 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
                 val token = listOfFactories[i][j]
                 val tokenView = findTokenView(token)
                 tokenView.onMouseClicked = {
-                    if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)){
-                        val onlineGame = rootService.networkService.client != null &&
-                                rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+                    val onlineGame = rootService.networkService.client != null &&
+                            rootService.networkService.connectionState != ConnectionState.DISCONNECTED
 
-                        if (onlineGame) {
-                            rootService.networkService.sendSelectTilesMessage(token,
-                                listOfFactories[i])
-                        } else {
-                            rootService.playerActionService.draw(token, listOfFactories[i])
-                        }
+                    if (onlineGame) {
+                        rootService.networkService.sendSelectTilesMessage(token,
+                            listOfFactories[i])
+                    } else {
+                        rootService.playerActionService.draw(token, listOfFactories[i])
                     }
                 }
                 addToTokenMap(token, tokenView)
                 list[i][column, row] = tokenView
+
                 column++
                 if(column==list[i].columns)
                 {
@@ -150,6 +149,25 @@ class Factory(posX:Int, posY:Int, numberPlayers: Int, val rootService: RootServi
                 index = tokenMapList.size
             }
             index++
+        }
+    }
+
+    /**
+     * calls the corresponding method for a tile selected from factory
+     */
+    private fun checkMouseHandler(token: Tile, factory : MutableList<Tile>) {
+        if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+            val onlineGame = rootService.networkService.client != null &&
+                    rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+
+            if (onlineGame) {
+                rootService.networkService.sendSelectTilesMessage(
+                    token,
+                    factory
+                )
+            } else {
+                rootService.playerActionService.draw(token, factory)
+            }
         }
     }
 }

@@ -18,15 +18,19 @@ class HardBot(private val rootService: RootService) {
      * driver function to execute greedy moves.
      * evaluates all possible moves and executes the move with the highest reward.
      */
-    fun greedyMove(possibleMoves:  MutableList<Move>): Move {
+    fun greedyMove(possibleMoves: MutableList<Move>): Move {
         val currentClient = rootService.gameHistory
         val moveValues = mutableListOf<Double>()
 
         checkNotNull(currentClient)
 
         for (move in possibleMoves) {
-            moveValues.add(evaluateMove(getCurrentGame(rootService), move,
-                3, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY))
+            moveValues.add(
+                evaluateMove(
+                    getCurrentGame(rootService), move,
+                    3, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY
+                )
+            )
         }
         println("score: ${moveValues.max()}, index: ${moveValues.indexOf(moveValues.max())}")
         return possibleMoves[moveValues.indexOf(moveValues.max())]
@@ -42,11 +46,13 @@ class HardBot(private val rootService: RootService) {
      *
      * @return the total reward of executing the move
      */
-    fun evaluateMove(state: AzulGame,
-                     move: Move, depth: Int,
-                     alpha: Double = Double.NEGATIVE_INFINITY,
-                     beta : Double = Double.POSITIVE_INFINITY,
-                     enemy: Boolean = false): Double {
+    fun evaluateMove(
+        state: AzulGame,
+        move: Move, depth: Int,
+        alpha: Double = Double.NEGATIVE_INFINITY,
+        beta: Double = Double.POSITIVE_INFINITY,
+        enemy: Boolean = false
+    ): Double {
         val copyState = state.deepCopy()
         move.simulateMove(copyState, enemy)
         val possibleMoves = rootService.botService.getAllPossibleMoves(copyState, !enemy)
@@ -55,7 +61,7 @@ class HardBot(private val rootService: RootService) {
         }
         var a = alpha
         var b = beta
-        var value : Double
+        var value: Double
         if (!enemy) {
             value = Double.POSITIVE_INFINITY
             for (nextMove in possibleMoves) {
@@ -86,7 +92,7 @@ class HardBot(private val rootService: RootService) {
      */
     fun calculateImmediateReward(state: AzulGame): Double {
         val player = state.players[state.currentPlayerIndex]
-        val otherPlayer = state.players[1-state.currentPlayerIndex]
+        val otherPlayer = state.players[1 - state.currentPlayerIndex]
         val wall = player.board.wall
         val otherWall = otherPlayer.board.wall
 
@@ -95,9 +101,9 @@ class HardBot(private val rootService: RootService) {
 
         val tileIndices = rootService.gameService.fillWalls(state)
         val newTileIndices = tileIndices[player]
-        val playerRoundScore = getRoundScore(player.board,newTileIndices)
+        val playerRoundScore = getRoundScore(player.board, newTileIndices)
         val opponentIndices = tileIndices[otherPlayer]
-        val opponentRoundScore = getRoundScore(otherPlayer.board,opponentIndices)
+        val opponentRoundScore = getRoundScore(otherPlayer.board, opponentIndices)
 
         // wall + floorLine:
 
@@ -133,7 +139,7 @@ class HardBot(private val rootService: RootService) {
         // bonus for each neighbor the tileType in the line will have on the wall
         patternLines.forEach { line ->
             if (line.isNotEmpty()) {
-                reward += 0.5 * countNeighborsInTheWall(line.peek().tileType, line.size-1, wall)
+                reward += 0.5 * countNeighborsInTheWall(line.peek().tileType, line.size - 1, wall)
             }
         }
 
@@ -162,7 +168,7 @@ class HardBot(private val rootService: RootService) {
         // bonus for vertical line
         patternLines.forEach { line ->
             if (line.isNotEmpty()) {
-                reward += 0.35 * countColumn(line.peek(), wall,line.size-1)
+                reward += 0.35 * countColumn(line.peek(), wall, line.size - 1)
             }
         }
 
