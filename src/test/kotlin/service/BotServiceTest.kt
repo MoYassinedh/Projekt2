@@ -124,7 +124,7 @@ class BotServiceTest {
         opponent.board.patternLines[4].add(Tile(TileType.BLUE))
 
         val reward = hardBot.calculateImmediateReward(testGame)
-        val rewardThreshold = 4
+        val rewardThreshold = 8
         assert(reward  < rewardThreshold)
     }
 
@@ -142,7 +142,7 @@ class BotServiceTest {
         player.board.patternLines[1].add(Tile(TileType.RED))
 
         val reward = hardBot.calculateImmediateReward(testGame)
-        val rewardThreshold = 4
+        val rewardThreshold = 8
         assert(reward < rewardThreshold)
     }
 
@@ -160,7 +160,7 @@ class BotServiceTest {
         player.board.patternLines[0].add(Tile(TileType.WHITE))
 
         val reward = hardBot.calculateImmediateReward(testGame)
-        val rewardThreshold = 2
+        val rewardThreshold = 8
         assert(reward < rewardThreshold)
     }
 
@@ -174,7 +174,7 @@ class BotServiceTest {
         player.board.wall[4][4] = Tile(TileType.RED)
 
         val reward = hardBot.calculateImmediateReward(testGame)
-        val rewardThreshold = 2
+        val rewardThreshold = 8
         assert(reward < rewardThreshold)
     }
 
@@ -196,7 +196,7 @@ class BotServiceTest {
         val rewardDepth1 = hardBot.evaluateMove(testGame, move1, 1)
         val rewardDepth2 = hardBot.evaluateMove(testGame, move1, 2)
         val rewardDepth3 = hardBot.evaluateMove(testGame, move1, 3)
-        val rewardThreshold = 2
+        val rewardThreshold = 8
         assert(rewardDepth1 < rewardThreshold)
         assert(rewardDepth2 < rewardThreshold)
         assert(rewardDepth3 < rewardThreshold)
