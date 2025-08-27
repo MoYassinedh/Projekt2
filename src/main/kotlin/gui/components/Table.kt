@@ -79,8 +79,7 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
             tokenMapList.add(BidirectionalMap())
         }
 
-        for(i in 0..columns-1)
-        {
+        for(i in 0..columns-1){
             for(j in 0..rows-1){
                 this[i,j] = transparent
             }
@@ -91,29 +90,13 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
         for(i in 0..table.size-1) {
             val token = table[i]
             val tokenView = when (token.tileType) {
-                TileType.BLUE -> TokenView(
-                    width = 45, height = 45, visual = (ImageVisual("FlieseBlau.png"))
-                )
-
-                TileType.YELLOW -> TokenView(
-                    width = 45, height = 45, visual = (ImageVisual("FlieseGelb.png"))
-                )
-
-                TileType.RED -> TokenView(
-                    width = 45, height = 45, visual = (ImageVisual("FlieseRot.png"))
-                )
-
-                TileType.BLACK -> TokenView(
-                    width = 45, height = 45, visual = (ImageVisual("FlieseSchwarz.png"))
-                )
-
-                TileType.WHITE -> TokenView(
-                    width = 45, height = 45, visual = (ImageVisual("FlieseHellblau.png"))
-                )
-
+                TileType.BLUE -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseBlau.png")))
+                TileType.YELLOW -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseGelb.png")))
+                TileType.RED -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseRot.png")))
+                TileType.BLACK -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseSchwarz.png")))
+                TileType.WHITE -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseHellblau.png")))
                 TileType.STARTINGPLAYER -> TokenView(
-                    width = 45, height = 45, visual = (ImageVisual("FlieseStartspieler.png"))
-                )
+                    width = 45, height = 45, visual = (ImageVisual("FlieseStartspieler.png")))
             }
             this[column, row] = tokenView
             var index=0
@@ -123,19 +106,9 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
                 }
                 index++
             }
-            tokenView.onMouseClicked = {
-                if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
-                    val onlineGame = rootService.networkService.client != null &&
-                            rootService.networkService.connectionState != ConnectionState.DISCONNECTED
-                    if (onlineGame) {
-                        rootService.networkService.sendSelectTilesMessage(token,
-                            getCurrentGame(rootService).table)
-                    } else {
-                        rootService.playerActionService.draw(token,
-                            getCurrentGame(rootService).table)
-                    }
-                }
-            }
+
+            checkMouseHandler(token, tokenView)
+
             row++
             if(row==this.rows)
             {
@@ -145,4 +118,19 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
         }
     }
 
+    private fun checkMouseHandler(token: Tile, tokenView:TokenView){
+        tokenView.onMouseClicked = {
+            if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
+                val onlineGame = rootService.networkService.client != null &&
+                        rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+                if (onlineGame) {
+                    rootService.networkService.sendSelectTilesMessage(token,
+                        getCurrentGame(rootService).table)
+                } else {
+                    rootService.playerActionService.draw(token,
+                        getCurrentGame(rootService).table)
+                }
+            }
+        }
+    }
 }
