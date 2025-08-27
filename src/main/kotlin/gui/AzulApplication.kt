@@ -58,7 +58,15 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
             hostMenuScene.difficulty1.selectedItem = difficulty1.selectedItem
             val sessionID = sessionIDField.text
             rootService.networkService.hostGame(secret="fliese25", name=playerLabel.text.trim(), sessionID=sessionID)
-            hostMenuScene.players.add(Player(playerLabel.text.trim(), PlayerType.ONLINE))
+            if(toggle1Button.isSelected){
+                when(difficulty1.selectedItem){
+                    "Easy" -> hostMenuScene.players.add(Player(playerLabel.text.trim(), PlayerType.EASYBOT))
+                    else -> hostMenuScene.players.add(Player(playerLabel.text.trim(), PlayerType.HARDBOT))
+                }
+            }
+            else{
+                hostMenuScene.players.add(Player(playerLabel.text.trim(), PlayerType.ONLINE))
+            }
 
             rootService.waitForState(ConnectionState.WAITING_FOR_GUEST)
 
