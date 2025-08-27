@@ -1,5 +1,6 @@
 package service.bot
 
+import edu.udo.cs.sopra.ntf.ConnectionState
 import entity.AzulGame
 import entity.GameState
 import entity.Move
@@ -38,11 +39,20 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
         }
         println("${currentPlayer.name} $move")
         val drawTile = Tile(move.tileType)
-        val drawPile : MutableList<Tile> = when (move.drawPileIndex) {
+        val onlineGame = rootService.networkService.client != null &&
+                rootService.networkService.connectionState != ConnectionState.DISCONNECTED
+
+        val drawPile: MutableList<Tile> = when (move.drawPileIndex) {
             0 -> currentGame.table
-            else ->  currentGame.factories[move.drawPileIndex-1]
+            else -> currentGame.factories[move.drawPileIndex - 1]
         }
-        rootService.playerActionService.draw(drawTile, drawPile)
+
+        if (!onlineGame) {
+            rootService.playerActionService.draw(drawTile, drawPile)
+        }
+        else{
+            rootService.networkService.sendSelectTilesMessage(drawTile, drawPile)
+        }
     }
 
     /**
@@ -50,9 +60,21 @@ open class BotService(val rootService: RootService): AbstractRefreshingService()
      */
     fun botSelect() {
         check(getCurrentGame(rootService).gameState == GameState.TILEDRAWN)
+        val onlineGame = rootService.networkService.client != null &&
+                rootService.networkService.connectionState != ConnectionState.DISCONNECTED
         when (val patternLine = move.patternLineIndex) {
-            0, 1, 2, 3, 4 -> rootService.playerActionService.selectPatternLine(patternLine)
-            -1 -> rootService.playerActionService.pushAllToFloorLine()
+            0, 1, 2, 3, 4 -> if (!onlineGame){
+                rootService.playerActionService.selectPatternLine(patternLine)
+            }
+            else{
+                rootService.networkService.sendPlaceTilesMessage(move.patternLineIndex)
+            }
+            -1 -> if (!onlineGame){
+                rootService.playerActionService.pushAllToFloorLine()
+            }
+            else{
+                rootService.networkService.sendPlaceTilesMessage(move.patternLineIndex)
+            }
             else -> throw IllegalArgumentException("Index neither pattern line nor floorLine")
         }
     }
