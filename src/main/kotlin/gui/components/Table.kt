@@ -78,7 +78,6 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
         repeat(20){
             tokenMapList.add(BidirectionalMap())
         }
-
         for(i in 0..columns-1){
             for(j in 0..rows-1){
                 this[i,j] = transparent
@@ -89,26 +88,10 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
         var column=0
         for(i in 0..table.size-1) {
             val token = table[i]
-            val tokenView = when (token.tileType) {
-                TileType.BLUE -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseBlau.png")))
-                TileType.YELLOW -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseGelb.png")))
-                TileType.RED -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseRot.png")))
-                TileType.BLACK -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseSchwarz.png")))
-                TileType.WHITE -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseHellblau.png")))
-                TileType.STARTINGPLAYER -> TokenView(
-                    width = 45, height = 45, visual = (ImageVisual("FlieseStartspieler.png")))
-            }
+            val tokenView =findTokenView(token)
             this[column, row] = tokenView
-            var index=0
-            while(index < tokenMapList.size-1) {
-                if(tokenMapList[index].add(token, tokenView)){
-                    index = tokenMapList.size
-                }
-                index++
-            }
-
+            addToTokenMap(token , tokenView)
             checkMouseHandler(token, tokenView)
-
             row++
             if(row==this.rows)
             {
@@ -118,6 +101,9 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
         }
     }
 
+    /**
+     * calls the corresponding method for a tile selected from table
+     */
     private fun checkMouseHandler(token: Tile, tokenView:TokenView){
         tokenView.onMouseClicked = {
             if (getCurrentPlayer(rootService).playerType in listOf(PlayerType.ONLINE, PlayerType.LOCAL)) {
@@ -131,6 +117,38 @@ class Table (posX:Int, posY:Int, val rootService: RootService): GridPane<TokenVi
                         getCurrentGame(rootService).table)
                 }
             }
+        }
+    }
+
+    /**
+     * find the corresponding token view to a specific token
+     *
+     * @param token
+     */
+    private fun findTokenView(token : Tile): TokenView {
+        return when(token.tileType) {
+            TileType.BLUE -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseBlau.png")))
+            TileType.YELLOW -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseGelb.png")))
+            TileType.RED -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseRot.png")))
+            TileType.BLACK -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseSchwarz.png")))
+            TileType.WHITE -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseHellblau.png")))
+            else -> TokenView(width = 45, height = 45, visual = (ImageVisual("FlieseStartspieler.png")))
+        }
+    }
+
+    /**
+     * adds a relation of a token and a token view to the token map
+     *
+     * @param token
+     * @param tokenView
+     */
+    private fun addToTokenMap(token: Tile , tokenView: TokenView){
+        var index=0
+        while(index < tokenMapList.size-1) {
+            if(tokenMapList[index].add(token, tokenView)){
+                index = tokenMapList.size
+            }
+            index++
         }
     }
 }
