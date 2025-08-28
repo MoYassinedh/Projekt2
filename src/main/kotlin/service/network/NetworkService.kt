@@ -5,9 +5,13 @@ import getCurrentGame
 import service.AbstractRefreshingService
 import service.RootService
 import edu.udo.cs.sopra.ntf.*
+import entity.PlayerType
 import edu.udo.cs.sopra.ntf.Tile as NetTile
 import entity.Tile
 import entity.TileType
+import getCurrentPlayer
+import java.util.Timer
+import java.util.TimerTask
 
 /**
  * Service layer class that realizes the necessary logic for sending and receiving messages
@@ -21,12 +25,18 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     var client: AzulNetworkClient? = null
         private set
 
+    lateinit var joinedPlayer: Player
+
     /**
      * current state of the connection in a network game.
      */
     var connectionState: ConnectionState = ConnectionState.DISCONNECTED
         private set
 
+    /**
+     * Flag for setting the host
+     */
+    var isHost = false
 
     /**
      * Connects to server and creates a new game session.
@@ -78,6 +88,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (!connect(secret, player.name)) {
             error("Connection failed")
         }
+        joinedPlayer = player
         updateConnectionState(ConnectionState.CONNECTED)
 
         client?.joinGame(sessionID, "Hello!")
@@ -133,7 +144,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
     fun startNewHostedGame(playerNames: List<Player>, randomOrder: Boolean, botSpeed : Int = 0) {
         check(connectionState == ConnectionState.WAITING_FOR_GUEST)
         { "currently not prepared to start a new hosted game." }
-
+        isHost = true
         rootService.gameService.startNewGame(playerNames, randomOrder)
         val game = getCurrentGame(rootService)
         game.botSpeed = botSpeed
@@ -162,6 +173,14 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } else {
             updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
         }
+        val currentPlayer = getCurrentPlayer(rootService)
+        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
+            Timer().schedule(object : TimerTask() {
+                override fun run() {
+                    rootService.botService.botMove()
+                }
+            }, 20) // 20 ms delay to let UI render and table initialize
+        }
     }
 
     /**
@@ -175,9 +194,11 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
                     connectionState == ConnectionState.WAITING_FOR_INIT
         )
         { "currently not possible to initialize a game." }
-
+        val index = message.playerNames.indexOf(joinedPlayer.name)
+        val players = message.playerNames.map { Player(it) }
+        players[index].playerType = joinedPlayer.playerType
         rootService.gameService.startNewGame(
-            message.playerNames.map { Player(it) },
+            players,
             randomOrder = false
         )
 
@@ -195,6 +216,16 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         } else {
             updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
         }
+
+//        val currentPlayer = getCurrentPlayer(rootService)
+//
+//        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
+//            Timer().schedule(object : TimerTask() {
+//                override fun run() {
+//                    rootService.botService.botMove()
+//                }
+//            }, 20) // 20 ms delay to let UI render and table initialize
+//        }
     }
 
 
@@ -213,6 +244,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
         rootService.playerActionService.draw(drawnTile, drawPile)
         val message = SelectTileMessage(location, drawnTile.tileType.toNetTile())
+        println("Selected Tile: ${drawnTile.tileType.toNetTile()}")
 
         client?.sendGameActionMessage(message)
         updateConnectionState(ConnectionState.SELECTED_TILES)
@@ -235,6 +267,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (drawn != null) {
             rootService.playerActionService.draw(drawn, drawPile)
         }
+
 
         updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
     }
@@ -263,6 +296,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
         rootService.gameService.endOfTurn()
         client?.sendGameActionMessage(PlaceTilesMessage(row))
+        print("Send Tile: $row")
 
         val game = getCurrentGame(rootService)
         val roundEnded = (game.gameState == entity.GameState.ENDOFROUND)
@@ -297,6 +331,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         check(connectionState == ConnectionState.END_ROUND) { "Round not finished yet." }
         val game = getCurrentGame(rootService)
         rootService.gameService.refillBag()
+        println("Refillbag : ${game.drawBag}")
         client?.sendGameActionMessage(RefillBagMessage(game.drawBag.map { it.tileType.toNetTile() }))
         fillFactory()
         onAllRefreshables { refreshAfterEndOfRound() }
@@ -314,7 +349,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
 
         game.drawBag.clear()
         game.drawBag.addAll(message.bag.map { Tile(it.toEntityTileType()) })
-
+        game.discardBag.clear()
         fillFactory()
 
         onAllRefreshables { refreshAfterEndOfRound() }
@@ -362,9 +397,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         val game = getCurrentGame(rootService)
         if (roundEnded) {
             updateConnectionState(ConnectionState.END_ROUND)
-            val me = client?.playerName ?: return
-            val nextStarter = game.players[game.currentPlayerIndex].name
-            if (me == nextStarter) {
+            if (isHost){
                 sendRefillBagMessage()
             }
             return

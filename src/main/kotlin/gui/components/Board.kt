@@ -50,9 +50,10 @@ class Board(posX:Int, posY:Int,val size: Double = 1.0, val rootService: RootServ
     val playerLabel = Label(
         posX = 20*size,
         posY = 20*size,
-        width = 100*size,
+        width = 200*size,
         height = 40*size,
-        font = Font(30.0*size)
+        font = Font(30.0*size),
+        alignment = Alignment.CENTER_LEFT
     )
     val scoreLabel = Label(
         posX = 25*size,
