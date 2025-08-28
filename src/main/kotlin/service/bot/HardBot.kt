@@ -95,7 +95,7 @@ class HardBot(private val rootService: RootService) {
      */
     fun calculateImmediateReward(state: AzulGame): Double {
         val player = state.players[state.currentPlayerIndex]
-        val otherPlayer = state.players[1 - state.currentPlayerIndex]
+        val otherPlayer = state.players[(state.currentPlayerIndex+1)%state.players.size]
         val wall = player.board.wall
         val otherWall = otherPlayer.board.wall
 
