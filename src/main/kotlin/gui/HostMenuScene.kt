@@ -26,7 +26,7 @@ import tools.aqua.bgw.visual.ColorVisual
 class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1000), Refreshable {
     private var playersJoined = 0
 
-    val players = mutableListOf<Player>()
+    var players = mutableListOf<Player>()
 
     val session = Label(width = 500, height = 50, posX = 200, posY = 100,
         font = Font(size = 35, Color(0xefc583)), visual = ColorVisual(42, 83, 75))
@@ -181,6 +181,25 @@ class HostMenuScene  (private val rootService : RootService) : MenuScene(1000, 1
             else{
                 players[0].playerType = PlayerType.ONLINE
             }
+
+            val turns =
+                when(playersJoined) {
+                    1 -> mutableListOf(player1Turn, player2Turn)
+                    2 -> mutableListOf(player1Turn, player2Turn, player3Turn)
+                    else -> mutableListOf(player1Turn, player2Turn, player3Turn, player4Turn)
+                }
+
+
+            // players turns
+            if (!randomButton.isSelected) {
+                for (turn in turns) {
+                    check(turns.count{it.selectedItem == turn.selectedItem} == 1)
+                    { "two or more players have the same turn" }
+                }
+                val playersTurns = players.zip(turns).sortedBy { it.second.selectedItem }
+                players = playersTurns.map { it.first } as MutableList<Player>
+            }
+
             rootService.networkService.startNewHostedGame(players, randomButton.isSelected,
                 checkNotNull(botSpeed.selectedItem))
         }
