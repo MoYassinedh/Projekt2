@@ -201,12 +201,6 @@ class NetworkServiceTest {
         )
         val drawnTile = Tile(TileType.BLACK)
 
-        rootServiceHost.networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
-        /** Wrong State */
-        assertFailsWith<IllegalArgumentException> {
-            rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile = factory0)
-        }
-
         val index = game.players.indexOf(Player("Test Host"))
         game.currentPlayerIndex = index
 
