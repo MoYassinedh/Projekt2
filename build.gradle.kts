@@ -1,5 +1,4 @@
 import edu.udo.cs.sopra.util.addFileToDistribution
-import edu.udo.cs.sopra.util.ignoreClassesInCoverageReport
 import edu.udo.cs.sopra.util.sonatypeSnapshots
 import edu.udo.cs.sopra.util.sopraPackageRegistry
 import org.gradle.kotlin.dsl.application
@@ -54,3 +53,13 @@ addFileToDistribution(file("HowToPlay.pdf"))
 tasks.clean {
     delete.add("public")
 }
+
+tasks.distZip {
+    archiveFileName.set("distribution.zip")
+    into("") {
+        from(".")
+        include("HowToPlay.pdf")
+    }
+    destinationDirectory.set(layout.projectDirectory.dir("public"))
+}
+
