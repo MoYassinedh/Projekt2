@@ -4,6 +4,7 @@ import entity.AzulGame
 import entity.AzulHistory
 import entity.GameState
 import entity.Player
+import entity.PlayerType
 import getCurrentPlayer
 import getNewGame
 import kotlin.test.Test
@@ -78,5 +79,71 @@ class UndoTest {
     fun testUndoWithoutHistory() {
         rootService.gameHistory = null
         assertFails { timeMachineService.undo() }
+    }
+
+    /**
+     * Test call as an easy bot
+     */
+    @Test
+    fun testUndoAsEasyBot() {
+        // Due to the game init, the game state is STARTGAME
+        game.players.forEach { it.playerType = PlayerType.EASYBOT }
+        timeMachineService.saveGame()
+
+        assert(player.playerType == PlayerType.EASYBOT) {
+            "Player should be EASYBOT at the start of the test, but was ${player.playerType}"
+        }
+
+        game.gameState = GameState.TILEDRAWN
+        timeMachineService.saveGame()
+
+        game = timeMachineService.undo()
+        assert(game.gameState == GameState.TILEDRAWN) {
+            "Game state should be TILEDRAWN after undo, but was ${game.gameState}"
+        }
+        assert(player.playerType == PlayerType.EASYBOT) {
+            "Player should be EASYBOT after undo, but was ${player.playerType}"
+        }
+
+        game = timeMachineService.undo()
+        assert(game.gameState == GameState.STARTGAME) {
+            "Game state should be STARTGAME after undo, but was ${game.gameState}"
+        }
+        assert(player.playerType == PlayerType.EASYBOT) {
+            "Player should be EASYBOT after undo, but was ${player.playerType}"
+        }
+    }
+
+    /**
+     * Test call as a hard bot
+     */
+    @Test
+    fun testUndoAsHardBot() {
+        // Due to the game init, the game state is STARTGAME
+        game.players.forEach { it.playerType = PlayerType.HARDBOT }
+        timeMachineService.saveGame()
+
+        assert(player.playerType == PlayerType.HARDBOT) {
+            "Player should be HARDBOT at the start of the test, but was ${player.playerType}"
+        }
+
+        game.gameState = GameState.TILEDRAWN
+        timeMachineService.saveGame()
+
+        game = timeMachineService.undo()
+        assert(game.gameState == GameState.TILEDRAWN) {
+            "Game state should be TILEDRAWN after undo, but was ${game.gameState}"
+        }
+        assert(player.playerType == PlayerType.HARDBOT) {
+            "Player should be HARDBOT after undo, but was ${player.playerType}"
+        }
+
+        game = timeMachineService.undo()
+        assert(game.gameState == GameState.STARTGAME) {
+            "Game state should be STARTGAME after undo, but was ${game.gameState}"
+        }
+        assert(player.playerType == PlayerType.HARDBOT) {
+            "Player should be HardBot after undo, but was ${player.playerType}"
+        }
     }
 }
