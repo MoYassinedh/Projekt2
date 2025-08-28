@@ -32,7 +32,7 @@ class HardBot(private val rootService: RootService) {
                 )
             )
         }
-        println("score: ${moveValues.max()}, index: ${moveValues.indexOf(moveValues.max())}")
+        //println("score: ${moveValues.max()}, index: ${moveValues.indexOf(moveValues.max())}")
         return possibleMoves[moveValues.indexOf(moveValues.max())]
     }
 
