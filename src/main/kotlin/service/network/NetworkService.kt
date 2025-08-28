@@ -244,6 +244,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
         rootService.playerActionService.draw(drawnTile, drawPile)
         val message = SelectTileMessage(location, drawnTile.tileType.toNetTile())
+        println("Selected Tile: ${drawnTile.tileType.toNetTile()}")
 
         client?.sendGameActionMessage(message)
         updateConnectionState(ConnectionState.SELECTED_TILES)
@@ -266,6 +267,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         if (drawn != null) {
             rootService.playerActionService.draw(drawn, drawPile)
         }
+
 
         updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
     }
@@ -294,6 +296,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
         }
         rootService.gameService.endOfTurn()
         client?.sendGameActionMessage(PlaceTilesMessage(row))
+        print("Send Tile: $row")
 
         val game = getCurrentGame(rootService)
         val roundEnded = (game.gameState == entity.GameState.ENDOFROUND)
