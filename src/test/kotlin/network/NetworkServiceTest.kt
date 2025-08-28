@@ -22,7 +22,6 @@ class NetworkServiceTest {
     private lateinit var rootServiceGuest1: RootService
     private lateinit var rootServiceGuest2: RootService
     private lateinit var rootServiceGuest3: RootService
-
     /**
      * Initialize the connection for 4 Players
      */
@@ -154,10 +153,9 @@ class NetworkServiceTest {
      */
     @Test
     fun receiveInitMessageTest() {
-        initConnections()
+        rootServiceHost = RootService()
 
         val bag = listOf(NetTile.RED, NetTile.BLUE, NetTile.YELLOW)
-        val emptyBagMessage = InitMessage(listOf("Player1", "Player2"), emptyList())
         val message = InitMessage(listOf("Player1", "Player2"), bag)
 
         /** Testing the correct ConnectionState */
@@ -165,9 +163,11 @@ class NetworkServiceTest {
         assertFailsWith<IllegalStateException> {
             rootServiceHost.networkService.receiveInitMessage(message)
         }
-        rootServiceHost.networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
-        rootServiceGuest1.networkService.receiveInitMessage(message)
 
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+        rootServiceHost.networkService.joinedPlayer = Player("Player1")
+        rootServiceHost.waitForState(ConnectionState.WAITING_FOR_GUEST)
+        rootServiceHost.networkService.receiveInitMessage(message)
     }
 
     /**
@@ -321,35 +321,43 @@ class NetworkServiceTest {
         rootServiceHost.networkService.sendPlaceTilesMessage(-1)
     }
 
+
     /**
-     * Test for sendPlaceTilesMessage and receivePlaceTilesMessage via Network
+     * Test for receivePlaceTilesMessage from the NetworkService when putting tiles into the pattern lines
      */
     @Test
-    fun sendreceivePlaceTilesTest() {
+    fun receivePlaceTilesPatternLineMessageTest() {
         rootServiceHost = RootService()
-        rootServiceGuest1 = RootService()
+        val game = getNewGame(rootServiceHost)
+        val player = getCurrentPlayer(rootServiceHost)
+        game.gameState = GameState.TILEDRAWN
+        player.drawnTiles.add(Tile(TileType.BLUE))
 
-        rootServiceHost.networkService.hostGame(NETWORK_SECRET, "Test Host", null)
-        rootServiceHost.waitForState(ConnectionState.WAITING_FOR_GUEST)
-        val sessionID = rootServiceHost.networkService.client?.sessionID
-        assertNotNull(sessionID)
-
-        rootServiceGuest1.networkService.joinGame(NETWORK_SECRET, Player("Test Guest1"), sessionID)
-        rootServiceGuest1.waitForState(ConnectionState.WAITING_FOR_INIT)
-
-        getNewGame(rootServiceHost)
-
-        drawnTiles("White")
-        rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECTED_TILES)
-        val message = 0
-        rootServiceHost.networkService.sendPlaceTilesMessage(message)
-
+        /** Wrong State */
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.receivePlaceTilesMessage(PlaceTilesMessage(0))
+        }
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
+        rootServiceHost.networkService.receivePlaceTilesMessage(PlaceTilesMessage(0))
     }
 
+    /**
+     * Test for receivePlaceTilesMessage from the NetworkService when putting tiles into the floor line
+     */
     @Test
-    fun receivePlaceTilesMessageTest() {
+    fun receivePlaceTilesFloorLineMessageTest() {
         rootServiceHost = RootService()
-        getNewGame(rootServiceHost)
+        val game = getNewGame(rootServiceHost)
+        val player = getCurrentPlayer(rootServiceHost)
+        game.gameState = GameState.TILEDRAWN
+        player.drawnTiles.add(Tile(TileType.BLUE))
+
+        /** Wrong State */
+        assertFailsWith<IllegalStateException> {
+            rootServiceHost.networkService.receivePlaceTilesMessage(PlaceTilesMessage(-1))
+        }
+        rootServiceHost.networkService.updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
+        rootServiceHost.networkService.receivePlaceTilesMessage(PlaceTilesMessage(-1))
     }
 
     /**
