@@ -9,6 +9,7 @@ import getEndScore
 import getRoundScore
 import service.RootService
 import wallTemplate
+import java.util.concurrent.ArrayBlockingQueue
 
 /**
  * This class implements a hard bot that uses a greedy algorithm to make moves in the game.
@@ -144,26 +145,7 @@ class HardBot(private val rootService: RootService) {
         }
 
         // bonus for number of tiles of same type in wall
-        patternLines.forEach { line ->
-            if (line.isNotEmpty()) {
-                when (countSameTileInTheWall(line.peek().tileType, wall)) {
-                    1 -> reward += 0.2
-                    2 -> reward += 0.6
-                    3 -> reward += 1
-                    4 -> reward += 1.4
-                }
-            }
-        }
-        TileType.entries.forEach { tileType ->
-            if (tileType != TileType.STARTINGPLAYER) {
-                when (countSameTileInTheWall(tileType, wall)) {
-                    2 -> reward += 0.4
-                    3 -> reward += 1.3
-                    4 -> reward += 2
-                    5 -> reward += 4
-                }
-            }
-        }
+        reward += bonusSameTileType(patternLines, wall)
 
         // bonus for vertical line
         patternLines.forEach { line ->
@@ -247,6 +229,39 @@ class HardBot(private val rootService: RootService) {
             }
             return count
         }
+    }
+
+    /**
+     * gives out a bonus for same tileTypes on the wall and a bonus for tileTypes on the patternLines, which
+     * will have same colored tiles on the wall
+     *
+     * @param patternLines the given patternLines
+     * @param wall the given wall
+     * @return bonus reward
+     */
+    private fun bonusSameTileType(patternLines: Array<ArrayBlockingQueue<Tile>>, wall: Array<Array<Tile?>>): Double {
+        var count = 0.0
+        patternLines.forEach { line ->
+            if (line.isNotEmpty()) {
+                when (countSameTileInTheWall(line.peek().tileType, wall)) {
+                    1 -> count += 0.2
+                    2 -> count += 0.6
+                    3 -> count += 1
+                    4 -> count += 1.4
+                }
+            }
+        }
+        TileType.entries.forEach { tileType ->
+            if (tileType != TileType.STARTINGPLAYER) {
+                when (countSameTileInTheWall(tileType, wall)) {
+                    2 -> count += 0.4
+                    3 -> count += 1.3
+                    4 -> count += 2
+                    5 -> count += 4
+                }
+            }
+        }
+        return count
     }
 
 }
