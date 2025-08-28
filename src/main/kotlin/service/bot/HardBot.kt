@@ -28,7 +28,7 @@ class HardBot(private val rootService: RootService) {
             moveValues.add(
                 evaluateMove(
                     getCurrentGame(rootService), move,
-                    2, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY
+                    3, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY
                 )
             )
         }
