@@ -217,14 +217,15 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
             updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
         }
 
-        val currentPlayer = getCurrentPlayer(rootService)
-        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
-            Timer().schedule(object : TimerTask() {
-                override fun run() {
-                    rootService.botService.botMove()
-                }
-            }, 20) // 20 ms delay to let UI render and table initialize
-        }
+//        val currentPlayer = getCurrentPlayer(rootService)
+//
+//        if (currentPlayer.playerType == PlayerType.EASYBOT || currentPlayer.playerType == PlayerType.HARDBOT) {
+//            Timer().schedule(object : TimerTask() {
+//                override fun run() {
+//                    rootService.botService.botMove()
+//                }
+//            }, 20) // 20 ms delay to let UI render and table initialize
+//        }
     }
 
 
