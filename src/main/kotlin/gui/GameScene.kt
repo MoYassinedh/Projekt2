@@ -188,7 +188,7 @@ class GameScene(private val rootService: RootService) : BoardGameScene(1920, 108
             redo.isVisible = false
         }
         val player = getCurrentPlayer(rootService)
-        val animation = DelayAnimation(10)
+        val animation = DelayAnimation(100)
         playAnimation(animation)
 
         if(player.playerType == PlayerType.EASYBOT || player.playerType == PlayerType.HARDBOT){
