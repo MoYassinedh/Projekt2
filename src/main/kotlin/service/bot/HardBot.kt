@@ -33,7 +33,6 @@ class HardBot(private val rootService: RootService) {
                 )
             )
         }
-        //println("score: ${moveValues.max()}, index: ${moveValues.indexOf(moveValues.max())}")
         return possibleMoves[moveValues.indexOf(moveValues.max())]
     }
 
@@ -56,6 +55,9 @@ class HardBot(private val rootService: RootService) {
     ): Double {
         val copyState = state.deepCopy()
         move.simulateMove(copyState, enemy)
+        if (state.players.size > 2){
+            return calculateImmediateReward(copyState)
+        }
         val possibleMoves = rootService.botService.getAllPossibleMoves(copyState, !enemy)
         if (depth == 0 || possibleMoves.isEmpty() || move.patternLineIndex==-1) {
             return calculateImmediateReward(copyState)
