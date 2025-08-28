@@ -236,6 +236,7 @@ class NetworkService(private val rootService: RootService) : AbstractRefreshingS
      */
     fun sendSelectTilesMessage(drawnTile: Tile, drawPile: MutableList<Tile>){
         requireMyTurn()
+        check(connectionState == ConnectionState.PLAYING_MY_TURN) { "Not Your Turn!." }
         val game = getCurrentGame(rootService)
 
         val location = when {
