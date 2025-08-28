@@ -130,8 +130,9 @@ class AzulApplication : BoardGameApplication("AzulGame"), Refreshable{
         }
         restartButton.onMouseClicked = {
             getCurrentGame(rootService).players.forEach { player -> player.score = 0}
+            val botSpeed = getCurrentGame(rootService).botSpeed
             rootService.gameService.startNewGame(localMenuScene.addedPlayers(),
-                                                  localMenuScene.randomButton.isSelected)
+                                                  localMenuScene.randomButton.isSelected, botSpeed)
         }
     }
 
