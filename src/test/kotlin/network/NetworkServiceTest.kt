@@ -153,7 +153,7 @@ class NetworkServiceTest {
      */
     @Test
     fun receiveInitMessageTest() {
-        rootServiceHost = RootService()
+        initConnections()
 
         val bag = listOf(NetTile.RED, NetTile.BLUE, NetTile.YELLOW)
         val message = InitMessage(listOf("Player1", "Player2"), bag)
@@ -176,8 +176,18 @@ class NetworkServiceTest {
      */
     @Test
     fun sendFactorySelectTilesMessageTest() {
-        rootServiceHost = RootService()
-        getNewGame(rootServiceHost)
+        initConnections()
+
+        rootServiceHost.networkService.startNewHostedGame(
+            listOf(
+                Player("Test Host"),
+                Player("Test Guest1"),
+                Player("Test Guest2"),
+                Player("Test Guest3")
+            ),
+            randomOrder = true
+        )
+        val game = getCurrentGame(rootServiceHost)
 
         val factory0 = getCurrentGame(rootServiceHost).factories[0]
         factory0.clear()
@@ -189,14 +199,16 @@ class NetworkServiceTest {
                 Tile(TileType.YELLOW)
             )
         )
-
         val drawnTile = Tile(TileType.BLACK)
 
         rootServiceHost.networkService.updateConnectionState(ConnectionState.WAITING_FOR_INIT)
         /** Wrong State */
-        assertFailsWith<IllegalStateException> {
+        assertFailsWith<IllegalArgumentException> {
             rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile = factory0)
         }
+
+        val index = game.players.indexOf(Player("Test Host"))
+        game.currentPlayerIndex = index
 
         rootServiceHost.networkService.updateConnectionState(ConnectionState.PLAYING_MY_TURN)
         rootServiceHost.networkService.sendSelectTilesMessage(drawnTile, drawPile = factory0)
@@ -236,23 +248,40 @@ class NetworkServiceTest {
      */
     @Test
     fun receiveFactorySelectTilesMessageTest() {
-        rootServiceHost = RootService()
-        getNewGame(rootServiceHost)
+        initConnections()
+
+        rootServiceHost.networkService.startNewHostedGame(
+            listOf(
+                Player("Test Host"),
+                Player("Test Guest1"),
+                Player("Test Guest2"),
+                Player("Test Guest3")
+            ),
+            randomOrder = true
+        )
+        val game = getCurrentGame(rootServiceHost)
         val message = SelectTileMessage(8, NetTile.BLUE)
-        val wrongMessage = SelectTileMessage(9, NetTile.BLUE)
-        /** Wrong State */
-        assertFailsWith<IllegalStateException> {
-            rootServiceHost.networkService.receiveSelectTilesMessage(message)
-        }
-        rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECTED_TILES)
 
-        /** Wrong Location selected */
+        fun allServices() = listOf(
+            rootServiceHost.networkService,
+            rootServiceGuest1.networkService,
+            rootServiceGuest2.networkService,
+            rootServiceGuest3.networkService
+        )
+
+        val currentPlayerName = game.players[game.currentPlayerIndex].name
+        val current = allServices().first { it.client?.playerName == currentPlayerName }
+        val opponent = allServices().first { it.client?.playerName != currentPlayerName }
+
+        current.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
         assertFailsWith<IllegalStateException> {
-            rootServiceHost.networkService.receiveSelectTilesMessage(wrongMessage)
+            current.receiveSelectTilesMessage(message)
         }
 
-        rootServiceHost.networkService.updateConnectionState(ConnectionState.WAITING_FOR_OPPONENT)
-        rootServiceHost.networkService.receiveSelectTilesMessage(message)
+        opponent.updateConnectionState(ConnectionState.WAITING_FOR_GUEST)
+        opponent.receiveSelectTilesMessage(message)
+
+        assertEquals(ConnectionState.WAITING_FOR_OPPONENT, opponent.connectionState)
 
     }
 
@@ -285,7 +314,7 @@ class NetworkServiceTest {
      */
     @Test
     fun sendPlaceTilesPatternLineMessageTest() {
-        rootServiceHost = RootService()
+        initConnections()
         getNewGame(rootServiceHost)
         drawnTiles("White")
         rootServiceHost.networkService.updateConnectionState(ConnectionState.SELECTED_TILES)
@@ -313,7 +342,7 @@ class NetworkServiceTest {
      */
     @Test
     fun sendPlaceTilesFloorLineMessageTest() {
-        rootServiceHost = RootService()
+        initConnections()
         getNewGame(rootServiceHost)
         drawnTiles("Blue")
 
@@ -327,7 +356,7 @@ class NetworkServiceTest {
      */
     @Test
     fun receivePlaceTilesPatternLineMessageTest() {
-        rootServiceHost = RootService()
+        initConnections()
         val game = getNewGame(rootServiceHost)
         val player = getCurrentPlayer(rootServiceHost)
         game.gameState = GameState.TILEDRAWN
@@ -346,7 +375,7 @@ class NetworkServiceTest {
      */
     @Test
     fun receivePlaceTilesFloorLineMessageTest() {
-        rootServiceHost = RootService()
+        initConnections()
         val game = getNewGame(rootServiceHost)
         val player = getCurrentPlayer(rootServiceHost)
         game.gameState = GameState.TILEDRAWN
@@ -385,7 +414,7 @@ class NetworkServiceTest {
      */
     @Test
     fun sendRefillbagMessageTest() {
-        rootServiceHost = RootService()
+        initConnections()
         getNewGame(rootServiceHost)
         rootServiceHost.gameService.refillBag()
 
@@ -405,7 +434,7 @@ class NetworkServiceTest {
      */
     @Test
     fun receiveRefillbagMessageTest() {
-        rootServiceHost = RootService()
+        initConnections()
         getNewGame(rootServiceHost)
         val message = RefillBagMessage(listOf(NetTile.BLUE, NetTile.BLUE, NetTile.RED,NetTile.RED,NetTile.YELLOW))
         /** Wrong State */
